@@ -1,0 +1,27 @@
++target remote :1234
+_start () at ../arch/arm/cpu/armv8/start.S:31
+31		b	reset
++break apply_core_errata
+Breakpoint 1 at 0xf8: file ../arch/arm/cpu/armv8/start.S, line 214.
++continue
+
+Breakpoint 1, apply_core_errata () at ../arch/arm/cpu/armv8/start.S:214
+214		mov	x29, lr			/* Save LR */
++info registers x1 x9 VBAR_EL1 CPACR_EL1
+x1             0x4                 4
+x9             0x0                 0
+VBAR_EL1       0x2800              10240
+CPACR_EL1      0x300000            3145728
++stepi 2
+0x0000000000000100	218		branch_if_a53_core x0, apply_a53_core_errata
++p/x $x0
+$1 = 0x411fd070
++stepi
+0x0000000000000104	218		branch_if_a53_core x0, apply_a53_core_errata
++p/x $x0
+$2 = 0x411fd07
++stepi
+0x0000000000000108	218		branch_if_a53_core x0, apply_a53_core_errata
++p/x $x0
+$3 = 0xd07
+[Inferior 1 (process 1) detached]

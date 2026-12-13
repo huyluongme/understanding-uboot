@@ -1,0 +1,82 @@
++target remote :1234
+_start () at ../arch/arm/cpu/armv8/start.S:31
+31		b	reset
++info registers pc cpsr
+pc             0x0                 0x0 <_start>
+cpsr           0x400003c5          [ SP EL=1 F I A D BTYPE=0 Z ]
++x/4i $pc
+=> 0x0 <_start>:	b	0x28 <reset>
+   0x4 <_start+4>:	nop
+   0x8 <_TEXT_BASE>:	udf	#0
+   0xc <_TEXT_BASE+4>:	udf	#0
++break apply_core_errata
+Breakpoint 1 at 0xf8: file ../arch/arm/cpu/armv8/start.S, line 214.
++continue
+
+Breakpoint 1, apply_core_errata () at ../arch/arm/cpu/armv8/start.S:214
+214		mov	x29, lr			/* Save LR */
++info registers x0 x1 x9 VBAR_EL1 CPACR_EL1
+x0             0x300000            3145728
+x1             0x4                 4
+x9             0x0                 0
+VBAR_EL1       0x2800              10240
+CPACR_EL1      0x300000            3145728
++x/6i $pc
+=> 0xf8 <apply_core_errata>:	mov	x29, x30
+   0xfc <apply_core_errata+4>:	mrs	x0, midr_el1
+   0x100 <apply_core_errata+8>:	lsr	x0, x0, #4
+   0x104 <apply_core_errata+12>:	and	x0, x0, #0xfff
+   0x108 <apply_core_errata+16>:	cmp	x0, #0xd03
+   0x10c <apply_core_errata+20>:	b.eq	0x12c <apply_core_errata+52>  // b.none
++stepi 2
+0x0000000000000100	218		branch_if_a53_core x0, apply_a53_core_errata
++p/x $x0
+$1 = 0x411fd070
++stepi
+0x0000000000000104	218		branch_if_a53_core x0, apply_a53_core_errata
++p/x $x0
+$2 = 0x411fd07
++stepi
+0x0000000000000108	218		branch_if_a53_core x0, apply_a53_core_errata
++p/x $x0
+$3 = 0xd07
++p/x $x29
+$4 = 0xec
++p/x $x30
+$5 = 0xec
++break _main
+Breakpoint 2 at 0x32b8: file ../arch/arm/lib/crt0_64.S, line 83.
++continue
+
+Breakpoint 2, _main () at ../arch/arm/lib/crt0_64.S:83
+83		ldr	x0, =(SYS_INIT_SP_ADDR)
++p/x $sp
+$6 = 0x0
++x/12i $pc
+=> 0x32b8 <_main>:	ldr	x0, 0x3348 <clear_loop+24>
+   0x32bc <_main+4>:	and	sp, x0, #0xfffffffffffffff0
+   0x32c0 <_main+8>:	mov	x0, sp
+   0x32c4 <_main+12>:	bl	0x2db00 <board_init_f_alloc_reserve>
+   0x32c8 <_main+16>:	mov	sp, x0
+   0x32cc <_main+20>:	mov	x18, x0
+   0x32d0 <_main+24>:	bl	0x2db10 <board_init_f_init_reserve>
+   0x32d4 <_main+28>:	bl	0x51250 <debug_uart_init>
+   0x32d8 <_main+32>:	mov	x0, #0x0                   	// #0
+   0x32dc <_main+36>:	bl	0x31180 <board_init_f>
+   0x32e0 <_main+40>:	ldr	x0, [x18, #120]
+   0x32e4 <_main+44>:	and	sp, x0, #0xfffffffffffffff0
++break board_init_f
+Breakpoint 3 at 0x31180: file ../common/board_f.c, line 1078.
++continue
+
+Breakpoint 3, board_init_f (boot_flags=0) at ../common/board_f.c:1078
+1078		gd->flags &= ~GD_FLG_HAVE_CONSOLE;
++info registers x0 x18 x29 x30 sp
+x0             0x0                 0
+x18            0x401fddf0          1075830256
+x29            0xf0                240
+x30            0x32e0              13024
+sp             0x401fddf0          0x401fddf0
++x/i $x30 - 4
+   0x32dc <_main+36>:	bl	0x31180 <board_init_f>
+[Inferior 1 (process 1) detached]

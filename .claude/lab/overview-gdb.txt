@@ -1,0 +1,18 @@
+_start () at ../arch/arm/cpu/armv8/start.S:31
+31		b	reset
+Breakpoint 1 at 0x33b4: file ../arch/arm/lib/relocate_64.S, line 23.
+
+Breakpoint 1, relocate_code () at ../arch/arm/lib/relocate_64.S:23
+23		stp	x29, x30, [sp, #-32]!	/* create a stack frame */
+$1 = 0x7fe00000
+$2 = 0x7fde0000
+$3 = 0x14000
+$4 = 0x7fde0000
+$5 = 0x7f5e0000
+$6 = 0x7f48f000
+$7 = 0x150a68
+$8 = 0x7e44ef90
+$9 = 0x7e44ed80
+$10 = 0x7e34ed80
+$11 = 0x7e32dff0
+[Inferior 1 (process 1) killed]

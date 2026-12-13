@@ -1,0 +1,39 @@
++target remote :1234
+_start () at ../arch/arm/cpu/armv8/start.S:31
+31		b	reset
++break *0xe8
+Breakpoint 1 at 0xe8: file ../arch/arm/cpu/armv8/start.S, line 165.
++continue
+
+Breakpoint 1, pie_fixup_done () at ../arch/arm/cpu/armv8/start.S:165
+165		bl	apply_core_errata
++x/i $pc
+=> 0xe8 <pie_fixup_done+100>:	bl	0xf8 <apply_core_errata>
++nexti
+apply_core_errata () at ../arch/arm/cpu/armv8/start.S:214
+214		mov	x29, lr			/* Save LR */
++x/i $pc
+=> 0xf8 <apply_core_errata>:	mov	x29, x30
++p/x $x0
+$1 = 0x300000
++info registers pc cpsr
+pc             0xf8                0xf8 <apply_core_errata>
+cpsr           0x800002c5          [ SP EL=1 F I D BTYPE=0 N ]
++p/x $x30
+$2 = 0xec
++advance *0xec
+pie_fixup_done () at ../arch/arm/cpu/armv8/start.S:175
+175		bl	lowlevel_init
++x/i $pc
+=> 0xec <pie_fixup_done+104>:	bl	0x134 <lowlevel_init>
++break board_init_f
+Breakpoint 2 at 0x31180: file ../common/board_f.c, line 1078.
++continue
+
+Breakpoint 2, board_init_f (boot_flags=0) at ../common/board_f.c:1078
+1078		gd->flags &= ~GD_FLG_HAVE_CONSOLE;
++x/3i $pc
+=> 0x31180 <board_init_f>:	stp	x29, x30, [sp, #-80]!
+   0x31184 <board_init_f+4>:	and	x0, x0, #0xfffffffff7ffffff
+   0x31188 <board_init_f+8>:	adrp	x2, 0x0 <_start>
+[Inferior 1 (process 1) detached]

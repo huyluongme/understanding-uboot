@@ -1,0 +1,30 @@
+# Where the CPU starts, v2026.10 builds, QEMU 10.2.1, captured 2026-12-10 (post 0.1).
+# QEMU started with -S -s (CPU held before its first instruction), GDB attached.
+
+## qemu_arm64: qemu-system-aarch64 -machine virt -cpu cortex-a57 -m 1G -nographic -bios build-qemu_arm64/u-boot.bin -S -s
+$ gdb-multiarch -q -batch -ex 'target remote :1234' -ex 'info registers pc' -ex 'x/2i $pc' build-qemu_arm64/u-boot
+pc             0x0                 0x0 <_start>
+=> 0x0 <_start>:	b	0x28 <reset>
+   0x4 <_start+4>:	nop
+(monitor) info mtree -f
+  0000000000000000-0000000003ffffff (prio 0, romd): virt.flash0
+  0000000004000000-0000000007ffffff (prio 0, romd): virt.flash1
+  0000000040000000-000000007fffffff (prio 0, ram): mach-virt.ram
+
+## orangepi_pc: SD image = u-boot-sunxi-with-spl.bin at 8 KiB of a 64 MiB file
+## qemu-system-arm -M orangepi-pc -drive if=sd,format=raw,file=sd.img -nographic -S -s
+$ gdb-multiarch -q -batch -ex 'set architecture arm' -ex 'target remote :1234' -ex 'info registers pc' -ex 'x/2i $pc' -ex 'x/4xw 0'
+pc             0x0                 0x0
+=> 0x0:	b	0x60
+0x0:	0xea000016	0x4e4f4765	0x3054422e	0xfffc1d48
+(monitor) info mtree -f   (excerpt)
+  0000000000000000-000000000000ffff (prio 0, ram): sram A1
+  0000000000010000-000000000001afff (prio 0, ram): sram C
+  0000000000044000-000000000004bfff (prio 0, ram): sram A2
+  0000000001c62000-0000000001c62fff (prio 0, i/o): allwinner-h3-dramc
+  0000000040000000-0000000040000fff (prio 10, ram): allwinner-h3-dramc.row-mirror
+  0000000040001000-000000007fffffff (prio 0, ram): orangepi.ram @0000000000001000
+  00000000ffff0000-00000000ffffffff (prio -1000, i/o): s-brom
+# QEMU's model has no BootROM code (s-brom is an unimplemented region); QEMU itself copies the
+# image from the SD card into SRAM A1 before the CPU starts, so memory at 0 already holds the
+# eGON header and SPL.

@@ -1,0 +1,3 @@
+$ hexdump -C build-orangepi_pc/u-boot-sunxi-with-spl.bin | head -2   # v2026.10, orangepi_pc_defconfig, 2026-12-10
+00000000  16 00 00 ea 65 47 4f 4e  2e 42 54 30 48 1d fc ff  |....eGON.BT0H...|
+00000010  00 60 00 00 53 50 4c 02  00 00 00 00 00 00 00 00  |.`..SPL.........|

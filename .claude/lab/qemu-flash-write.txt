@@ -1,0 +1,10 @@
+# qemu_arm64, v2026.10, QEMU virt -m 1G, at the prompt after autoboot fails (2026-12-06)
+# Flash (pflash at 0) does not take a plain store; DRAM does.
+=> md.l 0x100 2
+00000100: d344fc00 92402c00                    ..D..,@.
+=> mw.l 0x100 0x12345678
+=> md.l 0x100 2
+00000100: d344fc00 92402c00                    ..D..,@.
+=> mw.l 0x40000100 0x12345678
+=> md.l 0x40000100 1
+40000100: 12345678                             xV4.

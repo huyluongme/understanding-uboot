@@ -1,0 +1,43 @@
+_start () at ../arch/arm/cpu/armv8/start.S:31
+31		b	reset
+pc             0x0                 0x0 <_start>
+Breakpoint 1 at 0x31180: file ../common/board_f.c, line 1078.
+
+Breakpoint 1, board_init_f (boot_flags=0) at ../common/board_f.c:1078
+1078		gd->flags &= ~GD_FLG_HAVE_CONSOLE;
+#0  board_init_f (boot_flags=0) at ../common/board_f.c:1078
+#1  0x00000000000032e0 in _main () at ../arch/arm/lib/crt0_64.S:98
+x18            0x401fddf0          1075830256
+sp             0x401fddf0          0x401fddf0
+$1 = {bd = 0x0 <_start>, new_gd = 0x0 <_start>, fdt_blob = 0x0 <_start>, cur_serial_dev = 0x0 <_start>, jt = 0x0 <_start>, boardf = 0x0 <_start>, ram_size = 0, ram_top = 0, flags = 0, cpu_clk = 0, env_addr = 0, ram_base = 0, relocaddr = 0, initial_relocaddr = 0, irq_sp = 0, start_addr_sp = 0, reloc_off = 0, bus_clk = 0, mem_clk = 0, mon_len = 0, baudrate = 0, env_has_init = 0, env_valid = 0 '\000', env_load_prio = 0 '\000', env_buf = '\000' <repeats 31 times>, fdt_src = FDTSRC_SEPARATE, arch = {timer_rate_hz = 0, tbu = 0, tbl = 0, lastinc = 0, timer_reset_value = 0, tlb_addr = 0, tlb_size = 0, tlb_fillptr = 0, tlb_emerg = 0, smbios_start = 0}, dmtag_list = {next = 0x0 <_start>, prev = 0x0 <_start>}, timebase_h = 0, timebase_l = 0, precon_buf_idx = 0, dm_root = 0x0 <_start>, uclass_root_s = {next = 0x0 <_start>, prev = 0x0 <_start>}, uclass_root = 0x0 <_start>, malloc_base = 1075830784, malloc_limit = 0, malloc_ptr = 0, console_out = {start = 0x0 <_start>, end = 0x0 <_start>, head = 0x0 <_start>, tail = 0x0 <_start>}, console_in = {start = 0x0 <_start>, end = 0x0 <_start>, head = 0x0 <_start>, tail = 0x0 <_start>}, video_top = 0, video_bottom = 0, bloblist = 0x0 <_start>, smbios_version = 0x0 <_start>, event_state = {spy_head = {next = 0x0 <_start>, prev = 0x0 <_start>}}, cyclic_list = {first = 0x0 <_start>}, dram = {{start = 0, size = 0}, {start = 0, size = 0}, {start = 0, size = 0}, {start = 0, size = 0}}}
+$2 = 0x0
+Breakpoint 2 at 0x33b4: file ../arch/arm/lib/relocate_64.S, line 23.
+
+Breakpoint 2, relocate_code () at ../arch/arm/lib/relocate_64.S:23
+23		stp	x29, x30, [sp, #-32]!	/* create a stack frame */
+#0  relocate_code () at ../arch/arm/lib/relocate_64.S:23
+x0             0x7f48f000          2135486464
+sp             0x7e32dff0          0x7e32dff0
+x18            0x7e44ed80          2118446464
+$3 = 0x7f48f000
+$4 = 0x7f48f000
+$5 = 0x7e32dff0
+$6 = 0x7e44ed80
+add symbol table from file "build-qemu_arm64/u-boot" with all sections offset by 0x7f48f000
+warning: location number not found for breakpoint 2 address 0x33b4.
+Breakpoint 3 at 0x7f4c0768: file ../common/board_r.c, line 100.
+warning: location number not found for breakpoint 2 address 0x33b4.
+
+Breakpoint 3, board_init_r (new_gd=0x7e44ed80, dest_addr=2135486464) at ../common/board_r.c:100
+100		gd->flags |= GD_FLG_RELOC | GD_FLG_FULL_MALLOC_INIT;
+#0  board_init_r (new_gd=0x7e44ed80, dest_addr=2135486464) at ../common/board_r.c:100
+#1  0x000000007f492320 in _main () at ../arch/arm/lib/crt0_64.S:139
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+pc             0x7f4c0768          0x7f4c0768 <board_init_r>
+x0             0x7e44ed80          2118446464
+x1             0x7f48f000          2135486464
+sp             0x7e32dff0          0x7e32dff0
+x18            0x7e44ed80          2118446464
+$7 = 0x8801100
+$8 = 0x7f48f000
+[Inferior 1 (process 1) killed]

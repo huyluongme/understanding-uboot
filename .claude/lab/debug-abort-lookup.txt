@@ -1,0 +1,16 @@
+Line 187 of "../lib/display_options.c" starts at address 0xa5618 <hexdump_line+288> and ends at 0xa5624 <hexdump_line+300>.
+0xa5618 is in hexdump_line (../lib/display_options.c:187).
+182			thislinelen = count;
+183	
+184		/* Copy from memory into linebuf and print hex values */
+185		for (i = 0; i < thislinelen; i++) {
+186			if (width == 4)
+187				x = lb.ui[i] = *(volatile uint32_t *)data;
+188			else if (MEM_SUPPORT_64BIT_DATA && width == 8)
+189				x = lb.uq[i] = *(volatile ulong *)data;
+190			else if (width == 2)
+191				x = lb.us[i] = *(volatile uint16_t *)data;
+hexdump_line
+build-qemu_arm64/../lib/display_options.c:187
+hexdump_line
+build-qemu_arm64/../lib/display_options.c:181

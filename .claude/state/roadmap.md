@@ -1,0 +1,155 @@
+# Roadmap
+
+Status of every planned section. Update this file whenever a section changes state.
+
+The chapters follow one flow (owner, 2026-12-13): what U-Boot is (Chapter 1) → how its code is
+organised and written (Chapters 2-5) → writing, changing and porting it yourself (Chapters 6-10).
+This is only the order of the chapters. It is not a grouping and is not written into the book as
+parts. Every section must serve that flow. Topics outside it wait in the backlog at the end.
+
+- **Size:** 45 sections, ten chapter exercise pages and four appendix pages, about 350-400 pages
+  in print. Aim for 1,500-2,000 words of prose per section, not counting code and figures. A
+  section that grows past that is split or cut.
+- **Status:** `todo` → `draft` → `review` → `done` (separately for EN and VI). `rewrite` = an old
+  page exists but is redone in the current style.
+- **Tier:** model/effort the section needs, see "Model & effort policy" in CLAUDE.md
+  (A = Opus 5.5 xhigh, B = Opus 5.5 high, C = Opus 5.5 low/medium or Sonnet 5.5)
+- **Lab:** S = sandbox, V = QEMU virt arm64, O = QEMU orangepi-pc, H = real board, - = reading only
+- **Published:** only the title page and the Preface are on the site. Every chapter's pages are `draft: true` and
+  their sidebar groups show only on the dev server (`published` in `astro.config.mjs`). Publish a
+  chapter when its sections are done.
+- **File:** `src/content/docs/<chapter>/<slug>.md` (EN) and `src/content/docs/vi/<chapter>/<slug>.md` (VI)
+
+## Chapter 1: Getting started (`intro/`)
+
+| ID | Slug | Title | Lab | Tier | EN | VI |
+|---|---|---|---|---|---|---|
+| 1.1 | what-is-uboot | What U-Boot is and where it sits | - | B | rewrite | rewrite |
+| 1.2 | lab-setup | Setting up the lab: sandbox and QEMU | S V O | B | rewrite | rewrite |
+| 1.3 | first-boot | First boot: reading the log and trying commands | V | B | rewrite | rewrite |
+| 1.4 | reading-the-source | Finding your way around the source | - | B | rewrite | rewrite |
+| 1.5 | armv8-primer | Just enough ARMv8 to read U-Boot | V | A | rewrite | rewrite |
+| 1.6 | debug-toolkit | Debug toolkit: GDB, QEMU and the debug UART | V | B | rewrite | rewrite |
+| 1.7 | exercises | Exercises | V | B | rewrite | rewrite |
+
+All of Chapter 1 is hidden (`draft: true`) and is rewritten in the Preface's style from the next
+session, one section per session. `rewrite` = the old page exists but must be redone.
+
+## Chapter 2: Build system (`build-system/`)
+
+| ID | Slug | Title | Lab | Tier | EN | VI |
+|---|---|---|---|---|---|---|
+| 2.1 | kconfig | Kconfig, defconfig and CONFIG_IS_ENABLED() | S | B | todo | todo |
+| 2.2 | kbuild-outputs | Kbuild, its outputs and binman | V O | B | todo | todo |
+| 2.3 | linker-script | The linker script, sections and linker lists | V | A | todo | todo |
+| 2.4 | exercises | Exercises | S V | B | todo | todo |
+
+## Chapter 3: Boot flow (`boot-flow/`)
+
+| ID | Slug | Title | Lab | Tier | EN | VI |
+|---|---|---|---|---|---|---|
+| 3.1 | overview | The big picture: board_init_f, relocation and board_init_r | - | B | draft (hidden) | todo |
+| 3.2 | reset-to-main | From reset to _main | V | A | todo | todo |
+| 3.3 | global-data | _main, global data and the early malloc | V | B | todo | todo |
+| 3.4 | board-init-f | board_init_f and the memory map | V | B | todo | todo |
+| 3.5 | relocation | Relocation | V | A | todo | todo |
+| 3.6 | board-init-r | board_init_r | V | B | todo | todo |
+| 3.7 | main-loop | main_loop, autoboot and the command line | V S | B | todo | todo |
+| 3.8 | mmu-cache | MMU and caches | V | A | todo | todo |
+| 3.9 | exercises | Exercises | V | B | todo | todo |
+
+## Chapter 4: Device tree & Driver Model (`driver-model/`)
+
+| ID | Slug | Title | Lab | Tier | EN | VI |
+|---|---|---|---|---|---|---|
+| 4.1 | device-tree | Device tree in U-Boot | S | B | todo | todo |
+| 4.2 | dm-concepts | Driver Model: udevice, driver, uclass | S | B | todo | todo |
+| 4.3 | dm-binding | Binding and probing: before and after relocation, ofnode and the live tree | S | B | todo | todo |
+| 4.4 | exercises | Exercises | S | B | todo | todo |
+
+## Chapter 5: How the code is organised (`code/`)
+
+| ID | Slug | Title | Lab | Tier | EN | VI |
+|---|---|---|---|---|---|---|
+| 5.1 | code-layers | How the source is layered, and how generic code reaches board code | S V | B | todo | todo |
+| 5.2 | commands | Commands and the hush parser | S | B | todo | todo |
+| 5.3 | console-log | Console and logging | S | B | todo | todo |
+| 5.4 | malloc-lmb | Memory: malloc and lmb | S V | B | todo | todo |
+| 5.5 | code-conventions | Writing code the U-Boot way: style, errors and tests | S | B | todo | todo |
+| 5.6 | exercises | Exercises | S | B | todo | todo |
+
+## Chapter 6: Writing code (`writing-code/`)
+
+| ID | Slug | Title | Lab | Tier | EN | VI |
+|---|---|---|---|---|---|---|
+| 6.1 | add-command | Adding a command | S | B | todo | todo |
+| 6.2 | first-driver | Writing a driver | S | B | todo | todo |
+| 6.3 | new-uclass | Writing a uclass | S | B | todo | todo |
+| 6.4 | bus-driver | A driver on a bus: an I2C device | S | B | todo | todo |
+| 6.5 | fixing-a-bug | Changing existing code: finding and fixing a bug | S V | B | todo | todo |
+| 6.6 | exercises | Exercises | S | B | todo | todo |
+
+## Chapter 7: Booting an OS (`booting-os/`)
+
+| ID | Slug | Title | Lab | Tier | EN | VI |
+|---|---|---|---|---|---|---|
+| 7.1 | storage | Where images come from: MMC, block devices and filesystems | S V | B | todo | todo |
+| 7.2 | image-formats | Image formats: legacy and FIT | S V | B | todo | todo |
+| 7.3 | bootm | Inside bootm | V | B | todo | todo |
+| 7.4 | env-scripts | Environment and boot scripts | S | B | todo | todo |
+| 7.5 | bootstd | Standard boot: bootdev, bootmeth, bootflow | S V | B | todo | todo |
+| 7.6 | exercises | Exercises | V | B | todo | todo |
+
+## Chapter 8: SPL (`spl/`)
+
+| ID | Slug | Title | Lab | Tier | EN | VI |
+|---|---|---|---|---|---|---|
+| 8.1 | why-spl | Why SPL exists, and one tree for several binaries | S O | B | todo | todo |
+| 8.2 | spl-flow | What SPL does at runtime | S O | B | todo | todo |
+| 8.3 | sunxi-dram | Case study: Allwinner H3/H5, from BootROM to DRAM | O | A | todo | todo |
+| 8.4 | spl-tfa-opensbi | SPL with TF-A and OpenSBI | V | A | todo | todo |
+| 8.5 | exercises | Exercises | O | B | todo | todo |
+
+## Chapter 9: Porting a board (`porting/`)
+
+| ID | Slug | Title | Lab | Tier | EN | VI |
+|---|---|---|---|---|---|---|
+| 9.1 | board-anatomy | Anatomy of a board port | - O | B | todo | todo |
+| 9.2 | fake-board | A new board from scratch on QEMU | V | A | todo | todo |
+| 9.3 | bringup-checklist | A bring-up checklist | V O | B | todo | todo |
+| 9.4 | exercises | Exercises | V | B | todo | todo |
+
+## Chapter 10: On real hardware (`real-board/`)
+
+| ID | Slug | Title | Lab | Tier | EN | VI |
+|---|---|---|---|---|---|---|
+| 10.1 | bringup | Bringing up an Orange Pi Zero Plus | H | B | todo | todo |
+| 10.2 | fel-spi-boot | FEL recovery and booting from SPI flash | H | B | todo | todo |
+| 10.3 | port-variant | Porting a board variant | H | A | todo | todo |
+| 10.4 | exercises | Exercises | H | B | todo | todo |
+
+## Appendix (`appendix/`)
+
+| ID | Slug | Title | Lab | Tier | EN | VI |
+|---|---|---|---|---|---|---|
+| A.1 | glossary | Glossary | - | C | todo | todo |
+| A.2 | command-cheatsheet | U-Boot command cheat sheet | S | C | todo | todo |
+| A.3 | gd-fields | global_data fields | - | B | todo | todo |
+| A.4 | gdb-recipes | GDB recipes | V | C | todo | todo |
+
+## Backlog (not in the first edition)
+
+Cut on 2026-12-13 to keep the book to its flow and its length. Each can come back as a section or an
+appendix page if the owner wants it later.
+
+- Subsystem tours: GPIO, pinctrl, clocks and resets, serial in depth, SPI and spi-mem, USB,
+  Ethernet with MDIO and PHY, PCIe, NVMe and virtio. 6.4 shows the pattern on one bus, and 5.1
+  maps the subsystems.
+- Raw flash: MTD, SPI NOR in depth, raw NAND, UBI and UBIFS (10.2 boots from SPI flash).
+- Events, bloblist, bootstage and cyclic in depth (5.1 names them as ways code is hooked in).
+- The boot flow on sandbox, 32-bit Arm and RISC-V (old 3.10).
+- UEFI in U-Boot, network boot as its own section (7.5 covers PXE/TFTP within standard boot).
+- Security and production: verified boot with signed FIT, firmware updates (A/B, bootcount,
+  capsules), a secure boot chain with TF-A and OP-TEE. binman moved to 2.2.
+- Comparing real ports (Allwinner, Raspberry Pi, i.MX), now a part of 9.1.
+- Appendix "Memory map of qemu_arm64", now part of 3.4.

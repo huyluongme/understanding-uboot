@@ -1,0 +1,14 @@
+# Assurances about the text itself ("output is real", "checked", "nothing from memory") read as
+# machine-written. Show the evidence (a link, a log) and leave the claim out.
+extends: existence
+message: "'%s' vouches for the text. Leave the claim out and let the link or log show it."
+level: warning
+ignorecase: true
+tokens:
+  - (?:output|outputs|logs?|everything|it) (?:is|are) real
+  - (?:from|in) a real run
+  - real runs?
+  - (?:written )?from memory
+  - takes nothing on trust
+  - (?:carefully|fully|thoroughly) (?:checked|verified|tested)
+  - checked against the (?:source|code)

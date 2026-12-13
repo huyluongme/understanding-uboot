@@ -1,0 +1,19 @@
+_start () at ../arch/arm/cpu/armv8/start.S:31
+31		b	reset
+$1 = 0xc50838
+$2 = 0x0
+Breakpoint 1 at 0x33b4: file ../arch/arm/lib/relocate_64.S, line 23.
+
+Breakpoint 1, relocate_code () at ../arch/arm/lib/relocate_64.S:23
+23		stp	x29, x30, [sp, #-32]!	/* create a stack frame */
+$3 = 0x0
+add symbol table from file "build-qemu_arm64/u-boot" with all sections offset by 0x7f48f000
+Breakpoint 2 at 0x7f4bcb40: file ../common/main.c, line 52.
+
+Breakpoint 2, main_loop () at ../common/main.c:52
+52		cli_init();
+$4 = 0xc5183d
+$5 = 0x1005
+$6 = 0x7f491800
+cpsr           0x600002c5          [ SP EL=1 F I D BTYPE=0 C Z ]
+[Inferior 1 (process 1) detached]

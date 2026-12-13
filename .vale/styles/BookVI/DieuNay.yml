@@ -1,0 +1,7 @@
+# Opening sentence after sentence with "Điều này" is a translated English habit.
+extends: existence
+message: "Câu mở bằng 'Điều này'. Nói rõ điều gì."
+level: suggestion
+nonword: true
+tokens:
+  - (?:^|[.!?]\s+)Điều này

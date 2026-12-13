@@ -1,0 +1,59 @@
+
+
+U-Boot 2026.10 (Dec 06 2026 - 16:47:36 +0700)
+
+DRAM:  1 GiB
+using memory 0x7e44f000-0x7f48f000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...*** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+
+Hit any key to stop autoboot: 2Hit any key to stop autoboot: 0
+=> mw.l 0x5000000000 0
+"Synchronous Abort" handler, esr 0x96000045, far 0x5000000000
+elr: 000000000002089c lr : 0000000000020854 (reloc)
+elr: 000000007f4af89c lr : 000000007f4af854
+x0 : 0000000000000000 x1 : 0000005000000000
+x2 : 0000000000000010 x3 : 000000007e485b81
+x4 : 0000000000000100 x5 : 0000000000000000
+x6 : 000000007f58d0a8 x7 : 0000000000000044
+x8 : 0000000000000010 x9 : 0000000000000000
+x10: 000000007e44f185 x11: 000000000000000a
+x12: 000000007e32dee8 x13: 000000007e34ed80
+x14: 00000000fffffffb x15: 000000007e32dacb
+x16: 000000007f4af7ec x17: 0000000000000000
+x18: 000000007e44ed80 x19: 0000005000000000
+x20: 0000000000000000 x21: 000000007e485ba0
+x22: 0000000000000004 x23: 0000000000000003
+x24: 0000000000000003 x25: 0000000000000000
+x26: 0000000000000000 x27: 0000000000000000
+x28: 000000007e485bd0 x29: 000000007e32dd30
+
+Code: 17fffff8 d1000400 710012df 54000081 (b9000034) 
+Resetting CPU ...
+
+resetting ...
+
+
+U-Boot 2026.10 (Dec 06 2026 - 16:47:36 +0700)
+
+DRAM:  1 GiB
+using memory 0x7e44f000-0x7f48f000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...*** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+
+Hit any key to stop autoboot: 2Hit any key to stop autoboot: 0
+=> QEMU: Terminated

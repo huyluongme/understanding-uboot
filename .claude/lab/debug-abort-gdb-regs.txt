@@ -1,0 +1,20 @@
+Breakpoint 1, do_sync (pt_regs=0x7e32daa0) at ../arch/arm/lib/interrupts_64.c:200
+200		efi_restore_gd();
+(gdb) set $fp = pt_regs->regs[29]
+Left operand of assignment is not an lvalue.
+(gdb) while $fp != 0
+ >info symbol *(long *)($fp + 8)
+ >set $fp = *(long *)$fp
+ >end
+hexdump_line + 288 in section .text_rest
+Left operand of assignment is not an lvalue.
+(gdb) set $x29 = pt_regs->regs[29]
+(gdb) set $x30 = pt_regs->regs[30]
+(gdb) set $sp = (long)pt_regs + 0x110
+(gdb) set $pc = pt_regs->elr
+(gdb) bt
+#0  hexdump_line (addr=addr@entry=4, data=0x5000000000, data@entry=0x1, width=4, count=count@entry=1, linelen=4, out=0x7e32dc7b "", out@entry=0x7e32dc70 "5000000000:", size=size@entry=0) at ../lib/display_options.c:187
+#1  0x000000007f534778 in print_buffer (addr=4, data=0x1, width=width@entry=4, count=count@entry=1, linelen=<optimized out>, linelen@entry=4) at ../lib/display_options.c:228
+#2  0x000000007f4af2e4 in do_mem_md (cmdtp=<optimized out>, flag=<optimized out>, argc=0, argv=<optimized out>) at ../cmd/mem.c:107
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+(gdb) 

@@ -1,0 +1,30 @@
++target remote :1234
+_start () at ../arch/arm/cpu/armv8/start.S:31
+31		b	reset
++break apply_core_errata
+Breakpoint 1 at 0xf8: file ../arch/arm/cpu/armv8/start.S, line 214.
++continue
+
+Breakpoint 1, apply_core_errata () at ../arch/arm/cpu/armv8/start.S:214
+214		mov	x29, lr			/* Save LR */
++stepi
+218		branch_if_a53_core x0, apply_a53_core_errata
++p/x $x29
+$1 = 0xec
++p/x $x30
+$2 = 0xec
++break board_init_f
+Breakpoint 2 at 0x31180: file ../common/board_f.c, line 1078.
++continue
+
+Breakpoint 2, board_init_f (boot_flags=0) at ../common/board_f.c:1078
+1078		gd->flags &= ~GD_FLG_HAVE_CONSOLE;
++info registers x0 x18 x29 x30 sp
+x0             0x0                 0
+x18            0x401fddf0          1075830256
+x29            0xf0                240
+x30            0x32e0              13024
+sp             0x401fddf0          0x401fddf0
++x/i $x30 - 4
+   0x32dc <_main+36>:	bl	0x31180 <board_init_f>
+[Inferior 1 (process 1) detached]

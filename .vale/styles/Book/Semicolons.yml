@@ -1,0 +1,7 @@
+# The owner's rule: no semicolons in prose or captions. Use a full stop or "and"/"but".
+extends: existence
+message: "Avoid ';' in prose. Use a full stop, or a comma with 'and'/'but'."
+level: error
+nonword: true
+tokens:
+  - ';'

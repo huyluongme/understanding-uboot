@@ -1,0 +1,69 @@
+# orangepi_pc on QEMU 10.2.1 (SD image), v2026.10, captured 2026-12-12 for post 1.1 'What U-Boot looks like'
+
+U-Boot SPL 2026.10 (Dec 06 2026 - 17:03:27 +0700)
+DRAM: 1024 MiB
+Failed to set core voltage! Can't set CPU frequency
+Trying to boot from MMC1
+
+
+U-Boot 2026.10 (Dec 06 2026 - 17:03:27 +0700) Allwinner Technology
+
+CPU:   Allwinner H3 (SUN8I 0000)
+Model: Xunlong Orange Pi PC
+DRAM:  1 GiB
+Core:  72 devices, 21 uclasses, devicetree: separate
+WDT:   Not starting watchdog@1c20ca0
+MMC:   mmc@1c0f000: 0
+Loading Environment from FAT...Unable to use mmc 0:0...
+Warning: HDMI PHY init timeout!
+Warning: HDMI PHY init timeout!
+Warning: HDMI PHY init timeout!
+Warning: HDMI PHY init timeout!
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+Net:   eth0: ethernet@1c30000
+
+starting USB...
+USB EHCI 1.00
+USB OHCI 1.0
+USB EHCI 1.00
+USB OHCI 1.0
+USB EHCI 1.00
+USB OHCI 1.0
+USB EHCI 1.00
+USB OHCI 1.0
+Bus usb@1c1a000: 1 USB Device(s) found
+Bus usb@1c1a400: 1 USB Device(s) found
+Bus usb@1c1b000: 1 USB Device(s) found
+Bus usb@1c1b400: 1 USB Device(s) found
+Bus usb@1c1c000: 1 USB Device(s) found
+Bus usb@1c1c400: 1 USB Device(s) found
+Bus usb@1c1d000: 1 USB Device(s) found
+Bus usb@1c1d400: 1 USB Device(s) found
+       scanning usb for storage devices... 0 Storage Device(s) found
+Hit any key to stop autoboot: 2Hit any key to stop autoboot: 0
+=> version
+U-Boot 2026.10 (Dec 06 2026 - 17:03:27 +0700) Allwinner Technology
+
+arm-linux-gnueabihf-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+GNU ld (GNU Binutils for Ubuntu) 2.46
+=> mmc info
+Device: mmc@1c0f000
+Manufacturer ID: aa
+OEM: 5859
+Name: QEMU!
+Bus Speed: 50000000
+Mode: SD High Speed (50MHz)
+Rd Block Len: 512
+SD version 3.0
+High Capacity: No
+Capacity: 64 MiB
+Bus Width: 4-bit
+Erase Group Size: 512 Bytes
+=> help md
+md - memory display
+
+Usage:
+md [.b, .w, .l] address [# of objects]
+=> QEMU: Terminated

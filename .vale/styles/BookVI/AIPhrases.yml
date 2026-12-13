@@ -1,0 +1,18 @@
+# Vietnamese stock phrases that read as machine-written or translated word for word.
+# Go's \b only knows ASCII letters, so tokens start at a space or the start of a line.
+extends: existence
+message: "'%s' nghe như văn máy. Viết thẳng ý ra."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - (?:^|\s)hãy cùng
+  - (?:^|\s)cùng nhau tìm hiểu
+  - (?:^|\s)đóng vai trò (?:quan trọng|then chốt|chủ chốt|cốt lõi)
+  - (?:^|\s)không chỉ [^.]{1,60}? mà còn
+  - (?:^|\s)(?:nói )?tóm lại
+  - (?:^|\s)một cách (?:hiệu quả|dễ dàng|nhanh chóng|chính xác|rõ ràng|liền mạch|toàn diện|mạnh mẽ)
+  - (?:^|\s)toàn diện
+  - (?:^|\s)liền mạch
+  - (?:^|\s)đáng chú ý là
+  - (?:^|\s)điều quan trọng (?:cần lưu ý )?là

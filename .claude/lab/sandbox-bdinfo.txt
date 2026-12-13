@@ -1,0 +1,67 @@
+
+
+U-Boot 2026.10 (Dec 06 2026 - 16:52:45 +0700)
+
+Reset Status: COLD
+Model: sandbox
+DRAM:  256 MiB
+
+Warning: host_lo MAC addresses don't match:
+Address in ROM is		f2:e0:1d:98:27:b3
+Address in environment is	02:00:11:22:33:44
+ERROR: reserving fdt memory region failed (addr=fffe000 size=2000 flags=2): -17
+Core:  116 devices, 62 uclasses, devicetree: board, universal payload active
+WDT:   Started alarm-wdt with servicing every 1000ms (5s timeout)
+NAND:  0 MiB
+MMC:   
+Loading Environment from nowhere...Loading Environment from nowhere... OK
+Warning: device tree node '/config/environment' not found
+In:    serial,cros-ec-keyb,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+Model: sandbox
+Net:   eth0: host_lo, eth1: host_enp3s0, eth2: host_wlo1
+Error: eth@10002000 No valid MAC address found.
+
+
+U-Boot 2026.10 (Dec 06 2026 - 16:52:45 +0700)
+
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+GNU ld (GNU Binutils for Ubuntu) 2.46
+boot_params = 0x0000000000000000
+DRAM bank   = 0x0000000000000000
+-> start    = 0x0000000000000000
+-> size     = 0x0000000010000000
+flashstart  = 0x0000000000000000
+flashsize   = 0x0000000000000000
+flashoffset = 0x0000000000000000
+baudrate    = 115200 bps
+relocaddr   = 0x000000000ebc2000
+reloc off   = 0x000058fce570a000
+Build       = 64-bit
+current eth = host_lo
+ethaddr     = 02:00:11:22:33:44
+IP addr     = 192.0.2.1
+fdt_blob    = 0x0000000008bbb070
+Video       = lcd active
+FB base     = 0x000000001f400000
+FB copy     = 0x000000001fbe9000
+ copy size  = 0x0000000000000000
+FB size     = 1366x768x32
+lmb_dump_all:
+ memory.count = 0x1
+ memory[0]	[0x0-0xfffffff], 0x10000000 bytes, flags: none
+ reserved.count = 0x4
+ reserved[0]	[0xd07000-0xd07fff], 0x1000 bytes, flags: no-overwrite
+ reserved[1]	[0xd0a000-0xd0bfff], 0x2000 bytes, flags: no-overwrite
+ reserved[2]	[0x7bb6000-0x7bb8fff], 0x3000 bytes, flags: no-notify, no-overwrite
+ reserved[3]	[0x7bb9ff0-0xfffffff], 0x8446010 bytes, flags: no-overwrite
+devicetree  = board
+serial addr = 0x00000000badacce5
+ width      = 0x0000000000000001
+ shift      = 0x0000000000000000
+ offset     = 0x0000000000000000
+ clock      = 0x00000000001c2000
+stack ptr   = 0x00007ffe0bd9ba68
+ram_top ptr = 0x0000000010000000
+malloc base = 0x0000000008bc0000

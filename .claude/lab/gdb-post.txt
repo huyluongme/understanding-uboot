@@ -1,0 +1,42 @@
++target remote :1234
+_start () at ../arch/arm/cpu/armv8/start.S:31
+31		b	reset
++break board_init_f
+Breakpoint 1 at 0x31180: file ../common/board_f.c, line 1078.
++continue
+
+Breakpoint 1, board_init_f (boot_flags=0) at ../common/board_f.c:1078
+1078		gd->flags &= ~GD_FLG_HAVE_CONSOLE;
++bt
+#0  board_init_f (boot_flags=0) at ../common/board_f.c:1078
+#1  0x00000000000032e0 in _main () at ../arch/arm/lib/crt0_64.S:98
++p/x $x18
+$1 = 0x401fddf0
++break relocate_code
+Breakpoint 2 at 0x33b4: file ../arch/arm/lib/relocate_64.S, line 23.
++continue
+
+Breakpoint 2, relocate_code () at ../arch/arm/lib/relocate_64.S:23
+23		stp	x29, x30, [sp, #-32]!	/* create a stack frame */
++p/x $x0
+$2 = 0x7f48f000
++p/x ((gd_t *)$x18)->relocaddr
+$3 = 0x7f48f000
++p/x ((gd_t *)$x18)->reloc_off
+$4 = 0x7f48f000
++delete
++symbol-file
++add-symbol-file build-qemu_arm64/u-boot -o 0x7f48f000
+add symbol table from file "build-qemu_arm64/u-boot" with all sections offset by 0x7f48f000
++break board_init_r
+Breakpoint 3 at 0x7f4c0768: file ../common/board_r.c, line 100.
++continue
+
+Breakpoint 3, board_init_r (new_gd=0x7e44ed80, dest_addr=2135486464) at ../common/board_r.c:100
+100		gd->flags |= GD_FLG_RELOC | GD_FLG_FULL_MALLOC_INIT;
++bt
+#0  board_init_r (new_gd=0x7e44ed80, dest_addr=2135486464) at ../common/board_r.c:100
+#1  0x000000007f492320 in _main () at ../arch/arm/lib/crt0_64.S:139
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
++kill
+[Inferior 1 (process 1) killed]

@@ -1,0 +1,182 @@
+
+build-qemu_arm64/u-boot:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000000000 <__image_copy_start>:
+   0:	1400000a 	b	28 <reset>
+   4:	d503201f 	nop
+
+0000000000000008 <_TEXT_BASE>:
+	...
+
+0000000000000010 <_end_ofs>:
+  10:	0016f3e0 	.word	0x0016f3e0
+  14:	00000000 	.word	0x00000000
+
+0000000000000018 <_bss_start_ofs>:
+  18:	00140628 	.word	0x00140628
+  1c:	00000000 	.word	0x00000000
+
+0000000000000020 <_bss_end_ofs>:
+  20:	00150a68 	.word	0x00150a68
+  24:	00000000 	.word	0x00000000
+
+0000000000000028 <reset>:
+  28:	14000053 	b	174 <save_boot_params>
+
+000000000000002c <save_boot_params_ret>:
+  2c:	10fffea0 	adr	x0, 0 <__image_copy_start>
+  30:	f2402c00 	ands	x0, x0, #0xfff
+  34:	54000060 	b.eq	40 <pie_fixup>  // b.none
+  38:	d503207f 	wfi
+  3c:	17ffffff 	b	38 <save_boot_params_ret+0xc>
+
+0000000000000040 <pie_fixup>:
+  40:	10fffe00 	adr	x0, 0 <__image_copy_start>
+  44:	58fffe21 	ldr	x1, 8 <_TEXT_BASE>
+  48:	eb010009 	subs	x9, x0, x1
+  4c:	540001c0 	b.eq	84 <pie_fixup_done>  // b.none
+  50:	90000a02 	adrp	x2, 140000 <suites+0x258>
+  54:	9118a042 	add	x2, x2, #0x628
+  58:	f0000b63 	adrp	x3, 16f000 <__bss_end+0x1e598>
+  5c:	910f8063 	add	x3, x3, #0x3e0
+
+0000000000000060 <pie_fix_loop>:
+  60:	a8c10440 	ldp	x0, x1, [x2], #16
+  64:	f8408444 	ldr	x4, [x2], #8
+  68:	71100c3f 	cmp	w1, #0x403
+  6c:	54000081 	b.ne	7c <pie_skip_reloc>  // b.any
+  70:	8b090000 	add	x0, x0, x9
+  74:	8b090084 	add	x4, x4, x9
+  78:	f9000004 	str	x4, [x0]
+
+000000000000007c <pie_skip_reloc>:
+  7c:	eb03005f 	cmp	x2, x3
+  80:	54ffff03 	b.cc	60 <pie_fix_loop>  // b.lo, b.ul, b.last
+
+0000000000000084 <pie_fixup_done>:
+  84:	10013be0 	adr	x0, 2800 <vectors>
+  88:	d5384241 	mrs	x1, currentel
+  8c:	f100203f 	cmp	x1, #0x8
+  90:	5400006c 	b.gt	9c <pie_fixup_done+0x18>
+  94:	54000100 	b.eq	b4 <pie_fixup_done+0x30>  // b.none
+  98:	540001eb 	b.lt	d4 <pie_fixup_done+0x50>  // b.tstop
+  9c:	d51ec000 	msr	vbar_el3, x0
+  a0:	d53e1100 	mrs	x0, scr_el3
+  a4:	b2400c00 	orr	x0, x0, #0xf
+  a8:	d51e1100 	msr	scr_el3, x0
+  ac:	d51e115f 	msr	cptr_el3, xzr
+  b0:	1400000c 	b	e0 <pie_fixup_done+0x5c>
+  b4:	d53c1101 	mrs	x1, hcr_el2
+  b8:	b71000e1 	tbnz	x1, #34, d4 <pie_fixup_done+0x50>
+  bc:	b27b0021 	orr	x1, x1, #0x20
+  c0:	d51c1101 	msr	hcr_el2, x1
+  c4:	d51cc000 	msr	vbar_el2, x0
+  c8:	d2867fe0 	mov	x0, #0x33ff                	// #13311
+  cc:	d51c1140 	msr	cptr_el2, x0
+  d0:	14000004 	b	e0 <pie_fixup_done+0x5c>
+  d4:	d518c000 	msr	vbar_el1, x0
+  d8:	d2a00600 	mov	x0, #0x300000              	// #3145728
+  dc:	d5181040 	msr	cpacr_el1, x0
+  e0:	d50344ff 	msr	daifclr, #0x4
+  e4:	d5033fdf 	isb
+  e8:	94000004 	bl	f8 <apply_core_errata>
+  ec:	94000012 	bl	134 <lowlevel_init>
+
+00000000000000f0 <master_cpu>:
+  f0:	d50041bf 	msr	spsel, #0x1
+  f4:	94000c71 	bl	32b8 <_main>
+
+00000000000000f8 <apply_core_errata>:
+  f8:	aa1e03fd 	mov	x29, x30
+  fc:	d5380000 	mrs	x0, midr_el1
+ 100:	d344fc00 	lsr	x0, x0, #4
+ 104:	92402c00 	and	x0, x0, #0xfff
+ 108:	f1340c1f 	cmp	x0, #0xd03
+ 10c:	54000100 	b.eq	12c <apply_a53_core_errata>  // b.none
+ 110:	d5380000 	mrs	x0, midr_el1
+ 114:	d344fc00 	lsr	x0, x0, #4
+ 118:	92402c00 	and	x0, x0, #0xfff
+ 11c:	f1341c1f 	cmp	x0, #0xd07
+ 120:	54000080 	b.eq	130 <apply_a57_core_errata>  // b.none
+ 124:	aa1d03fe 	mov	x30, x29
+ 128:	d65f03c0 	ret
+
+000000000000012c <apply_a53_core_errata>:
+ 12c:	17fffffe 	b	124 <apply_core_errata+0x2c>
+
+0000000000000130 <apply_a57_core_errata>:
+ 130:	17fffffd 	b	124 <apply_core_errata+0x2c>
+
+0000000000000134 <lowlevel_init>:
+ 134:	aa1e03fd 	mov	x29, x30
+ 138:	aa1d03fe 	mov	x30, x29
+ 13c:	d65f03c0 	ret
+
+build-qemu_arm64/u-boot:     file format elf64-littleaarch64
+
+
+Disassembly of section .text_rest:
+
+00000000000032b8 <_main>:
+    32b8:	58000480 	ldr	x0, 3348 <clear_loop+0x18>
+    32bc:	927cec1f 	and	sp, x0, #0xfffffffffffffff0
+    32c0:	910003e0 	mov	x0, sp
+    32c4:	9400aa0f 	bl	2db00 <board_init_f_alloc_reserve>
+    32c8:	9100001f 	mov	sp, x0
+    32cc:	aa0003f2 	mov	x18, x0
+    32d0:	9400aa10 	bl	2db10 <board_init_f_init_reserve>
+    32d4:	940137df 	bl	51250 <debug_uart_init>
+    32d8:	d2800000 	mov	x0, #0x0                   	// #0
+    32dc:	9400b7a9 	bl	31180 <board_init_f>
+    32e0:	f9403e40 	ldr	x0, [x18, #120]
+    32e4:	927cec1f 	and	sp, x0, #0xfffffffffffffff0
+    32e8:	f9400652 	ldr	x18, [x18, #8]
+    32ec:	f9402240 	ldr	x0, [x18, #64]
+    32f0:	37580160 	tbnz	w0, #11, 331c <relocation_return>
+    32f4:	1000015e 	adr	x30, 331c <relocation_return>
+    32f8:	b0ffffe0 	adrp	x0, 0 <__image_copy_start>
+    32fc:	91000000 	add	x0, x0, #0x0
+    3300:	58fe6849 	ldr	x9, 8 <_TEXT_BASE>
+    3304:	cb000129 	sub	x9, x9, x0
+    3308:	8b0903de 	add	x30, x30, x9
+    330c:	f9404249 	ldr	x9, [x18, #128]
+    3310:	8b0903de 	add	x30, x30, x9
+    3314:	f9403240 	ldr	x0, [x18, #96]
+    3318:	14000027 	b	33b4 <relocate_code>
+
+000000000000331c <relocation_return>:
+    331c:	97fff38a 	bl	144 <c_runtime_cpu_setup>
+    3320:	b00009e0 	adrp	x0, 140000 <suites+0x258>
+    3324:	9118a000 	add	x0, x0, #0x628
+    3328:	b0000a61 	adrp	x1, 150000 <buf1+0x607>
+    332c:	9129a021 	add	x1, x1, #0xa68
+
+0000000000003330 <clear_loop>:
+    3330:	f800841f 	str	xzr, [x0], #8
+    3334:	eb01001f 	cmp	x0, x1
+    3338:	54ffffc3 	b.cc	3330 <clear_loop>  // b.lo, b.ul, b.last
+    333c:	aa1203e0 	mov	x0, x18
+    3340:	f9403241 	ldr	x1, [x18, #96]
+    3344:	1400b909 	b	31768 <board_init_r>
+    3348:	40200000 	.word	0x40200000
+    334c:	00000000 	.word	0x00000000
+
+build-qemu_arm64/u-boot:     file format elf64-littleaarch64
+
+
+Disassembly of section .text_rest:
+
+0000000000031180 <board_init_f>:
+   31180:	a9bb7bfd 	stp	x29, x30, [sp, #-80]!
+   31184:	9264f800 	and	x0, x0, #0xfffffffff7ffffff
+   31188:	f0fffe62 	adrp	x2, 0 <__image_copy_start>
+   3118c:	910003fd 	mov	x29, sp
+   31190:	91000042 	add	x2, x2, #0x0
+   31194:	a90153f3 	stp	x19, x20, [sp, #16]
+   31198:	f9002240 	str	x0, [x18, #64]
+   3119c:	9100c3e0 	add	x0, sp, #0x30
+   311a0:	f9001640 	str	x0, [x18, #40]
+   311a4:	f00008e0 	adrp	x0, 150000 <buf1+0x607>

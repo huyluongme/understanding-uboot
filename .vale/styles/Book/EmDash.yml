@@ -1,0 +1,7 @@
+# Chains of em dashes read as machine-written. Use a comma, a colon or two sentences.
+extends: existence
+message: "Avoid the em dash in prose. Use a comma, a colon or two sentences."
+level: warning
+nonword: true
+tokens:
+  - '—'

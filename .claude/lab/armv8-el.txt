@@ -1,0 +1,36 @@
+=== -machine virt
+_start () at ../arch/arm/cpu/armv8/start.S:31
+31		b	reset
+cpsr           0x400003c5          [ SP EL=1 F I A D BTYPE=0 Z ]
+Breakpoint 1 at 0x84: file ../arch/arm/cpu/armv8/start.S, line 111.
+
+Breakpoint 1, pie_fixup_done () at ../arch/arm/cpu/armv8/start.S:111
+111		adr	x0, vectors
+0x000000000000008c	120		switch_el x1, 3f, 2f, 1f
+=> 0x8c <pie_fixup_done+8>:	cmp	x1, #0x8
+$1 = 0x4
+[Inferior 1 (process 1) detached]
+=== -machine virt,virtualization=on
+_start () at ../arch/arm/cpu/armv8/start.S:31
+31		b	reset
+cpsr           0x400003c9          [ SP EL=2 F I A D BTYPE=0 Z ]
+Breakpoint 1 at 0x84: file ../arch/arm/cpu/armv8/start.S, line 111.
+
+Breakpoint 1, pie_fixup_done () at ../arch/arm/cpu/armv8/start.S:111
+111		adr	x0, vectors
+0x000000000000008c	120		switch_el x1, 3f, 2f, 1f
+=> 0x8c <pie_fixup_done+8>:	cmp	x1, #0x8
+$1 = 0x8
+[Inferior 1 (process 1) detached]
+=== -machine virt,secure=on
+_start () at ../arch/arm/cpu/armv8/start.S:31
+31		b	reset
+cpsr           0x400003cd          [ SP EL=3 F I A D BTYPE=0 Z ]
+Breakpoint 1 at 0x84: file ../arch/arm/cpu/armv8/start.S, line 111.
+
+Breakpoint 1, pie_fixup_done () at ../arch/arm/cpu/armv8/start.S:111
+111		adr	x0, vectors
+0x000000000000008c	120		switch_el x1, 3f, 2f, 1f
+=> 0x8c <pie_fixup_done+8>:	cmp	x1, #0x8
+$1 = 0xc
+[Inferior 1 (process 1) detached]

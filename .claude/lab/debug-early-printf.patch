@@ -1,0 +1,13 @@
+diff --git a/common/board_f.c b/common/board_f.c
+index 9efcd9499a9..3b877613ec4 100644
+--- a/common/board_f.c
++++ b/common/board_f.c
+@@ -1078,6 +1078,8 @@ void board_init_f(ulong boot_flags)
+ 	gd->flags &= ~GD_FLG_HAVE_CONSOLE;
+ 	gd->boardf = &boardf;
+ 
++	printf("board_init_f: gd at %p\n", gd);
++
+ 	initcall_run_f();
+ 
+ #if !defined(CONFIG_ARM) && !defined(CONFIG_SANDBOX) && \

@@ -1,0 +1,87 @@
+WARNING: Image format was not specified for '/tmp/claude-1000/s/343509057638/scratchpad/lab/sd.img' and probing guessed raw.
+         Automatically detecting the format is dangerous for raw images, write operations on block 0 will be restricted.
+         Specify the 'raw' format explicitly to remove the restrictions.
+
+U-Boot SPL 2026.10 (Dec 06 2026 - 17:03:27 +0700)
+DRAM: 1024 MiB
+Failed to set core voltage! Can't set CPU frequency
+Trying to boot from MMC1
+
+
+U-Boot 2026.10 (Dec 06 2026 - 17:03:27 +0700) Allwinner Technology
+
+CPU:   Allwinner H3 (SUN8I 0000)
+Model: Xunlong Orange Pi PC
+DRAM:  1 GiB
+Core:  72 devices, 21 uclasses, devicetree: separate
+WDT:   Not starting watchdog@1c20ca0
+MMC:   mmc@1c0f000: 0
+Loading Environment from FAT...Unable to use mmc 0:0...
+Warning: HDMI PHY init timeout!
+Warning: HDMI PHY init timeout!
+Warning: HDMI PHY init timeout!
+Warning: HDMI PHY init timeout!
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+Net:   eth0: ethernet@1c30000
+
+starting USB...
+USB EHCI 1.00
+USB OHCI 1.0
+USB EHCI 1.00
+USB OHCI 1.0
+USB EHCI 1.00
+USB OHCI 1.0
+USB EHCI 1.00
+USB OHCI 1.0
+Bus usb@1c1a000: 1 USB Device(s) found
+Bus usb@1c1a400: 1 USB Device(s) found
+Bus usb@1c1b000: 1 USB Device(s) found
+Bus usb@1c1b400: 1 USB Device(s) found
+Bus usb@1c1c000: 1 USB Device(s) found
+Bus usb@1c1c400: 1 USB Device(s) found
+Bus usb@1c1d000: 1 USB Device(s) found
+Bus usb@1c1d400: 1 USB Device(s) found
+       scanning usb for storage devices... 0 Storage Device(s) found
+Hit any key to stop autoboot: 2Hit any key to stop autoboot: 0
+=> bdinfo
+boot_params = 0x40000100
+DRAM bank   = 0x00000000
+-> start    = 0x40000000
+-> size     = 0x40000000
+flashstart  = 0x00000000
+flashsize   = 0x00000000
+flashoffset = 0x00000000
+baudrate    = 115200 bps
+relocaddr   = 0x7df88000
+reloc off   = 0x33f88000
+Build       = 32-bit
+current eth = ethernet@1c30000
+ethaddr     = 02:81:4a:58:bd:80
+IP addr     = <NULL>
+fdt_blob    = 0x79f60860
+Video       = sunxi_de2 inactive
+lmb_dump_all:
+ memory.count = 0x1
+ memory[0]	[0x40000000-0x7fffffff], 0x40000000 bytes, flags: none
+ reserved.count = 0x2
+ reserved[0]	[0x78f5b000-0x78f5ffff], 0x5000 bytes, flags: no-notify, no-overwrite
+ reserved[1]	[0x78f60840-0x7fffffff], 0x709f7c0 bytes, flags: no-overwrite
+devicetree  = separate
+serial addr = 0x01c28000
+ width      = 0x00000004
+ shift      = 0x00000002
+ offset     = 0x00000000
+ clock      = 0x016e3600
+arch_number = 0x00000000
+TLB addr    = 0x7fff0000
+irq_sp      = 0x79f60850
+sp start    = 0x79f60840
+Early malloc usage: 430 / 2000
+=> version
+U-Boot 2026.10 (Dec 06 2026 - 17:03:27 +0700) Allwinner Technology
+
+arm-linux-gnueabihf-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+GNU ld (GNU Binutils for Ubuntu) 2.46
+=> qemu-system-arm: terminating on signal 15 from pid 128617 (timeout)

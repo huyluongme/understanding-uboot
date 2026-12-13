@@ -1,0 +1,12 @@
+# Câu tự bảo đảm cho nội dung ("output là thật", "đã kiểm chứng", "không viết theo trí nhớ").
+extends: existence
+message: "'%s' là câu tự bảo đảm cho nội dung. Bỏ đi, để link hay log tự nói."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - (?:^|\s)(?:đều )?là thật
+  - (?:^|\s)lần chạy thật
+  - (?:^|\s)(?:đã )?kiểm chứng
+  - (?:^|\s)theo trí nhớ
+  - (?:^|\s)không tin vào điều gì

@@ -1,0 +1,3 @@
+
+<debug_uart>
+board_init_f: gd at 00000000401fddf0

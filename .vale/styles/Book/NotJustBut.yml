@@ -1,0 +1,7 @@
+# "Not just X, but Y" is a stock contrast. State Y.
+extends: existence
+message: "'not just/only ... but' is a stock contrast. Say the point directly."
+level: warning
+ignorecase: true
+tokens:
+  - not (just|only|merely)\b[^.]{1,60}?\bbut\b

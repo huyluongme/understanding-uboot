@@ -1,0 +1,82 @@
++target remote :1234
+_start () at ../arch/arm/cpu/armv8/start.S:31
+31		b	reset
++display/i $pc
++stepi
+57		b	save_boot_params
+1: x/i $pc
+=> 0x28 <reset>:	b	0x174 <save_boot_params>
++stepi
+save_boot_params () at ../arch/arm/cpu/armv8/start.S:390
+390		adrp	x9, saved_args
+1: x/i $pc
+=> 0x174 <save_boot_params>:	adrp	x9, 0x137000 <_u_boot_list_2_ut_lib_2_lib_test_alist_get+8>
++stepi 3
+393		stp 	x2, x3, [x9, #16]
+1: x/i $pc
+=> 0x180 <save_boot_params+12>:	stp	x2, x3, [x9, #16]
++x/6i $pc
+=> 0x180 <save_boot_params+12>:	stp	x2, x3, [x9, #16]
+   0x184 <save_boot_params+16>:	b	0x2c <save_boot_params_ret>
+   0x188 <__arm_smccc_smc>:	smc	#0x0
+   0x18cwarning: (Internal error: pc 0x18c in read in CU, but not in symtab.)
+ <set_regions+396>:	ldr	x4, [sp]
+   0x190warning: (Internal error: pc 0x190 in read in CU, but not in symtab.)
+ <set_regions+400>:	stp	x0, x1, [x4]
+   0x194warning: (Internal error: pc 0x194 in read in CU, but not in symtab.)
+ <set_regions+404>:	stp	x2, x3, [x4, #16]
++info symbol _TEXT_BASE
+_TEXT_BASE in section .text
++x/2i &_TEXT_BASE
+   0x8 <_TEXT_BASE>:	udf	#0
+   0xc <_TEXT_BASE+4>:	udf	#0
++x/gx &_TEXT_BASE
+0x8 <_TEXT_BASE>:	0x0000000000000000
++break lowlevel_init
+Breakpoint 1 at 0x134: file ../arch/arm/cpu/armv8/start.S, line 302.
++continue
+
+Breakpoint 1, lowlevel_init () at ../arch/arm/cpu/armv8/start.S:302
+302		mov	x29, lr			/* Save LR */
+1: x/i $pc
+=> 0x134 <lowlevel_init>:	mov	x29, x30
++bt
+#0  lowlevel_init () at ../arch/arm/cpu/armv8/start.S:302
+Backtrace stopped: not enough registers or memory available to unwind further
++nexti
+356		mov	lr, x29			/* Restore LR */
+1: x/i $pc
+=> 0x138 <lowlevel_init+4>:	mov	x30, x29
++nexti
+357		ret
+1: x/i $pc
+=> 0x13c <lowlevel_init+8>:	ret
++nexti
+master_cpu () at ../arch/arm/cpu/armv8/start.S:207
+207		msr	SPSel, #1		/* make sure we use SP_ELx */
+1: x/i $pc
+=> 0xf0 <master_cpu>:	msr	spsel, #0x1
++bt
+#0  master_cpu () at ../arch/arm/cpu/armv8/start.S:207
+Backtrace stopped: not enough registers or memory available to unwind further
++break initf_dm
+Breakpoint 2 at 0x31288: file ../common/board_f.c, line 861.
++continue
+
+Breakpoint 2, initf_dm () at ../common/board_f.c:861
+861			ret = dm_init_and_scan(true);
+1: x/i $pc
+=> 0x31288 <board_init_f+264>:	mov	w0, #0x1                   	// #1
++bt
+#0  initf_dm () at ../common/board_f.c:861
+#1  initcall_run_f () at ../common/board_f.c:945
+#2  board_init_f (boot_flags=<optimized out>) at ../common/board_f.c:1081
+#3  0x00000000000032e0 in _main () at ../arch/arm/lib/crt0_64.S:98
++info frame
+Stack level 0, frame at 0x401fddf0:
+ pc = 0x31288 in initf_dm (../common/board_f.c:861); saved pc = 0x32e0
+ inlined into frame 1
+ source language c.
+ Arglist at unknown address.
+ Locals at unknown address, Previous frame's sp in sp
+[Inferior 1 (process 1) detached]

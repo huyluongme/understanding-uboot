@@ -1,0 +1,22 @@
+# Local U-Boot source tree (see scripts/setup-uboot.sh)
+/u-boot/
+
+# Astro
+dist/
+.astro/
+node_modules/
+
+# Logs
+npm-debug.log*
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# OS / editors
+.DS_Store
+
+# Python
+__pycache__/
+
+# Datasheets and schematics (vendor copyright): local reference only
+ref/

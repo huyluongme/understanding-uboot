@@ -1,0 +1,94 @@
+/* Figures: inline SVG drawn with the theme's colours, so they follow light/dark mode. */
+.figure {
+	margin-block: 1.5rem;
+}
+.figure svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	font-family: var(--sl-font-system);
+}
+.figure figcaption {
+	margin-top: 0.5rem;
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-gray-3);
+}
+.figure .t { fill: var(--sl-color-white); font-size: 14px; }
+.figure .ts { fill: var(--sl-color-gray-3); font-size: 12px; }
+.figure .tb { fill: var(--sl-color-white); font-size: 14px; font-weight: 600; }
+.figure .mono { font-family: var(--sl-font-mono); }
+.figure .ln { stroke: var(--sl-color-gray-3); stroke-width: 1.5; fill: none; }
+.figure .dash { stroke-dasharray: 5 4; }
+.figure .arrowhead { fill: var(--sl-color-gray-3); }
+.figure .rom { fill: var(--sl-color-gray-6); stroke: var(--sl-color-gray-4); }
+.figure .ub { fill: var(--sl-color-accent-low); stroke: var(--sl-color-accent); }
+.figure .fw { fill: var(--sl-color-orange-low); stroke: var(--sl-color-orange); }
+.figure .os { fill: var(--sl-color-green-low); stroke: var(--sl-color-green); }
+.figure .mem { fill: none; stroke: var(--sl-color-gray-4); }
+.figure .note { fill: none; stroke: var(--sl-color-gray-4); stroke-dasharray: 5 4; }
+/* Hardware block diagrams: the board, the SoC chip, memories, controllers, other parts. */
+.figure .board { fill: none; stroke: var(--sl-color-gray-3); stroke-width: 2; }
+.figure .soc { fill: var(--sl-color-gray-6); stroke: var(--sl-color-gray-2); stroke-width: 2.5; }
+.figure .memry { fill: var(--sl-color-blue-low); stroke: var(--sl-color-blue); }
+.figure .ctrl { fill: var(--sl-color-bg); stroke: var(--sl-color-gray-3); }
+.figure .part { fill: var(--sl-color-green-low); stroke: var(--sl-color-green); }
+.figure .bus { stroke: var(--sl-color-gray-2); stroke-width: 5; fill: none; stroke-linecap: round; }
+.figure .step { fill: var(--sl-color-accent); }
+.figure .run { fill: var(--sl-color-accent-low); stroke: var(--sl-color-accent-high); stroke-width: 3; }
+.figure .ta { fill: var(--sl-color-accent-high); font-size: 12px; font-weight: 700; }
+.figure .stept { fill: var(--sl-color-black); font-size: 11px; font-weight: 700; }
+.figure figcaption ol {
+	margin: 0 0 0.25rem;
+	padding-inline-start: 1.5rem;
+}
+.figure figcaption li {
+	margin: 0;
+}
+
+/* A figure next to the text that explains it. In Markdown:
+   <div class="figure-side">, the figure, a blank line, a list, a blank line, </div>. */
+.figure-side {
+	display: grid;
+	grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+	gap: 1.5rem;
+	align-items: center;
+}
+.figure-side > figure {
+	margin: 0;
+}
+.figure-side > ul {
+	margin-top: 0;
+}
+@media (max-width: 40rem) {
+	.figure-side {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.figure .fig-num {
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+/* Title page (the home page): author and edition under the book title, like a cover. */
+.hero .tagline .book-author,
+.hero .tagline .book-edition { display: block; }
+.hero .tagline .book-author {
+	margin-top: 0.5rem;
+	color: var(--sl-color-white);
+	font-size: var(--sl-text-2xl);
+	font-weight: 600;
+}
+.hero .tagline .book-edition { margin-top: 0.25rem; font-size: var(--sl-text-base); }
+/* Keeps "U-Boot" on one line in the big title. */
+.nowrap { white-space: nowrap; }
+/* The copyright block under the title page, small and quiet, like the back of a title page. */
+.book-copyright {
+	max-width: 40rem;
+	margin: 2rem 0 0;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--sl-color-hairline);
+	color: var(--sl-color-gray-3);
+	font-size: var(--sl-text-sm);
+}
+/* The author's name and date at the end of the preface. */
+.preface-signature { margin-top: 2rem; text-align: right; font-style: italic; }

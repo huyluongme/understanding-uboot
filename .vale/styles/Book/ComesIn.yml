@@ -1,0 +1,7 @@
+extends: existence
+message: "'%s' is a stock transition. Name the thing and what it does."
+level: warning
+ignorecase: true
+tokens:
+  - this is where [^.]{1,40}? comes? in
+  - enter [A-Z]\w+

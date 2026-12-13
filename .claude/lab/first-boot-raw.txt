@@ -1,0 +1,594 @@
+
+
+U-Boot 2026.10 (Dec 06 2026 - 16:47:36 +0700)
+
+DRAM:  1 GiB
+using memory 0x7e44f000-0x7f48f000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...*** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+[?25h
+[2KHit any key to stop autoboot: 2[2KHit any key to stop autoboot: 0
+=> version
+U-Boot 2026.10 (Dec 06 2026 - 16:47:36 +0700)
+
+aarch64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+GNU ld (GNU Binutils for Ubuntu) 2.46
+=> help
+?         - alias for 'help'
+[         - alias for 'test'
+base      - print or set address offset
+bdinfo    - print Board Info structure
+blkcache  - block cache diagnostics and control
+blkmap    - Composeable virtual block devices
+bloblist  - Bloblists
+boot      - boot default, i.e., run 'bootcmd'
+bootd     - boot default, i.e., run 'bootcmd'
+bootdev   - Boot devices
+bootefi   - Boots an EFI payload from memory
+bootelf   - Boot from an ELF image in memory
+bootflow  - Boot flows
+booti     - boot Linux kernel 'Image' format from memory
+bootm     - boot application image from memory
+bootmeth  - Boot methods
+bootp     - boot image via network using BOOTP/TFTP protocol
+bootstd   - Standard-boot operation
+bootvx    - Boot vxWorks from an ELF image
+bootz     - boot Linux zImage image from memory
+chpart    - change active partition of a MTD device
+cls       - clear screen
+cmp       - memory compare
+coninfo   - print console devices and information
+cp        - memory copy
+crc32     - checksum calculation
+cyclic    - Cyclic
+date      - get/set/reset date & time
+dfu       - Device Firmware Upgrade
+dhcp      - boot image via network using DHCP/TFTP protocol
+dm        - Driver model low level access
+dns       - lookup the IP of a hostname
+echo      - echo args to console
+editenv   - edit environment variable
+eficonfig - provide menu-driven UEFI variable maintenance interface
+efidebug  - Configure UEFI environment
+env       - environment handling commands
+erase     - erase FLASH memory
+exit      - exit script
+ext2load  - load binary file from a Ext2 filesystem
+ext2ls    - list files in a directory (default /)
+ext4load  - load binary file from a Ext4 filesystem
+ext4ls    - list files in a directory (default /)
+ext4size  - determine a file's size
+false     - do nothing, unsuccessfully
+fatinfo   - print information about filesystem
+fatload   - load binary file from a dos filesystem
+fatls     - list files in a directory (default /)
+fatmkdir  - create a directory
+fatrm     - delete a file
+fatsize   - determine a file's size
+fatwrite  - write file into a dos filesystem
+fdt       - flattened device tree utility commands
+flinfo    - print FLASH memory information
+fstype    - Look up a filesystem type
+fstypes   - List supported filesystem types
+go        - start application at address 'addr'
+gzwrite   - unzip and write memory to block device
+help      - print command description/usage
+iminfo    - print header information for application image
+imxtract  - extract a part of a multi-image
+itest     - return true/false on integer compare
+lcdputs   - print string on video framebuffer
+ln        - Create a symbolic link
+load      - load binary file from a filesystem
+loadb     - load binary file over serial line (kermit mode)
+loads     - load S-Record file over serial line
+loadx     - load binary file over serial line (xmodem mode)
+loady     - load binary file over serial line (ymodem mode)
+loop      - infinite loop on address range
+ls        - list files in a directory (default /)
+lzmadec   - lzma uncompress a memory region
+md        - memory display
+mii       - MII utility commands
+mkdir     - create a directory
+mm        - memory modify (auto-incrementing address)
+mtd       - MTD utils
+mtdparts  - define flash/nand partitions
+mv        - rename/move a file/directory
+mw        - memory write (fill)
+net       - NET sub-system
+nm        - memory modify (constant address)
+nvme      - NVM Express sub-system
+panic     - Panic with optional message
+part      - disk partition related commands
+pci       - list and access PCI Configuration Space
+ping      - send ICMP ECHO_REQUEST to network host
+poweroff  - Perform POWEROFF of the device
+printenv  - print environment variables
+protect   - enable or disable FLASH write protection
+pxe       - get and boot from pxe files
+qfw       - QEMU firmware interface
+random    - fill memory with random pattern
+reset     - Perform RESET of the CPU
+rm        - delete a file
+run       - run commands in an environment variable
+save      - save file to a filesystem
+saveenv   - save environment variables to persistent storage
+scsi      - SCSI sub-system
+scsiboot  - boot from SCSI device
+setcurs   - set cursor position within screen
+setenv    - set environment variables
+setexpr   - set environment variable as the result of eval expression
+showvar   - print local hushshell variables
+size      - determine a file's size
+sleep     - delay execution for some time
+smbios    - display SMBIOS information
+source    - run script from memory
+spawn     - run commands and summarize execution time
+test      - minimal test like /bin/sh
+tftpboot  - load file via network using TFTP protocol
+tpm       - Issue a TPMv1.x command
+tpm2      - Issue a TPMv2.x command
+true      - do nothing, successfully
+unlz4     - lz4 uncompress a memory region
+unzip     - unzip a memory region
+usb       - USB sub-system
+usbboot   - boot from USB device
+ut        - unit tests
+vbe       - Verified Boot for Embedded
+version   - print monitor, compiler and linker version
+virtio    - virtio block devices sub-system
+wait      - wait for one or more jobs to complete
+wget      - boot image via network using HTTP protocol
+=> bdinfo
+boot_params = 0x0000000000000000
+DRAM bank   = 0x0000000000000000
+-> start    = 0x0000000040000000
+-> size     = 0x0000000040000000
+flashstart  = 0x0000000000000000
+flashsize   = 0x0000000004000000
+flashoffset = 0x000000000016f3e0
+baudrate    = 115200 bps
+relocaddr   = 0x000000007f48f000
+reloc off   = 0x000000007f48f000
+Build       = 64-bit
+current eth = virtio-net#32
+ethaddr     = 52:54:00:12:34:56
+IP addr     = <NULL>
+fdt_blob    = 0x000000007e34ed80
+lmb_dump_all:
+ memory.count = 0x1
+ memory[0]	[0x40000000-0x7fffffff], 0x40000000 bytes, flags: none
+ reserved.count = 0x2
+ reserved[0]	[0x7d32dff0-0x7fdfffff], 0x2ad2010 bytes, flags: no-overwrite
+ reserved[1]	[0x7fffd000-0x7fffffff], 0x3000 bytes, flags: no-notify, no-overwrite
+devicetree  = board
+serial addr = 0x0000000009000000
+ width      = 0x0000000000000004
+ shift      = 0x0000000000000002
+ offset     = 0x0000000000000000
+ clock      = 0x0000000000000000
+arch_number = 0x0000000000000000
+TLB addr    = 0x000000007fde0000
+irq_sp      = 0x000000007e32dff0
+sp start    = 0x000000007e32dff0
+Early malloc usage: e88 / 2000
+=> printenv
+arch=arm
+baudrate=115200
+board=qemu-arm
+board_name=qemu-arm
+boot_targets=qfw usb scsi virtio nvme dhcp
+bootcmd=bootflow scan -lb
+bootdelay=2
+cpu=armv8
+ethaddr=52:54:00:12:34:56
+fdt_addr=0x40000000
+fdtcontroladdr=7e34ed80
+kernel_addr_r=0x40400000
+loadaddr=0x40200000
+preboot=usb start
+pxefile_addr_r=0x40300000
+ramdisk_addr_r=0x44000000
+scriptaddr=0x40200000
+stderr=serial,vidconsole
+stdin=serial,usbkbd
+stdout=serial,vidconsole
+usb_ignorelist=0x1050:*,
+vendor=emulation
+
+Environment size: 471/262140 bytes
+=> printenv bootcmd
+bootcmd=bootflow scan -lb
+=> dm tree
+ Class     Seq    Probed  Driver                Name
+-----------------------------------------------------------
+ root          0  [ + ]   root_driver           root_driver
+ rsa_mod_ex    0  [   ]   mod_exp_sw            |-- mod_exp_sw
+ firmware      0  [   ]   psci                  |-- psci
+ sysreset      0  [   ]   psci-sysreset         |   `-- psci-sysreset
+ simple_bus    0  [   ]   simple_bus            |-- platform-bus@c000000
+ qfw           0  [   ]   qfw_mmio              |-- fw-cfg@9020000
+ bootdev       0  [   ]   qfw_bootdev           |   `-- fw-cfg@9020000.bootdev
+ virtio        0  [   ]   virtio-mmio           |-- virtio_mmio@a000000
+ virtio        1  [   ]   virtio-mmio           |-- virtio_mmio@a000200
+ virtio        2  [   ]   virtio-mmio           |-- virtio_mmio@a000400
+ virtio        3  [   ]   virtio-mmio           |-- virtio_mmio@a000600
+ virtio        4  [   ]   virtio-mmio           |-- virtio_mmio@a000800
+ virtio        5  [   ]   virtio-mmio           |-- virtio_mmio@a000a00
+ virtio        6  [   ]   virtio-mmio           |-- virtio_mmio@a000c00
+ virtio        7  [   ]   virtio-mmio           |-- virtio_mmio@a000e00
+ virtio        8  [   ]   virtio-mmio           |-- virtio_mmio@a001000
+ virtio        9  [   ]   virtio-mmio           |-- virtio_mmio@a001200
+ virtio       10  [   ]   virtio-mmio           |-- virtio_mmio@a001400
+ virtio       11  [   ]   virtio-mmio           |-- virtio_mmio@a001600
+ virtio       12  [   ]   virtio-mmio           |-- virtio_mmio@a001800
+ virtio       13  [   ]   virtio-mmio           |-- virtio_mmio@a001a00
+ virtio       14  [   ]   virtio-mmio           |-- virtio_mmio@a001c00
+ virtio       15  [   ]   virtio-mmio           |-- virtio_mmio@a001e00
+ virtio       16  [   ]   virtio-mmio           |-- virtio_mmio@a002000
+ virtio       17  [   ]   virtio-mmio           |-- virtio_mmio@a002200
+ virtio       18  [   ]   virtio-mmio           |-- virtio_mmio@a002400
+ virtio       19  [   ]   virtio-mmio           |-- virtio_mmio@a002600
+ virtio       20  [   ]   virtio-mmio           |-- virtio_mmio@a002800
+ virtio       21  [   ]   virtio-mmio           |-- virtio_mmio@a002a00
+ virtio       22  [   ]   virtio-mmio           |-- virtio_mmio@a002c00
+ virtio       23  [   ]   virtio-mmio           |-- virtio_mmio@a002e00
+ virtio       24  [   ]   virtio-mmio           |-- virtio_mmio@a003000
+ virtio       25  [   ]   virtio-mmio           |-- virtio_mmio@a003200
+ virtio       26  [   ]   virtio-mmio           |-- virtio_mmio@a003400
+ virtio       27  [   ]   virtio-mmio           |-- virtio_mmio@a003600
+ virtio       28  [   ]   virtio-mmio           |-- virtio_mmio@a003800
+ virtio       29  [   ]   virtio-mmio           |-- virtio_mmio@a003a00
+ virtio       30  [   ]   virtio-mmio           |-- virtio_mmio@a003c00
+ virtio       31  [   ]   virtio-mmio           |-- virtio_mmio@a003e00
+ pci           0  [ + ]   pci_generic_ecam      |-- pcie@10000000
+ pci_generi    0  [   ]   pci_generic_drv       |   |-- pci_0:0.0
+ virtio       32  [ + ]   virtio-pci.l          |   `-- virtio-pci.l#0
+ ethernet      0  [ + ]   virtio-net            |       `-- virtio-net#32
+ bootdev       1  [   ]   eth_bootdev           |           `-- virtio-net#32.bootdev
+ rtc           0  [   ]   rtc-pl031             |-- pl031@9010000
+ serial        0  [ + ]   serial_pl01x          |-- pl011@9000000
+ mtd           0  [ + ]   cfi_flash             |-- flash@0
+ bootstd       0  [   ]   bootstd_drv           |-- bootstd
+ bootmeth      0  [   ]   bootmeth_extlinux     |   |-- extlinux
+ bootmeth      1  [   ]   bootmeth_script       |   |-- script
+ bootmeth      2  [   ]   bootmeth_efi_mgr      |   |-- efi_mgr
+ bootmeth      3  [   ]   bootmeth_efi          |   |-- efi
+ bootmeth      4  [   ]   bootmeth_qfw          |   |-- qfw
+ bootmeth      5  [   ]   bootmeth_pxe          |   |-- pxe
+ bootmeth      6  [   ]   vbe_simple            |   `-- vbe_simple
+ efi           0  [   ]   EFI block driver      `-- efi
+=> dm uclass
+uclass 0: root
+0   * root_driver @ 7e46f170, seq 0
+
+uclass 20: ahci
+
+uclass 23: blk
+
+uclass 24: blkmap
+
+uclass 26: bootdev
+0     fw-cfg@9020000.bootdev @ 7e46f710, seq 0
+1     virtio-net#32.bootdev @ 7e474680, seq 1
+
+uclass 27: bootmeth
+0     extlinux @ 7e4714f0, seq 0
+1     script @ 7e4715d0, seq 1
+2     efi_mgr @ 7e471690, seq 2
+3     efi @ 7e471750, seq 3
+4     qfw @ 7e471810, seq 4
+5     pxe @ 7e4718d0, seq 5
+6     vbe_simple @ 7e471990, seq 6
+
+uclass 28: bootstd
+0     bootstd @ 7e471410, seq 0
+
+uclass 39: efi
+0     efi @ 7e485940, seq 0
+
+uclass 41: ethernet
+0   * virtio-net#32 @ 7e474590, seq 0
+
+uclass 47: firmware
+0     psci @ 7e46f330, seq 0
+
+uclass 67: keyboard
+
+uclass 71: usb_mass_storage
+
+uclass 78: rsa_mod_exp
+0     mod_exp_sw @ 7e46f250, seq 0
+
+uclass 79: mtd
+0   * flash@0 @ 7e471330, seq 0
+
+uclass 81: nop
+
+uclass 83: nvme
+
+uclass 86: panel
+
+uclass 87: backlight
+
+uclass 88: partition
+
+uclass 90: pci
+0   * pcie@10000000 @ 7e471050, seq 0
+
+uclass 92: pci_generic
+0     pci_0:0.0 @ 7e471f50, seq 0
+
+uclass 101: qfw
+0     fw-cfg@9020000 @ 7e46f5f0, seq 0
+
+uclass 108: rng
+
+uclass 109: rtc
+0     pl031@9010000 @ 7e471130, seq 0
+
+uclass 112: scsi
+
+uclass 113: serial
+0   * pl011@9000000 @ 7e471230, seq 0
+
+uclass 114: simple_bus
+0     platform-bus@c000000 @ 7e46f4f0, seq 0
+
+uclass 123: sysinfo
+
+uclass 124: sysreset
+0     psci-sysreset @ 7e46f410, seq 0
+
+uclass 129: tpm
+
+uclass 131: usb
+
+uclass 132: usb_dev_generic
+
+uclass 133: usb_hub
+
+uclass 135: video
+
+uclass 137: vidconsole0
+
+uclass 139: virtio
+0     virtio_mmio@a000000 @ 7e46f810, seq 0
+1     virtio_mmio@a000200 @ 7e46f8d0, seq 1
+2     virtio_mmio@a000400 @ 7e46f990, seq 2
+3     virtio_mmio@a000600 @ 7e46fa50, seq 3
+4     virtio_mmio@a000800 @ 7e46fb10, seq 4
+5     virtio_mmio@a000a00 @ 7e46fbd0, seq 5
+6     virtio_mmio@a000c00 @ 7e46fc90, seq 6
+7     virtio_mmio@a000e00 @ 7e46fd50, seq 7
+8     virtio_mmio@a001000 @ 7e46fe10, seq 8
+9     virtio_mmio@a001200 @ 7e46fed0, seq 9
+10    virtio_mmio@a001400 @ 7e46ff90, seq 10
+11    virtio_mmio@a001600 @ 7e470050, seq 11
+12    virtio_mmio@a001800 @ 7e470110, seq 12
+13    virtio_mmio@a001a00 @ 7e4701d0, seq 13
+14    virtio_mmio@a001c00 @ 7e470290, seq 14
+15    virtio_mmio@a001e00 @ 7e470350, seq 15
+16    virtio_mmio@a002000 @ 7e470410, seq 16
+17    virtio_mmio@a002200 @ 7e4704d0, seq 17
+18    virtio_mmio@a002400 @ 7e470590, seq 18
+19    virtio_mmio@a002600 @ 7e470650, seq 19
+20    virtio_mmio@a002800 @ 7e470710, seq 20
+21    virtio_mmio@a002a00 @ 7e4707d0, seq 21
+22    virtio_mmio@a002c00 @ 7e470890, seq 22
+23    virtio_mmio@a002e00 @ 7e470950, seq 23
+24    virtio_mmio@a003000 @ 7e470a10, seq 24
+25    virtio_mmio@a003200 @ 7e470ad0, seq 25
+26    virtio_mmio@a003400 @ 7e470b90, seq 26
+27    virtio_mmio@a003600 @ 7e470c50, seq 27
+28    virtio_mmio@a003800 @ 7e470d10, seq 28
+29    virtio_mmio@a003a00 @ 7e470dd0, seq 29
+30    virtio_mmio@a003c00 @ 7e470e90, seq 30
+31    virtio_mmio@a003e00 @ 7e470f50, seq 31
+32  * virtio-pci.l#0 @ 7e472020, seq 32
+
+=> coninfo
+List of available devices
+|-- pl011@9000000 (IO)
+|-- serial (IO)
+|   |-- stdin
+|   |-- stdout
+|   |-- stderr
+|-- nulldev (IO)
+=> bootflow scan -l
+Scanning for bootflows in all bootdevs
+Seq  Method       State   Uclass    Part  Name                      Filename
+---  -----------  ------  --------  ----  ------------------------  ----------------
+Scanning global bootmeth 'efi_mgr':
+7[r[999;999H[6n8Cannot persist EFI variables without system partition
+Missing TPMv2 device for EFI_TCG_PROTOCOL
+Missing RNG device for EFI_RNG_PROTOCOL
+Scanning bootdev 'fw-cfg@9020000.bootdev':
+fatal: no kernel available
+scanning bus for devices...
+Scanning bootdev 'virtio-net#32.bootdev':
+BOOTP broadcast 1
+DHCP client bound to address 10.0.2.15 (2 ms)
+*** Warning: no boot file name; using '0A00020F.img'
+Using virtio-net#32 device
+TFTP from server 10.0.2.2; our IP address is 10.0.2.15
+Filename '0A00020F.img'.
+Load address: 0x40400000
+Loading: *
+TFTP error: 'Access violation' (2)
+Not retrying...
+No more bootdevs
+---  -----------  ------  --------  ----  ------------------------  ----------------
+(0 bootflows, 0 valid)
+=> bootflow list
+Showing all bootflows
+Seq  Method       State   Uclass    Part  Name                      Filename
+---  -----------  ------  --------  ----  ------------------------  ----------------
+---  -----------  ------  --------  ----  ------------------------  ----------------
+(0 bootflows, 0 valid)
+=> mtd list
+List of MTD devices:
+* nor0
+  - device: flash@0
+  - parent: root_driver
+  - driver: cfi_flash
+  - path: /flash@0
+  - type: NOR flash
+  - block size: 0x20000 bytes
+  - min I/O: 0x1 bytes
+  - 0x000000000000-0x000002000000 : "nor0"
+* nor1
+  - device: flash@0
+  - parent: root_driver
+  - driver: cfi_flash
+  - path: /flash@0
+  - type: NOR flash
+  - block size: 0x20000 bytes
+  - min I/O: 0x1 bytes
+  - 0x000000000000-0x000002000000 : "nor1"
+=> flinfo
+
+Bank # 1: CFI conformant flash (16 x 16)  Size: 32 MB in 256 Sectors
+  Intel Extended command set, Manufacturer ID: 0x89, Device ID: 0x0018
+  Erase timeout: 16384 ms, write timeout: 3 ms
+  Buffer write timeout: 3 ms, buffer size: 2048 bytes
+
+  Sector Start Addresses:
+  00000000   RO   00020000   RO   00040000   RO   00060000   RO   00080000   RO 
+  000A0000   RO   000C0000   RO   000E0000   RO   00100000   RO   00120000   RO 
+  00140000   RO   00160000   RO   00180000        001A0000        001C0000      
+  001E0000        00200000        00220000        00240000        00260000      
+  00280000        002A0000        002C0000        002E0000        00300000      
+  00320000        00340000        00360000        00380000        003A0000      
+  003C0000        003E0000        00400000        00420000        00440000      
+  00460000        00480000        004A0000        004C0000        004E0000      
+  00500000        00520000        00540000        00560000        00580000      
+  005A0000        005C0000        005E0000        00600000        00620000      
+  00640000        00660000        00680000        006A0000        006C0000      
+  006E0000        00700000        00720000        00740000        00760000      
+  00780000        007A0000        007C0000        007E0000        00800000      
+  00820000        00840000        00860000        00880000        008A0000      
+  008C0000        008E0000        00900000        00920000        00940000      
+  00960000        00980000        009A0000        009C0000        009E0000      
+  00A00000        00A20000        00A40000        00A60000        00A80000      
+  00AA0000        00AC0000        00AE0000        00B00000        00B20000      
+  00B40000        00B60000        00B80000        00BA0000        00BC0000      
+  00BE0000        00C00000        00C20000        00C40000        00C60000      
+  00C80000        00CA0000        00CC0000        00CE0000        00D00000      
+  00D20000        00D40000        00D60000        00D80000        00DA0000      
+  00DC0000        00DE0000        00E00000        00E20000        00E40000      
+  00E60000        00E80000        00EA0000        00EC0000        00EE0000      
+  00F00000        00F20000        00F40000        00F60000        00F80000      
+  00FA0000        00FC0000        00FE0000        01000000        01020000      
+  01040000        01060000        01080000        010A0000        010C0000      
+  010E0000        01100000        01120000        01140000        01160000      
+  01180000        011A0000        011C0000        011E0000        01200000      
+  01220000        01240000        01260000        01280000        012A0000      
+  012C0000        012E0000        01300000        01320000        01340000      
+  01360000        01380000        013A0000        013C0000        013E0000      
+  01400000        01420000        01440000        01460000        01480000      
+  014A0000        014C0000        014E0000        01500000        01520000      
+  01540000        01560000        01580000        015A0000        015C0000      
+  015E0000        01600000        01620000        01640000        01660000      
+  01680000        016A0000        016C0000        016E0000        01700000      
+  01720000        01740000        01760000        01780000        017A0000      
+  017C0000        017E0000        01800000        01820000        01840000      
+  01860000        01880000        018A0000        018C0000        018E0000      
+  01900000        01920000        01940000        01960000        01980000      
+  019A0000        019C0000        019E0000        01A00000        01A20000      
+  01A40000        01A60000        01A80000        01AA0000        01AC0000      
+  01AE0000        01B00000        01B20000        01B40000        01B60000      
+  01B80000        01BA0000        01BC0000        01BE0000        01C00000      
+  01C20000        01C40000        01C60000        01C80000        01CA0000      
+  01CC0000        01CE0000        01D00000        01D20000        01D40000      
+  01D60000        01D80000        01DA0000        01DC0000        01DE0000      
+  01E00000        01E20000        01E40000        01E60000        01E80000      
+  01EA0000        01EC0000        01EE0000        01F00000        01F20000      
+  01F40000        01F60000        01F80000        01FA0000        01FC0000      
+  01FE0000      
+
+Bank # 2: CFI conformant flash (16 x 16)  Size: 32 MB in 256 Sectors
+  Intel Extended command set, Manufacturer ID: 0x89, Device ID: 0x0018
+  Erase timeout: 16384 ms, write timeout: 3 ms
+  Buffer write timeout: 3 ms, buffer size: 2048 bytes
+
+  Sector Start Addresses:
+  04000000   RO   04020000   RO   04040000        04060000        04080000      
+  040A0000        040C0000        040E0000        04100000        04120000      
+  04140000        04160000        04180000        041A0000        041C0000      
+  041E0000        04200000        04220000        04240000        04260000      
+  04280000        042A0000        042C0000        042E0000        04300000      
+  04320000        04340000        04360000        04380000        043A0000      
+  043C0000        043E0000        04400000        04420000        04440000      
+  04460000        04480000        044A0000        044C0000        044E0000      
+  04500000        04520000        04540000        04560000        04580000      
+  045A0000        045C0000        045E0000        04600000        04620000      
+  04640000        04660000        04680000        046A0000        046C0000      
+  046E0000        04700000        04720000        04740000        04760000      
+  04780000        047A0000        047C0000        047E0000        04800000      
+  04820000        04840000        04860000        04880000        048A0000      
+  048C0000        048E0000        04900000        04920000        04940000      
+  04960000        04980000        049A0000        049C0000        049E0000      
+  04A00000        04A20000        04A40000        04A60000        04A80000      
+  04AA0000        04AC0000        04AE0000        04B00000        04B20000      
+  04B40000        04B60000        04B80000        04BA0000        04BC0000      
+  04BE0000        04C00000        04C20000        04C40000        04C60000      
+  04C80000        04CA0000        04CC0000        04CE0000        04D00000      
+  04D20000        04D40000        04D60000        04D80000        04DA0000      
+  04DC0000        04DE0000        04E00000        04E20000        04E40000      
+  04E60000        04E80000        04EA0000        04EC0000        04EE0000      
+  04F00000        04F20000        04F40000        04F60000        04F80000      
+  04FA0000        04FC0000        04FE0000        05000000        05020000      
+  05040000        05060000        05080000        050A0000        050C0000      
+  050E0000        05100000        05120000        05140000        05160000      
+  05180000        051A0000        051C0000        051E0000        05200000      
+  05220000        05240000        05260000        05280000        052A0000      
+  052C0000        052E0000        05300000        05320000        05340000      
+  05360000        05380000        053A0000        053C0000        053E0000      
+  05400000        05420000        05440000        05460000        05480000      
+  054A0000        054C0000        054E0000        05500000        05520000      
+  05540000        05560000        05580000        055A0000        055C0000      
+  055E0000        05600000        05620000        05640000        05660000      
+  05680000        056A0000        056C0000        056E0000        05700000      
+  05720000        05740000        05760000        05780000        057A0000      
+  057C0000        057E0000        05800000        05820000        05840000      
+  05860000        05880000        058A0000        058C0000        058E0000      
+  05900000        05920000        05940000        05960000        05980000      
+  059A0000        059C0000        059E0000        05A00000        05A20000      
+  05A40000        05A60000        05A80000        05AA0000        05AC0000      
+  05AE0000        05B00000        05B20000        05B40000        05B60000      
+  05B80000        05BA0000        05BC0000        05BE0000        05C00000      
+  05C20000        05C40000        05C60000        05C80000        05CA0000      
+  05CC0000        05CE0000        05D00000        05D20000        05D40000      
+  05D60000        05D80000        05DA0000        05DC0000        05DE0000      
+  05E00000        05E20000        05E40000        05E60000        05E80000      
+  05EA0000        05EC0000        05EE0000        05F00000        05F20000      
+  05F40000        05F60000        05F80000        05FA0000        05FC0000      
+  05FE0000      
+=> md.l 0x100 2
+00000100: d344fc00 92402c00                    ..D..,@.
+=> mw.l 0x100 0x12345678
+=> md.l 0x100 2
+00000100: d344fc00 92402c00                    ..D..,@.
+=> mw.l 0x40000100 0x12345678
+=> md.l 0x40000100 1
+40000100: 12345678                             xV4.
+=> echo $loadaddr
+0x40200000
+=> setenv foo bar
+=> printenv foo
+foo=bar
+=> pci
+BusDevFun  VendorId   DeviceId   Device Class       Sub-Class
+_____________________________________________________________
+00.00.00   0x1b36     0x0008     Bridge device           0x00
+00.01.00   0x1af4     0x1000     Network controller      0x00
+=> virtio info
+=> poweroff
+poweroff ...

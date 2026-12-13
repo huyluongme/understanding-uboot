@@ -1,0 +1,19 @@
++target remote :1234
+_start () at ../arch/arm/cpu/armv8/start.S:31
+31		b	reset
++break announce_dram_init
+Breakpoint 1 at 0x31360: file ../common/board_f.c, line 186.
++continue
+
+Breakpoint 1, announce_dram_init () at ../common/board_f.c:186
+186		puts("DRAM:  ");
++bt
+#0  announce_dram_init () at ../common/board_f.c:186
+#1  initcall_run_f () at ../common/board_f.c:985
+#2  board_init_f (boot_flags=<optimized out>) at ../common/board_f.c:1081
+#3  0x00000000000032e0 in _main () at ../arch/arm/lib/crt0_64.S:98
++p/x $pc
+$1 = 0x31360
++p/x ((gd_t *)$x18)->flags & 1
+$2 = 0x0
+[Inferior 1 (process 1) detached]

@@ -1,0 +1,186 @@
+
+
+U-Boot 2026.10 (Dec 06 2026 - 16:47:36 +0700)
+
+DRAM:  1 GiB
+using memory 0x7e44f000-0x7f48f000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...*** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+
+Hit any key to stop autoboot: 2Hit any key to stop autoboot: 1Hit any key to stop autoboot: 0
+=> help md
+md - memory display
+
+Usage:
+md [.b, .w, .l, .q] address [# of objects]
+=> setenv bootdelay 5
+=> saveenv
+Saving Environment to Flash... Un-Protected 2 sectors
+Erasing Flash...
+.. done
+Erased 2 sectors
+Writing to Flash... done
+Protected 2 sectors
+OK
+=> reset
+resetting ...
+
+
+U-Boot 2026.10 (Dec 06 2026 - 16:47:36 +0700)
+
+DRAM:  1 GiB
+using memory 0x7e44f000-0x7f48f000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...Loading Environment from Flash... OK
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+
+Hit any key to stop autoboot: 5Hit any key to stop autoboot: 4Hit any key to stop autoboot: 3Hit any key to stop autoboot: 2Hit any key to stop autoboot: 1Hit any key to stop autoboot: 0
+Scanning for bootflows in all bootdevs
+Seq  Method       State   Uclass    Part  Name                      Filename
+---  -----------  ------  --------  ----  ------------------------  ----------------
+Scanning global bootmeth 'efi_mgr':
+78Cannot persist EFI variables without system partition
+Missing TPMv2 device for EFI_TCG_PROTOCOL
+Missing RNG device for EFI_RNG_PROTOCOL
+Scanning bootdev 'fw-cfg@9020000.bootdev':
+fatal: no kernel available
+scanning bus for devices...
+Scanning bootdev 'virtio-net#32.bootdev':
+BOOTP broadcast 1
+DHCP client bound to address 10.0.2.15 (2 ms)
+*** Warning: no boot file name; using '0A00020F.img'
+Using virtio-net#32 device
+TFTP from server 10.0.2.2; our IP address is 10.0.2.15
+Filename '0A00020F.img'.
+Load address: 0x40400000
+Loading: *
+TFTP error: 'Access violation' (2)
+Not retrying...
+No more bootdevs
+---  -----------  ------  --------  ----  ------------------------  ----------------
+(0 bootflows, 0 valid)
+=>  printenv bootdelay
+bootdelay=5
+=> md.l 0x40000000 2
+40000000: edfe0dd0 00001000                    ........
+=> fdt addr $fdtcontroladdr
+Working FDT set to 7e34ed80
+=> fdt print / compatible
+compatible = "linux,dummy-virt"
+=> fdt list /
+/ {
+	interrupt-parent = <0x00008002>;
+	dma-coherent;
+	model = "linux,dummy-virt";
+	#size-cells = <0x00000002>;
+	#address-cells = <0x00000002>;
+	compatible = "linux,dummy-virt";
+	psci {
+	};
+	memory@40000000 {
+	};
+	platform-bus@c000000 {
+	};
+	fw-cfg@9020000 {
+	};
+	virtio_mmio@a000000 {
+	};
+	virtio_mmio@a000200 {
+	};
+	virtio_mmio@a000400 {
+	};
+	virtio_mmio@a000600 {
+	};
+	virtio_mmio@a000800 {
+	};
+	virtio_mmio@a000a00 {
+	};
+	virtio_mmio@a000c00 {
+	};
+	virtio_mmio@a000e00 {
+	};
+	virtio_mmio@a001000 {
+	};
+	virtio_mmio@a001200 {
+	};
+	virtio_mmio@a001400 {
+	};
+	virtio_mmio@a001600 {
+	};
+	virtio_mmio@a001800 {
+	};
+	virtio_mmio@a001a00 {
+	};
+	virtio_mmio@a001c00 {
+	};
+	virtio_mmio@a001e00 {
+	};
+	virtio_mmio@a002000 {
+	};
+	virtio_mmio@a002200 {
+	};
+	virtio_mmio@a002400 {
+	};
+	virtio_mmio@a002600 {
+	};
+	virtio_mmio@a002800 {
+	};
+	virtio_mmio@a002a00 {
+	};
+	virtio_mmio@a002c00 {
+	};
+	virtio_mmio@a002e00 {
+	};
+	virtio_mmio@a003000 {
+	};
+	virtio_mmio@a003200 {
+	};
+	virtio_mmio@a003400 {
+	};
+	virtio_mmio@a003600 {
+	};
+	virtio_mmio@a003800 {
+	};
+	virtio_mmio@a003a00 {
+	};
+	virtio_mmio@a003c00 {
+	};
+	virtio_mmio@a003e00 {
+	};
+	pcie@10000000 {
+	};
+	pl031@9010000 {
+	};
+	pl011@9000000 {
+	};
+	pmu {
+	};
+	intc@8000000 {
+	};
+	flash@0 {
+	};
+	cpus {
+	};
+	timer {
+	};
+	apb-pclk {
+	};
+	aliases {
+	};
+	chosen {
+	};
+};
+=> poweroff
+poweroff ...

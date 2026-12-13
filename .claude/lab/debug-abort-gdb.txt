@@ -1,0 +1,42 @@
+Reading symbols from build-qemu_arm64/u-boot...
+(gdb) set pagination off
+(gdb) set confirm off
+(gdb) set width 0
+(gdb) target remote :1234
+Remote debugging using :1234
+0x000000007f4dff14 in ?? ()
+(gdb) symbol-file
+No symbol file now.
+(gdb) add-symbol-file build-qemu_arm64/u-boot -o 0x7f48f000
+add symbol table from file "build-qemu_arm64/u-boot" with all sections offset by 0x7f48f000
+Reading symbols from build-qemu_arm64/u-boot...
+(gdb) break do_sync
+Breakpoint 1 at 0x7f49275c: file ../arch/arm/lib/interrupts_64.c, line 200.
+(gdb) continue
+Continuing.
+
+Breakpoint 1, do_sync (pt_regs=0x7e32daa0) at ../arch/arm/lib/interrupts_64.c:200
+200		efi_restore_gd();
+(gdb) set $f = pt_regs->regs[29]
+(gdb) set $n = 0
+(gdb) while $f != 0 && $n < 20
+ >printf "%#lx: ", *(long *)($f + 8)
+ >info symbol *(long *)($f + 8)
+ >set $f = *(long *)$f
+ >set $n = $n + 1
+ >end
+0x7f534778: print_buffer + 184 in section .text_rest
+0x7f4af2e4: do_mem_md + 100 in section .text_rest
+0x7f4ca498: cmd_process + 320 in section .text_rest
+0x7f4bf7a4: run_list_real + 1776 in section .text_rest
+0x7f4bf92c: parse_stream_outer + 328 in section .text_rest
+0x7f4bfe70: parse_file_outer + 52 in section .text_rest
+0x7f4c9914: cli_loop + 32 in section .text_rest
+0x7f4bcb9c: main_loop + 92 in section .text_rest
+0x7f4c0ae4: board_init_r + 892 in section .text_rest
+0x7f492320: _main + 104 in section .text_rest
+0xd5380000aa1e03fd: No symbol matches *(long *)($f + 8).
+Cannot access memory at address 0x94000c71d50041c7
+(gdb) p/x $f
+$1 = 0x94000c71d50041bf
+(gdb) 

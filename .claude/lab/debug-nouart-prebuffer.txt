@@ -1,0 +1,12 @@
+board_init_f: gd at 00000000401fddf0
+
+
+U-Boot 2026.10-dirty (Dec 06 2026 - 22:22:39 +0700)
+
+DRAM:  1 GiB
+using memory 0x7e44f000-0x7f48f000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...*** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd

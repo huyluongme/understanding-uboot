@@ -1,0 +1,34 @@
+# Words and stock phrases that make text read as machine-written.
+extends: existence
+message: "'%s' reads as machine-written. Say it plainly."
+level: warning
+ignorecase: true
+tokens:
+  - delve[sd]?
+  - delving
+  - crucial(ly)?
+  - robust(ly)?
+  - seamless(ly)?
+  - leverag(e|es|ed|ing)
+  - comprehensive
+  - intricate
+  - pivotal
+  - tapestry
+  - realm
+  - embark(s|ed|ing)?
+  - empower(s|ed|ing)?
+  - unlock(s|ed|ing)?
+  - elevate[sd]?
+  - game[- ]changer
+  - cutting[- ]edge
+  - furthermore
+  - moreover
+  - in conclusion
+  - in summary
+  - it is worth noting
+  - it's worth noting
+  - it is important to note
+  - plays? an? (key|crucial|vital|pivotal|important) role
+  - let's
+  - dive into
+  - whether you('re| are)
