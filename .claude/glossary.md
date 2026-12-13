@@ -45,8 +45,17 @@ pre-console buffer, init call, attach (GDB), trace, guest, monitor (QEMU), devic
 | real hardware | phần cứng thật |
 | step | bước |
 | overview | tổng quan |
-| part (of the handbook) | phần |
-| post | bài |
+| chapter | chương |
+| section (of a chapter, e.g. 1.6) | mục |
+| book | sách |
+| preface | lời nói đầu |
+| title page | trang tiêu đề |
+| copyright page | trang bản quyền |
+| edition | ấn bản |
+| exercises | bài tập |
+| side remark (note box) | nhận xét bên lề |
+| part (of the handbook), old wording until Chapter 1 is rewritten | phần |
+| post, old wording until Chapter 1 is rewritten | bài |
 | storage | lưu trữ |
 | security | bảo mật |
 | signature | chữ ký |

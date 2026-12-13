@@ -3,7 +3,7 @@ title: Preface
 description: What this book is about, who it is for, what you need and how to read it.
 ---
 
-U-Boot is the bootloader on most embedded Linux boards. It runs before the Linux kernel, sets up
+U-Boot is the bootloader on many embedded Linux boards. It runs before the Linux kernel, sets up
 the hardware, loads the kernel and starts it. When it works, nobody looks at it. When a board does
 not boot, or a new board needs U-Boot, someone has to read its code, and there is a lot of it. The
 v2026.10 release has about four million lines of C and assembly, and 1,534 ready-made board

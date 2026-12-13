@@ -1,6 +1,6 @@
 # Handoff
 
-_Last updated: 2026-12-13 (book set up: title, license, Preface, ten-chapter plan, Vale; only the title page and Preface are published; history squashed)_
+_Last updated: 2026-12-13 (book set up and renamed; only the title page and Preface are live; Chapter 1 hidden for a rewrite)_
 
 **Numbering changed on 2026-12-10:** parts and posts now count from 1 (old Part 0 = Part 1, old
 post 0.1 = 1.1, old 2.6 = 3.6, …). The roadmap, all pages, CLAUDE.md and the commands use the new
@@ -8,35 +8,24 @@ numbers. Decision entries dated before 2026-12-10 below keep the old 0-based num
 
 ## Where we are
 
-The book is *Understanding U-Boot* by Huy D. Luong (repo `understanding-uboot`, CC BY-NC-ND 4.0
-text, MIT code). The site is live at https://huyluongme.github.io/understanding-uboot/ (Pages
-source = GitHub Actions) and publishes **only the title page and the Preface** (EN and VI). The
-git history was squashed into one first commit on 2026-12-13.
-
-`u-boot/` is the official clone at v2026.10. Lab: `sandbox`, `qemu_arm64` and `orangepi_pc` build
-in `u-boot/build-*`. qemu_arm64 boots under QEMU 10.2.1 with GDB (gdb-multiarch 17.1), and
-orangepi_pc boots in `qemu-system-arm -M orangepi-pc` from an SD image (BootROM -> SPL -> U-Boot).
-Raw captures are in `.claude/lab/` (see its README). Vale 3.31 checks the prose (`npm run check`).
-
-The book has ten chapters (roadmap). Every chapter is hidden (`draft: true`, no `published: true`
-in `astro.config.mjs`), Chapter 1 included: its index and 1.1-1.7 exist in EN and VI but were
-written before the 2026-12-13 decisions and are rewritten from the next session. Post 3.1 EN
-(`boot-flow/overview.md`) is an early draft.
+*Understanding U-Boot* by Huy D. Luong is live at https://huyluongme.github.io/understanding-uboot/
+with only the title page and the Preface (EN and VI). The ten-chapter plan is in the roadmap,
+every chapter is hidden (`draft: true`), and Chapter 1 (index and 1.1-1.7, EN and VI) exists in
+an older style and is rewritten next. Lab (`u-boot/` at v2026.10, sandbox, qemu_arm64, orangepi_pc
+on QEMU, captures in `.claude/lab/`) and Vale (`npm run check`) are set up.
 
 ## Next
 
-1. **Rewrite Chapter 1 in the Preface's style** (owner, 2026-12-13), one section per session, EN
-   and VI together, starting with 1.1. Plain and short (about 1,500-2,000 words of prose), human
-   voice with no lines that vouch for the text, "Chapter"/"Section" wording (VI "Chương"/"Mục"),
-   CLAUDE.md "Figures first" and "Reading order", Vale clean. The old pages and their figure
-   scripts in `.claude/figures/` and the captures in `.claude/lab/` are the raw material. Then
-   rewrite the chapter index (`intro/index.md`, "Chapter 1"), and publish the chapter
-   (`published: true`, drop `draft: true`) when the owner approves it.
-2. Book-layout leftovers (tier C): a Contents page, and a fixed section skeleton in CLAUDE.md and
-   `/post` (opening, what it needs, body, Key points, numbered exercises). Update CLAUDE.md, the
-   glossary and the commands to "chapter/section" wording as Chapter 1 is rewritten.
-3. Then Chapter 2: 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (tier B, sandbox lab).
-4. When Chapter 3 is reached: revise 3.1 against Chapters 1-2, translate, publish.
+1. [B] Rewrite 1.1 in the Preface's style, EN and VI together: plain and short (about 1,500-2,000
+   words of prose), "Chapter"/"Section" wording (VI "Chương"/"Mục"), no lines that vouch for the
+   text, CLAUDE.md "Figures first" and "Reading order", Vale clean. The old page, its figure script
+   in `.claude/figures/` and the captures in `.claude/lab/` are the raw material. Show the owner.
+2. [B] Then 1.2-1.7 the same way, one section per session (1.5 is [A]), then the Chapter 1 index.
+3. [owner] Approve the rewritten Chapter 1. Then [C] publish it: `published: true` for `intro` in
+   `astro.config.mjs`, drop `draft: true`, link it from the title page and the Preface.
+4. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
+   "chapter/section" wording in CLAUDE.md, the glossary and `.claude/commands/`.
+5. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
 
 ## Waiting on the owner
 
@@ -46,6 +35,21 @@ written before the 2026-12-13 decisions and are rewritten from the next session.
   (the Claude memory lives there), then re-run `make O=build-<target> <defconfig>` in `u-boot/`.
 
 ## Decisions
+
+- 2026-12-13: **Chapter 1 hidden as well.** The site shows only the title page and the Preface.
+  All of Chapter 1 is `draft: true` and is rewritten in the Preface's style from the next session
+  (owner). The roadmap marks 1.1-1.7 `rewrite`. This replaces "only Chapter 1 is published" in the
+  restructure entry below.
+- 2026-12-13: Preface and wording rules (owner): the book says "Chapter"/"Section" (VI
+  "Chương"/"Mục"), not "Part"/"post". No "Deep dive" badges. No lines that vouch for the text
+  ("output is real", "answers from a real run", "checked"), and the book's writing rules are never
+  explained to the reader (both removed from the Preface, Vale rule `SelfAssurance`). The Preface
+  lists the ten chapters plainly, with no grouping. Opening line says "the bootloader on many
+  embedded Linux boards" (owner chose "many" over "most": no data to back a share).
+- 2026-12-13: Git history squashed into one first commit, "Understanding U-Boot: start the book"
+  (owner), force-pushed. Git user name for this repo is "Huy Duc Luong". The `Co-Authored-By: Claude`
+  trailer stays (owner). Names of the model books and of the third-party site the book does not cite
+  were removed from repo files and kept in Claude's memory only.
 
 - 2026-12-13: **Book restructured around one flow** (owner): what U-Boot is (Chapter 1) → how the
   code is organised and written (2 Build system, 3 Boot flow, 4 Device tree & Driver Model, 5 How
