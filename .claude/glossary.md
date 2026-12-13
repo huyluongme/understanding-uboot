@@ -21,7 +21,8 @@ interrupt, exception, handler, panic, trap, alias (instruction), offset, inline 
 secure monitor, secure / non-secure, load, store, revision,
 synchronous exception, data abort, exception class, translation fault, permission fault,
 alignment fault, external abort, frame record, unwind (thông tin unwind), entry (vector table),
-pre-console buffer, init call, attach (GDB), trace, guest, monitor (QEMU), device memory, imply (Kconfig)
+pre-console buffer, init call, attach (GDB), trace, guest, monitor (QEMU), device memory, imply (Kconfig),
+controller (DRAM controller, MMC controller; "bộ điều khiển" only to explain it once)
 
 ## Translated
 

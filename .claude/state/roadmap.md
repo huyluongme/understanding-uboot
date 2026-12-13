@@ -7,28 +7,31 @@ organised and written (Chapters 2-5) → writing, changing and porting it yourse
 This is only the order of the chapters. It is not a grouping and is not written into the book as
 parts. Every section must serve that flow. Topics outside it wait in the backlog at the end.
 
-- **Size:** 45 sections, ten chapter exercise pages and four appendix pages, about 350-400 pages
+- **Size:** 44 sections, ten chapter exercise pages and five appendix pages, about 350-400 pages
   in print. Aim for 1,500-2,000 words of prose per section, not counting code and figures. A
   section that grows past that is split or cut.
 - **Status:** `todo` → `draft` → `review` → `done` (separately for EN and VI). `rewrite` = an old
   page exists but is redone in the current style.
 - **Tier:** model/effort the section needs, see "Model & effort policy" in CLAUDE.md
   (A = Opus 5.5 xhigh, B = Opus 5.5 high, C = Opus 5.5 low/medium or Sonnet 5.5)
-- **Lab:** S = sandbox, V = QEMU virt arm64, O = QEMU orangepi-pc, H = real board, - = reading only
-- **Published:** only the title page and the Preface are on the site. Every chapter's pages are `draft: true` and
-  their sidebar groups show only on the dev server (`published` in `astro.config.mjs`). Publish a
-  chapter when its sections are done.
+- **Lab:** S = sandbox, V = QEMU virt, 32-bit Arm (`qemu_arm`), O = QEMU orangepi-pc, H = real board
+  (Orange Pi PC), - = reading only. The book is 32-bit Arm throughout (owner, 2026-12-13): both Arm
+  targets and the real board use Armv7 cores. What changes on 64-bit Arm is one appendix page (A.5).
+- **Published:** the title page, the Preface, the Chapter 1 overview and 1.1 are on the site
+  (`published: true` for `intro`). Every other page is `draft: true` and shows only on the dev
+  server. A section goes live (drop `draft: true`) when the owner approves it. Other chapters get
+  `published: true` when their first section is approved.
 - **File:** `src/content/docs/<chapter>/<slug>.md` (EN) and `src/content/docs/vi/<chapter>/<slug>.md` (VI)
 
 ## Chapter 1: Getting started (`intro/`)
 
 | ID | Slug | Title | Lab | Tier | EN | VI |
 |---|---|---|---|---|---|---|
-| 1.1 | what-is-uboot | What U-Boot is and where it sits | - | B | rewrite | rewrite |
+| 1.1 | what-is-uboot | What U-Boot is and where it sits | - | B | done | done |
 | 1.2 | lab-setup | Setting up the lab: sandbox and QEMU | S V O | B | rewrite | rewrite |
 | 1.3 | first-boot | First boot: reading the log and trying commands | V | B | rewrite | rewrite |
 | 1.4 | reading-the-source | Finding your way around the source | - | B | rewrite | rewrite |
-| 1.5 | armv8-primer | Just enough ARMv8 to read U-Boot | V | A | rewrite | rewrite |
+| 1.5 | armv7-primer | Just enough Armv7 to read U-Boot (old page: `armv8-primer.md`, rename it) | V | A | rewrite | rewrite |
 | 1.6 | debug-toolkit | Debug toolkit: GDB, QEMU and the debug UART | V | B | rewrite | rewrite |
 | 1.7 | exercises | Exercises | V | B | rewrite | rewrite |
 
@@ -106,9 +109,8 @@ session, one section per session. `rewrite` = the old page exists but must be re
 |---|---|---|---|---|---|---|
 | 8.1 | why-spl | Why SPL exists, and one tree for several binaries | S O | B | todo | todo |
 | 8.2 | spl-flow | What SPL does at runtime | S O | B | todo | todo |
-| 8.3 | sunxi-dram | Case study: Allwinner H3/H5, from BootROM to DRAM | O | A | todo | todo |
-| 8.4 | spl-tfa-opensbi | SPL with TF-A and OpenSBI | V | A | todo | todo |
-| 8.5 | exercises | Exercises | O | B | todo | todo |
+| 8.3 | sunxi-dram | Case study: Allwinner H3, from BootROM to DRAM | O | A | todo | todo |
+| 8.4 | exercises | Exercises | O | B | todo | todo |
 
 ## Chapter 9: Porting a board (`porting/`)
 
@@ -123,8 +125,8 @@ session, one section per session. `rewrite` = the old page exists but must be re
 
 | ID | Slug | Title | Lab | Tier | EN | VI |
 |---|---|---|---|---|---|---|
-| 10.1 | bringup | Bringing up an Orange Pi Zero Plus | H | B | todo | todo |
-| 10.2 | fel-spi-boot | FEL recovery and booting from SPI flash | H | B | todo | todo |
+| 10.1 | bringup | Bringing up an Orange Pi PC | H | B | todo | todo |
+| 10.2 | fel-boot | FEL recovery and booting without the SD card (the Orange Pi PC has no SPI flash: FEL over USB, network boot) | H | B | todo | todo |
 | 10.3 | port-variant | Porting a board variant | H | A | todo | todo |
 | 10.4 | exercises | Exercises | H | B | todo | todo |
 
@@ -136,6 +138,7 @@ session, one section per session. `rewrite` = the old page exists but must be re
 | A.2 | command-cheatsheet | U-Boot command cheat sheet | S | C | todo | todo |
 | A.3 | gd-fields | global_data fields | - | B | todo | todo |
 | A.4 | gdb-recipes | GDB recipes | V | C | todo | todo |
+| A.5 | arm64-tfa | 64-bit Arm and TF-A: BL31, U-Boot as BL33, PSCI from TF-A, OpenSBI in one line. Points to U-Boot's docs (`doc/develop/spl.rst`, `doc/usage/spl_boot.rst`, `doc/board/allwinner/sunxi.rst`, `doc/board/emulation/qemu-arm.rst` "Building (secure)", `doc/usage/fit/multi_spl.rst`). Old 8.4. | - | B | todo | todo |
 
 ## Backlog (not in the first edition)
 
@@ -145,11 +148,11 @@ appendix page if the owner wants it later.
 - Subsystem tours: GPIO, pinctrl, clocks and resets, serial in depth, SPI and spi-mem, USB,
   Ethernet with MDIO and PHY, PCIe, NVMe and virtio. 6.4 shows the pattern on one bus, and 5.1
   maps the subsystems.
-- Raw flash: MTD, SPI NOR in depth, raw NAND, UBI and UBIFS (10.2 boots from SPI flash).
+- Raw flash: MTD, SPI NOR in depth, raw NAND, UBI and UBIFS.
 - Events, bloblist, bootstage and cyclic in depth (5.1 names them as ways code is hooked in).
-- The boot flow on sandbox, 32-bit Arm and RISC-V (old 3.10).
+- The boot flow on sandbox, 64-bit Arm and RISC-V (old 3.10).
 - UEFI in U-Boot, network boot as its own section (7.5 covers PXE/TFTP within standard boot).
 - Security and production: verified boot with signed FIT, firmware updates (A/B, bootcount,
   capsules), a secure boot chain with TF-A and OP-TEE. binman moved to 2.2.
 - Comparing real ports (Allwinner, Raspberry Pi, i.MX), now a part of 9.1.
-- Appendix "Memory map of qemu_arm64", now part of 3.4.
+- Appendix "Memory map of qemu_arm", now part of 3.4.

@@ -111,3 +111,12 @@ Facts noted for later posts (verified in this run):
   0x40000000-0x40000fff as dramc.row-mirror: do not use it for RAM examples.
 - `what-is-uboot-demo.txt`  orangepi_pc in QEMU: full boot log, then version, mmc info, help md
   (post 1.1, "What U-Boot looks like").
+- 2026-12-13, the book switched to 32-bit Arm (owner): `qemu_arm` replaces `qemu_arm64` as lab V.
+  Build: `make O=build-qemu_arm CROSS_COMPILE=arm-linux-gnueabihf- qemu_arm_defconfig all`.
+  Run: `qemu-system-arm -machine virt -m 1G -nographic -bios build-qemu_arm/u-boot.bin`.
+  `qemu-arm-reset.txt`: PC 0x0 at reset, first instruction `b 0x2e8 <reset>`, flash0 0x0-0x3ffffff,
+  flash1 0x4000000-0x7ffffff, RAM 0x40000000-0x7fffffff (same layout as virt arm64).
+  `qemu-arm-boot.txt`: boot log, version, bdinfo (Build = 32-bit, relocaddr 0x7f6c6000, TEXT_BASE 0,
+  serial PL011 at 0x09000000). Older captures (`qemu-bdinfo.txt`, `qemu-gdb-serial.txt`, `qemu-flash-write.txt`, `armv8-*`, `debug-*`, `overview*`, `gdb-*`,
+  `session*`, `post*` and `first-boot*` are from qemu_arm64 and must be redone on qemu_arm when their
+  sections are rewritten.

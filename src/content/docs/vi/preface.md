@@ -29,10 +29,12 @@ liệt kê các gói cần cài. Bạn không cần board. Các bài lab chạy 
 của bạn:
 
 - **sandbox**, U-Boot được build thành một chương trình Linux bình thường,
-- **qemu_arm64**, U-Boot Arm 64-bit chạy trên QEMU, một chương trình giả lập cả một chiếc máy tính,
+- **qemu_arm**, U-Boot chạy trên `virt`, một máy Arm 32-bit của QEMU, chương trình giả lập cả một
+  chiếc máy tính,
 - **orangepi_pc**, U-Boot chạy trên mô hình board Orange Pi PC của QEMU.
 
-Chỉ có Chương 10 chạy trên board thật, một Orange Pi Zero Plus.
+Cả hai target Arm đều là 32-bit. Chỉ có Chương 10 chạy trên board thật, một Orange Pi PC, chính là
+board mà QEMU giả lập.
 
 ## Sách được tổ chức thế nào
 
@@ -57,7 +59,7 @@ Sách có mười chương và một phụ lục:
 10. Trên board thật: làm lại những việc đó trên một board thật.
 
 Phụ lục gồm các trang tra cứu: bảng thuật ngữ, bảng tóm tắt command và những bảng khác bạn sẽ quay
-lại xem.
+lại xem. Một trang trong phụ lục cho biết những gì thay đổi trên Arm 64-bit.
 
 Hãy đọc các chương theo thứ tự. Mỗi mục chỉ dùng những gì các mục trước đã giải thích. Cuối mỗi
 chương có bài tập trên lab, kèm đáp án.

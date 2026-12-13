@@ -96,7 +96,7 @@ Build U-Boot out of tree inside the clone so nothing leaks into the repo:
 ```sh
 cd u-boot
 make O=build-sandbox sandbox_defconfig && make O=build-sandbox -j$(nproc)
-make O=build-qemu_arm64 CROSS_COMPILE=aarch64-linux-gnu- qemu_arm64_defconfig all -j$(nproc)
+make O=build-qemu_arm CROSS_COMPILE=arm-linux-gnueabihf- qemu_arm_defconfig all -j$(nproc)
 make O=build-orangepi_pc CROSS_COMPILE=arm-linux-gnueabihf- orangepi_pc_defconfig all -j$(nproc)
 ```
 
@@ -178,7 +178,7 @@ figure; it does not repeat it.
   - a memory map with addresses for "what is where", and before/after maps for things that move;
   - a block diagram of the chip or board for "which part talks to which".
 - **Numbers come from the source or a lab run** (addresses, sizes, order of steps), never from
-  memory. Say in the caption where they come from.
+  memory. Note where they come from in a comment in the figure script, never in the caption.
 - **Facts checked in vendor documents** (datasheets, schematics, ROM dumps in `ref/`) are stated
   plainly. Do not write "according to the datasheet", cite the document or mention a dump in the
   text or the caption. Note where each fact came from in the handoff or `.claude/lab/README.md`.
@@ -191,11 +191,14 @@ figure; it does not repeat it.
   `<figure class="figure" data-fig="NAME"></figure>`; running the script fills it in on the EN
   and VI pages. Strings in the figure are translated in the script. Check every figure with a
   headless Chrome screenshot at the content width before showing it to the owner.
-- **Figures are numbered** per post, "Figure 1.1-3" / "Hình 1.1-3" (on a part overview, which has
+- **Figures are numbered** per post, "Figure 1.1-3" / "Hình 1.1-3" (on a chapter overview, which has
   no `post`, "Figure 1-1"). The script numbers them in page order and gives each one the id
   `fig-NAME`. In the text, introduce each figure with a sentence before it and refer to it as
   `[Figure](#fig-NAME)` (VI `[Hình](#fig-NAME)`): the script rewrites the link text to the current
-  number. The caption starts with the number and the figure's title.
+  number. The caption is the number and a short title, nothing more (owner, 2026-12-13): no
+  source, no "not to scale", no sentence that repeats the text. The only exception is a numbered
+  list of steps when the figure carries step numbers. A colour key goes inside the figure as a
+  legend.
 - Cite U-Boot's own documentation and source. Third-party sites that mirror or explain the source
   are not cited (the owner's list is kept outside the repo).
 
@@ -213,10 +216,11 @@ meet something the handbook has not introduced yet.
 - No "Deep dive" badges or skippable sections (dropped 2026-12-13). If part of a section can be
   skimmed by some readers, the section says so in its opening sentence, which works on the site and
   in print.
-- A part's `index.md` is its chapter opener: two short paragraphs on what the part does, who it is
-  for and how it goes about it (only words the reader already knows), a figure of the path through
-  its posts (boxes link to the posts), a line on reading order, and "What you can do after this
-  part" in plain words. See `intro/index.md` and `.claude/figures/intro-index.py`.
+- A chapter's `index.md` is its chapter opener: two short paragraphs on what the chapter does,
+  who it is for and how it goes about it (only words the reader already knows), a line on reading
+  order, and "What you can do after this chapter" in plain words. See `intro/index.md`. No figure
+  of the path through the sections (dropped 2026-12-13: the sidebar and the opening paragraphs
+  already give the order). Add one only if the path branches.
 - Each part ends with an `exercises.md` post (the last post number of the part, e.g. 1.7): a few
   tasks on the lab that use several posts, each answer from a real run inside `<details>`.
 - A post written ahead of order gets `draft: true` (dev server only) until its part is reached.

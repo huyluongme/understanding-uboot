@@ -3,7 +3,7 @@
 Run from anywhere:  python3 .claude/figures/what-is-uboot.py
 It fills the <figure class="figure" data-fig="..."></figure> placeholders in both pages.
 Addresses and sizes come from the lab captures in .claude/lab/ (orangepi_pc_defconfig and
-qemu_arm64 at v2026.10, QEMU's `info mtree`).
+qemu_arm at v2026.10, QEMU's `info mtree`).
 """
 import os
 import sys
@@ -20,13 +20,11 @@ PAGES = {
 T = {
     'en': dict(
         board=("An embedded board as blocks: the Orange Pi PC", "Board: Orange Pi PC", "SoC (one chip): Allwinner H3",
-               ("CPU", "4 Cortex-A7 cores"), ("BootROM", "32 KiB at 0xffff0000"), ("SRAM", "64 KiB at 0x00000000"), ("on-chip", "bus"),
-               (("DRAM ctrl", "0x01c62000"), ("MMC ctrl", "0x01c0f000"), ("UART", "0x01c28000"),
-                ("I2C", "0x01f02400"), ("more controllers", "USB, Ethernet, HDMI")),
+               ("CPU", "4 Cortex-A7 cores"), ("BootROM", "32 KiB, read-only"), ("SRAM", "64 KiB"), ("on-chip", "bus"),
+               (("DRAM ctrl",), ("MMC ctrl",), ("UART",), ("I2C",), ("more controllers", "USB, Ethernet, HDMI")),
                (("DRAM chips", "2 × DDR3, 1 GiB"), ("SD card slot", "the software"), ("serial pins", "“DEBUG”, UART0"),
                 ("regulator", "CPU voltage"), ("connectors", "USB, Ethernet, HDMI")),
-               "pins", ("CPU", "memory", "controller", "other parts on the board"), "work from power-on",
-               ("addresses the CPU sees (32-bit), not to scale", "SRAM", "controllers", "DRAM, 1 GiB", "BootROM")),
+               "pins", ("CPU", "memory", "controller", "other parts on the board"), "work from power-on"),
         pwr=("Orange Pi PC at power-on", "Power on",
              (("CPU", ("first instruction", "at 0xffff0000")), ("BootROM", ("runs in place,", "from the ROM")),
               ("MMC controller", ("reads the boot image", "from the SD card")), ("SRAM", ("gets a copy of", "the image, runs it"))),
@@ -34,14 +32,19 @@ T = {
              (("memry", "BootROM", "works, runs in place"), ("memry", "SRAM", "works, 64 KiB"),
               ("note", "DRAM", "not set up yet"), ("part", "SD card", "holds data, runs no code"))),
         pwr_cap=None,
-        ramw=("One write to RAM, step by step",
-              (("CPU", ("writes 0x12345678", "to 0x42000000")),
-               ("on-chip bus", ("0x40000000 … 0xbfffffff", "→ DRAM controller")),
-               ("DRAM controller", ("0x42000000 − 0x40000000", "= 0x02000000")),
-               ("2 DDR3 chips", ("byte 0x02000000", "32 MiB into the RAM"))),
-              "0x42000000", "the 2 GiB DRAM window, not to scale",
-              "1 GiB of DRAM on this board", "no DRAM behind these addresses"),
-        ramw_cap=None,
+        amap=dict(title="Where the blocks of the Allwinner H3 sit in the address range",
+                  cpu=("CPU", "reads, writes"), bus="on-chip bus",
+                  head="addresses the CPU sees", rom=("BootROM", "32 KiB"),
+                  dram=("DRAM window", "→ DRAM controller → DDR3 chips"), regs="controller registers",
+                  rows=(("DRAM controller", "0x01c62000"), ("UART", "0x01c28000"), ("MMC controller", "0x01c0f000")),
+                  sram="SRAM, 64 KiB", legend=(("memory", "holds data"), ("registers", "settings and commands"))),
+        ramw=dict(title="The DRAM controller, reached at two addresses", soc="SoC (Allwinner H3)",
+                  cpu=("CPU", "runs the code"), bus="on-chip bus",
+                  w1="write to 0x01c62000", w2="write to 0x42000000", ctl="DRAM controller",
+                  regs=("registers from 0x01c62000", "settings: chip type, bus width"),
+                  win=("DRAM window", "0x40000000 – 0xbfffffff"),
+                  chips=("DDR3 chips, 1 GiB", ("0x12345678 stored", "at byte 0x02000000")),
+                  drive="how the chips are driven"),
         board_cap=None,
         role=("What a bootloader does", "Power on", ("Set up", "the hardware"), ("Copy the kernel", "into RAM"),
               ("Jump to", "the kernel"), ("Linux", "runs"), "the bootloader (U-Boot)",
@@ -52,66 +55,55 @@ T = {
                  ("U-Boot SPL", ("stored on the SD card", "runs from SRAM")),
                  ("U-Boot", ("stored on the SD card", "runs from DRAM")),
                  ("Linux kernel", ("on the SD card or network", "runs from DRAM")))),
-        reset=("The simple case: bootloader in flash at the reset vector", "RAM, 1 GiB",
+        reset=("The simple case: qemu_arm, with U-Boot in flash at the reset vector", "RAM, 1 GiB",
                "works from power-on", "flash, 64 MiB", "reset vector:", "the CPU starts here"),
-        reset_cap="qemu_arm64 in the lab. Addresses from QEMU's memory map. Not to scale.",
+        reset_cap=None,
         soc=("Booting the Orange Pi PC, step by step", "SoC (Allwinner H3)", "SRAM", "DRAM controller",
              "DRAM", "SD card", "kernel, DTB", "running", "not usable yet", "set up"),
         soc_heads=("BootROM runs, from ROM: it copies SPL from the SD card into SRAM.",
                    "SPL runs, from SRAM: it sets up the DRAM controller, then copies U-Boot into DRAM.",
                    "U-Boot runs, from DRAM: it loads the kernel and the DTB into DRAM, then jumps to the kernel."),
-        soc_cap="In each step the box marked “running” is the code the CPU is executing. Blue: built from U-Boot. "
-                "Green: files of the OS.",
-        rom=("How the H3's BootROM finds an image", "Reset", "SD card", "NAND flash", "eMMC", "SPI NOR flash",
+        soc_cap=None,
+        rom=("How the Allwinner H3's BootROM finds an image", "Reset", "SD card", "NAND flash", "eMMC", "SPI NOR flash",
              "at 8 KiB or 128 KiB", "valid image?", "Yes", "No", "copy it into SRAM", "run it",
              ("FEL", "wait for a computer on USB")),
-        rom_cap="Allwinner H3. On the SD card and eMMC it looks at 8 KiB, then at 128 KiB. A valid image starts with an eGON header with the right checksum. "
-                "From doc/board/allwinner/sunxi.rst and arch/arm/mach-sunxi/board.c.",
+        rom_cap=None,
         lg=("chip vendor ROM", "built from U-Boot source", "other firmware", "operating system"),
-        three=("Three boot chains", ("qemu_arm64", "QEMU virt"),
+        three=("Three boot chains", ("qemu_arm", "QEMU virt, 32-bit"),
                ("Orange Pi PC", "Allwinner H3, 32-bit"), ("64-bit Allwinner", "A64, H5, H6, …"),
                "QEMU puts U-Boot in flash, RAM already works"),
-        three_cap="Columns line up by role. Only the blue boxes come from the U-Boot tree.",
-        phases=("The phases U-Boot can be built as",
-                (("TPL", "Tertiary Program Loader", "very early init,", "loads SPL"),
-                 ("VPL", "Verifying Program Loader", "picks one of", "several SPLs (A/B)"),
-                 ("SPL", "Secondary Program Loader", "sets up DRAM,", "loads U-Boot"),
-                 ("U-Boot proper", "the full U-Boot", "command line,", "boot logic")),
-                ("optional, few boards", "built from U-Boot source")),
-        phases_cap="From doc/usage/spl_boot.rst. The Orange Pi PC uses SPL and U-Boot proper.",
+        three_cap=None,
         mem=("Orange Pi PC: where each stage is loaded", "SD card", ("OS files", "kernel, DTB,", "initramfs"),
              ("BootROM", "in the chip, runs first"), "on-chip SRAM", "PSCI code", "DRAM",
              "U-Boot after relocation", "U-Boot as loaded by SPL"),
         mem_steps=("BootROM copies SPL into SRAM.", "SPL sets up the DRAM controller.",
                    "SPL copies u-boot.img into DRAM.", "U-Boot moves itself to the top of DRAM (relocation).",
                    "U-Boot loads the OS files and jumps to the kernel."),
-        mem_cap="Addresses from orangepi_pc_defconfig at v2026.10. Not to scale.",
+        mem_cap=None,
         proper=("What U-Boot proper is made of", "U-Boot proper", ("shell", "commands you type"),
                 ("environment", "variables, boot config"), ("driver model", "storage, net, USB, video"),
                 ("device tree", "what hardware exists"), ("autoboot", "countdown, then the boot command"),
                 (("FIT or legacy image", "bootm"), ("Linux kernel Image", "booti, bootz"),
                  ("UEFI application", "bootefi: GRUB, Linux"))),
-        proper_cap="The parts of U-Boot proper, and the three ways it starts an OS.",
+        proper_cap=None,
         after=("Orange Pi PC before and after Linux starts", "while U-Boot runs", "after Linux starts",
                "DRAM", "SRAM A2", "U-Boot", "kernel, DTB", "PSCI code", "Linux", "uses all of DRAM",
                "jump to", "the kernel", "calls it to start", "CPU cores"),
-        after_cap="The PSCI code in SRAM is the part of U-Boot that stays. Not to scale.",
+        after_cap=None,
         tree=("One source tree, many targets", "U-Boot source tree", ("shared code", "boot flow, subsystems, drivers"),
               ("arch/", "12 architectures"), ("configs/", "1534 defconfigs"), "one defconfig",
-              (("sandbox", "runs as a Linux program"), ("qemu_arm64", "QEMU virt, 64-bit Arm"),
-               ("orangepi_pc", "SPL + U-Boot for the H3"))),
-        tree_cap="A board is mostly a configuration of shared code. Counts at v2026.10.",
+              (("sandbox", "runs as a Linux program"), ("qemu_arm", "QEMU virt, 32-bit Arm"),
+               ("orangepi_pc", "SPL + U-Boot, Allwinner H3"))),
+        tree_cap=None,
     ),
     'vi': dict(
         board=("Một board nhúng dưới dạng khối: Orange Pi PC", "Board: Orange Pi PC", "SoC (một con chip): Allwinner H3",
-               ("CPU", "4 nhân Cortex-A7"), ("BootROM", "32 KiB ở 0xffff0000"), ("SRAM", "64 KiB ở 0x00000000"), ("bus", "trong chip"),
-               (("DRAM ctrl", "0x01c62000"), ("MMC ctrl", "0x01c0f000"), ("UART", "0x01c28000"),
-                ("I2C", "0x01f02400"), ("controller khác", "USB, Ethernet, HDMI")),
+               ("CPU", "4 nhân Cortex-A7"), ("BootROM", "32 KiB, chỉ đọc"), ("SRAM", "64 KiB"), ("bus", "trong chip"),
+               (("DRAM ctrl",), ("MMC ctrl",), ("UART",), ("I2C",), ("controller khác", "USB, Ethernet, HDMI")),
                (("chip DRAM", "2 × DDR3, 1 GiB"), ("khe thẻ SD", "chứa phần mềm"), ("chân serial", "“DEBUG”, UART0"),
                 ("chip ổn áp", "điện áp CPU"), ("cổng cắm", "USB, Ethernet, HDMI")),
                "chân chip", ("CPU", "bộ nhớ", "controller", "linh kiện khác trên board"),
-               "dùng được ngay khi cấp nguồn",
-               ("dải địa chỉ CPU nhìn thấy (32-bit), không theo tỉ lệ", "SRAM", "controller", "DRAM, 1 GiB", "BootROM")),
+               "dùng được ngay khi cấp nguồn"),
         pwr=("Orange Pi PC lúc bật nguồn", "Cấp nguồn",
              (("CPU", ("lệnh đầu tiên", "ở 0xffff0000")), ("BootROM", ("chạy tại chỗ,", "từ ROM")),
               ("MMC controller", ("đọc image boot", "từ thẻ SD")), ("SRAM", ("nhận bản copy", "của image, chạy nó"))),
@@ -119,14 +111,19 @@ T = {
              (("memry", "BootROM", "dùng được, chạy tại chỗ"), ("memry", "SRAM", "dùng được, 64 KiB"),
               ("note", "DRAM", "chưa khởi tạo"), ("part", "Thẻ SD", "chỉ chứa dữ liệu"))),
         pwr_cap=None,
-        ramw=("Một lần ghi vào RAM, từng bước",
-              (("CPU", ("ghi 0x12345678", "vào 0x42000000")),
-               ("bus trong chip", ("0x40000000 … 0xbfffffff", "→ DRAM controller")),
-               ("DRAM controller", ("0x42000000 − 0x40000000", "= 0x02000000")),
-               ("2 chip DDR3", ("byte 0x02000000", "cách đầu RAM 32 MiB"))),
-              "0x42000000", "cửa sổ DRAM 2 GiB, không theo tỉ lệ",
-              "1 GiB DRAM trên board này", "không có DRAM phía sau các địa chỉ này"),
-        ramw_cap=None,
+        amap=dict(title="Vị trí các khối của Allwinner H3 trong dải địa chỉ",
+                  cpu=("CPU", "đọc, ghi"), bus="bus trong chip",
+                  head="dải địa chỉ CPU nhìn thấy", rom=("BootROM", "32 KiB"),
+                  dram=("cửa sổ DRAM", "→ DRAM controller → chip DDR3"), regs="thanh ghi của các controller",
+                  rows=(("DRAM controller", "0x01c62000"), ("UART", "0x01c28000"), ("MMC controller", "0x01c0f000")),
+                  sram="SRAM, 64 KiB", legend=(("bộ nhớ", "chứa dữ liệu"), ("thanh ghi", "cài đặt và lệnh"))),
+        ramw=dict(title="DRAM controller, được truy cập qua hai địa chỉ", soc="SoC (Allwinner H3)",
+                  cpu=("CPU", "chạy code"), bus="bus trong chip",
+                  w1="ghi vào 0x01c62000", w2="ghi vào 0x42000000", ctl="DRAM controller",
+                  regs=("thanh ghi từ 0x01c62000", "cài đặt: loại chip, độ rộng bus"),
+                  win=("cửa sổ DRAM", "0x40000000 – 0xbfffffff"),
+                  chips=("chip DDR3, 1 GiB", ("lưu 0x12345678", "ở byte 0x02000000")),
+                  drive="cách điều khiển các chip"),
         board_cap=None,
         role=("Bootloader làm gì", "Cấp nguồn", ("Khởi tạo", "phần cứng"), ("Copy kernel", "vào RAM"),
               ("Nhảy vào", "kernel"), ("Linux", "chạy"), "bootloader (U-Boot)",
@@ -137,55 +134,46 @@ T = {
                  ("U-Boot SPL", ("lưu trên thẻ SD", "chạy từ SRAM")),
                  ("U-Boot", ("lưu trên thẻ SD", "chạy từ DRAM")),
                  ("Linux kernel", ("trên thẻ SD hoặc qua mạng", "chạy từ DRAM")))),
-        reset=("Trường hợp đơn giản: bootloader nằm trong flash tại reset vector", "RAM, 1 GiB",
+        reset=("Trường hợp đơn giản: qemu_arm, U-Boot nằm trong flash tại reset vector", "RAM, 1 GiB",
                "dùng được ngay", "flash, 64 MiB", "reset vector:", "CPU bắt đầu ở đây"),
-        reset_cap="qemu_arm64 trong lab. Địa chỉ lấy từ memory map của QEMU. Hình không theo tỉ lệ.",
+        reset_cap=None,
         soc=("Orange Pi PC boot từng bước", "SoC (Allwinner H3)", "SRAM", "DRAM controller",
              "DRAM", "Thẻ SD", "kernel, DTB", "đang chạy", "chưa dùng được", "khởi tạo"),
         soc_heads=("BootROM chạy, từ ROM: copy SPL từ thẻ SD vào SRAM.",
                    "SPL chạy, từ SRAM: khởi tạo DRAM controller, rồi copy U-Boot vào DRAM.",
                    "U-Boot chạy, từ DRAM: nạp kernel và DTB vào DRAM, rồi nhảy vào kernel."),
-        soc_cap="Ở mỗi bước, ô ghi “đang chạy” là code mà CPU đang thực thi. Xanh dương: build từ U-Boot. "
-                "Xanh lá: file của hệ điều hành.",
-        rom=("BootROM của H3 tìm image thế nào", "Reset", "Thẻ SD", "NAND flash", "eMMC", "SPI NOR flash",
+        soc_cap=None,
+        rom=("BootROM của Allwinner H3 tìm image thế nào", "Reset", "Thẻ SD", "NAND flash", "eMMC", "SPI NOR flash",
              "ở 8 KiB hoặc 128 KiB", "có image hợp lệ?", "Có", "Không", "copy vào SRAM", "chạy nó",
              ("FEL", "chờ máy tính nối qua USB")),
-        rom_cap="Allwinner H3. Trên thẻ SD và eMMC nó tìm ở 8 KiB, rồi ở 128 KiB. Image hợp lệ bắt đầu bằng header eGON có checksum đúng. "
-                "Theo doc/board/allwinner/sunxi.rst và arch/arm/mach-sunxi/board.c.",
+        rom_cap=None,
         lg=("ROM của hãng chip", "build từ mã nguồn U-Boot", "firmware khác", "hệ điều hành"),
-        three=("Ba chuỗi boot", ("qemu_arm64", "QEMU virt"),
+        three=("Ba chuỗi boot", ("qemu_arm", "QEMU virt, 32-bit"),
                ("Orange Pi PC", "Allwinner H3, 32-bit"), ("Allwinner 64-bit", "A64, H5, H6, …"),
                "QEMU đặt U-Boot vào flash, RAM dùng được ngay"),
-        three_cap="Các cột xếp theo vai trò. Chỉ những ô màu xanh dương là từ cây mã nguồn U-Boot.",
-        phases=("Các phase mà U-Boot có thể được build thành",
-                (("TPL", "Tertiary Program Loader", "khởi tạo rất sớm,", "nạp SPL"),
-                 ("VPL", "Verifying Program Loader", "chọn một trong", "nhiều bản SPL (A/B)"),
-                 ("SPL", "Secondary Program Loader", "khởi tạo DRAM,", "nạp U-Boot"),
-                 ("U-Boot proper", "bản U-Boot đầy đủ", "command line,", "logic boot")),
-                ("tùy chọn, ít board dùng", "build từ mã nguồn U-Boot")),
-        phases_cap="Theo doc/usage/spl_boot.rst. Orange Pi PC dùng SPL và U-Boot proper.",
+        three_cap=None,
         mem=("Orange Pi PC: mỗi stage được nạp vào đâu", "Thẻ SD", ("File của OS", "kernel, DTB,", "initramfs"),
              ("BootROM", "trong chip, chạy trước"), "SRAM trong chip", "Code PSCI", "DRAM",
              "U-Boot sau relocation", "U-Boot do SPL nạp"),
         mem_steps=("BootROM copy SPL vào SRAM.", "SPL khởi tạo DRAM controller.",
                    "SPL copy u-boot.img vào DRAM.", "U-Boot tự chuyển lên đỉnh DRAM (relocation).",
                    "U-Boot nạp các file của OS rồi nhảy vào kernel."),
-        mem_cap="Địa chỉ lấy từ orangepi_pc_defconfig ở v2026.10. Hình không theo tỉ lệ.",
+        mem_cap=None,
         proper=("U-Boot proper gồm những gì", "U-Boot proper", ("shell", "các command bạn gõ"),
                 ("environment", "biến, cấu hình boot"), ("driver model", "lưu trữ, mạng, USB, video"),
                 ("device tree", "phần cứng gồm những gì"), ("autoboot", "đếm ngược rồi chạy lệnh boot"),
                 (("FIT hoặc legacy image", "bootm"), ("Image của Linux kernel", "booti, bootz"),
                  ("Ứng dụng UEFI", "bootefi: GRUB, Linux"))),
-        proper_cap="Các phần của U-Boot proper, và ba cách nó khởi động một OS.",
+        proper_cap=None,
         after=("Orange Pi PC trước và sau khi Linux chạy", "khi U-Boot đang chạy", "khi Linux đã chạy",
                "DRAM", "SRAM A2", "U-Boot", "kernel, DTB", "Code PSCI", "Linux", "dùng toàn bộ DRAM",
                "nhảy vào", "kernel", "gọi để bật", "các nhân CPU"),
-        after_cap="Code PSCI trong SRAM là phần của U-Boot còn ở lại. Hình không theo tỉ lệ.",
+        after_cap=None,
         tree=("Một cây mã nguồn, nhiều target", "Cây mã nguồn U-Boot", ("code dùng chung", "boot flow, subsystem, driver"),
               ("arch/", "12 kiến trúc"), ("configs/", "1534 defconfig"), "một defconfig",
-              (("sandbox", "chạy như chương trình Linux"), ("qemu_arm64", "QEMU virt, Arm 64-bit"),
-               ("orangepi_pc", "SPL + U-Boot cho H3"))),
-        tree_cap="Một board phần lớn chỉ là một cấu hình của code dùng chung. Số liệu ở v2026.10.",
+              (("sandbox", "chạy như chương trình Linux"), ("qemu_arm", "QEMU virt, Arm 32-bit"),
+               ("orangepi_pc", "SPL + U-Boot, Allwinner H3"))),
+        tree_cap=None,
     ),
 }
 
@@ -216,7 +204,7 @@ def figures(L):
 
     # 1b. the Orange Pi PC as blocks: what is inside the SoC, what is on the board
     r = t['board']
-    f = Fig('board', 770, 520, r[0])
+    f = Fig('board', 770, 424, r[0])
     f.rect(2, 2, 766, 386, 'board', r=14); f.text(16, 24, r[1], 'tb')
     f.rect(90, 40, 590, 232, 'soc', r=10); f.text(104, 62, r[2], 'tb')
     f.line('M355,72 L355,66 L665,66 L665,72'); f.text(510, 60, r[11], 'ts', 'middle')
@@ -240,32 +228,59 @@ def figures(L):
     f.text(34, 304, r[9], 'ts', 'middle')
     f.arrow('M50,296 L146,275')
     lg = r[10]
-    # the address range the CPU sees, with each block in it (not to scale)
-    a = r[12]
-    f.text(2, 414, a[0], 'ts'); f.addr(768, 414, '0xffffffff', 'end')
-    f.rect(2, 422, 766, 32, 'mem', r=4)
-    for x, w, cls, lab, adr in ((2, 90, 'memry', a[1], '0x00000000'), (132, 150, 'ctrl', a[2], '0x01c00000'),
-                                (340, 250, 'memry', a[3], '0x40000000'), (668, 100, 'memry', a[4], '0xffff0000')):
-        f.box(x, 422, w, 32, cls, lab, small=True)
-        f.addr(x, 470, adr)
-    f.legend(2, 492, [('fw', lg[0]), ('memry', lg[1]), ('ctrl', lg[2]), ('part', lg[3])])
+    f.legend(2, 404, [('fw', lg[0]), ('memry', lg[1]), ('ctrl', lg[2]), ('part', lg[3])])
     out['board'] = f.html(caption=t['board_cap'])
 
-    # 1c. one write to RAM: who turns the CPU's address into a place in the DRAM chips
-    title, items, mark, wtitle, used, empty = t['ramw']
-    f = Fig('ramwrite', 770, 230, title)
-    W, G = 170, 30
-    for i, (name, lines) in enumerate(items):
-        x = i * (W + G)
-        f.stage(x, 10, W, 78, ('fw', 'ctrl', 'ctrl', 'memry')[i], name, lines)
-        if i:
-            f.arrow(f'M{x - G},49 L{x - 2},49')
-    f.text(770, 142, wtitle, 'ts', 'end')
-    f.box(0, 150, 385, 36, 'memry', used, small=True)
-    f.box(385, 150, 385, 36, 'note', empty, small=True)
-    f.line('M60,144 L60,150'); f.dot(60, 150); f.text(52, 142, mark, 'ts mono')
-    f.addr(0, 204, '0x40000000'); f.addr(385, 204, '0x80000000', 'middle'); f.addr(770, 204, '0xbfffffff', 'end')
-    out['ramwrite'] = f.html(caption=t['ramw_cap'])
+    # 1c. the address map: where each block sits, and the CPU reaching them through the bus.
+    # SRAM, register bases from cpu_sun4i.h, UART0 from sunxi-h3-h5.dtsi, BootROM and the DRAM
+    # window from the lab (QEMU info mtree) and the H3 memory map.
+    m = t['amap']
+    f = Fig('addrmap', 770, 400, m['title'])
+    f.box(0, 160, 100, 60, 'fw', *m['cpu'])
+    f.arrow('M100,190 L140,190')
+    f.o.append('<path d="M150,24 L150,364" class="bus"/>')
+    f.text(150, 394, m['bus'], 'ts', 'middle')
+    f.text(200, 14, m['head'], 'ts'); f.addr(480, 30, '0xffffffff')
+    regions = ((24, 40, 'memry', m['rom'], '0xffff0000'),
+               (96, 90, 'memry', m['dram'], '0x40000000'),
+               (344, 34, 'memry', (m['sram'],), '0x00000000'))
+    for y, h, cls, lab, adr in regions:
+        f.box(200, y, 270, h, cls, *lab)
+        f.addr(480, y + h, adr)
+        f.arrow(f'M150,{y + h / 2} L198,{y + h / 2}'); f.dot(150, y + h / 2)
+    f.addr(480, 110, '0xbfffffff')
+    f.vdots(335, 84); f.vdots(335, 205)
+    f.box(200, 214, 270, 112, 'ctrl', top=m['regs'])
+    f.arrow('M150,270 L198,270'); f.dot(150, 270)
+    for i, (name, adr) in enumerate(m['rows']):
+        y = 240 + i * 27
+        f.box(212, y, 246, 24, 'mem', name, small=True)
+        f.addr(480, y + 16, adr)
+    for i, ((cls, (a, b))) in enumerate(zip(('memry', 'ctrl'), m['legend'])):
+        y = 140 + i * 50
+        f.o.append(f'<rect x="582" y="{y}" width="14" height="14" rx="3" class="{cls}"/>')
+        f.text(602, y + 11, a, 'tb'); f.text(602, y + 29, b, 'ts')
+    out['addrmap'] = f.html()
+
+    # 1c'. the DRAM controller reached at two addresses: one write to its registers (settings),
+    # one through the DRAM window (data). Register settings from mctl_set_cr() in dram_sunxi_dw.c.
+    d = t['ramw']
+    f = Fig('ramwrite', 770, 216, d['title'])
+    f.rect(0, 0, 585, 212, 'soc', r=10); f.text(14, 22, d['soc'], 'tb')
+    f.box(15, 74, 100, 96, 'fw', *d['cpu'])
+    f.o.append('<path d="M150,46 L150,190" class="bus"/>')
+    f.text(150, 205, d['bus'], 'ts', 'middle')
+    f.rect(320, 34, 250, 166, 'ctrl', r=8); f.text(332, 54, d['ctl'], 'tb')
+    f.box(332, 64, 226, 52, 'mem', *d['regs'])
+    f.box(332, 128, 226, 56, 'mem', *d['win'])
+    for y, n, lab in ((90, '1', d['w1']), (156, '2', d['w2'])):
+        f.arrow(f'M115,{y} L330,{y}'); f.dot(150, y)
+        f.step(170, y - 12, n); f.text(184, y - 8, lab, 'ts')
+    f.stage(625, 120, 145, 72, 'memry', d['chips'][0], d['chips'][1])
+    f.arrow('M558,156 L623,156')
+    f.arrow('M558,80 L697,80 L697,118', dash=True)
+    f.text(592, 72, d['drive'], 'ts')
+    out['ramwrite'] = f.html()
 
     # 1d. power-on on the Orange Pi PC: reset vector in the BootROM, the first image into SRAM
     title, pon, chain, run, now, states = t['pwr']
@@ -283,10 +298,10 @@ def figures(L):
         f.box(i * 196, 140, 182, 48, cls, a, b)
     out['poweron'] = f.html(caption=t['pwr_cap'])
 
-    # 2. reset vector, simple case (qemu_arm64)
+    # 2. reset vector, simple case (qemu_arm, .claude/lab/qemu-arm-reset.txt)
     r = t['reset']
     f = Fig('reset', 770, 300, r[0])
-    f.text(300, 22, 'qemu_arm64', 'tb')
+    f.text(300, 22, 'qemu_arm', 'tb')
     f.box(300, 40, 170, 100, 'mem', r[1], r[2])
     f.addr(205, 48, '0x7fffffff'); f.addr(205, 140, '0x40000000')
     f.vdots(385, 172)
@@ -301,7 +316,7 @@ def figures(L):
 
     # 3. SoC block diagram, one panel per step: who runs, and what it copies
     r = t['soc']
-    f = Fig('soc', 770, 516, r[0])
+    f = Fig('soc', 770, 544, r[0])
     for n in (1, 2, 3):
         y0 = (n - 1) * 178
         d = y0 + 30
@@ -335,6 +350,7 @@ def figures(L):
             f.arrow(f'M628,{d + 85} L628,{d + 43}')
         if n == 3:
             f.arrow(f'M715,{d + 85} L715,{d + 43}')
+    f.legend(10, 526, [('ub', t['lg'][1]), ('os', t['lg'][3])])
     out['soc'] = f.html(caption=t['soc_cap'])
 
     # 3b. stack of stages: where each is stored and where it runs
@@ -347,7 +363,7 @@ def figures(L):
             f.arrow(f'M118,{y - 28} L118,{y - 2}')
     out['stages'] = f.html()
 
-    # 4. how the H3's BootROM finds an image: a flowchart
+    # 4. how the Allwinner H3's BootROM finds an image: a flowchart
     r = t['rom']
     f = Fig('bootrom', 770, 400, r[0])
     f.box(60, 6, 180, 34, 'rom', r[1])
@@ -382,15 +398,6 @@ def figures(L):
                                     ('ub', 'U-Boot', None), ('os', 'Linux', None)])
     f.legend(170, 222, [('rom', t['lg'][0]), ('ub', t['lg'][1]), ('fw', t['lg'][2]), ('os', t['lg'][3])], gap=14)
     out['three'] = f.html(caption=t['three_cap'])
-
-    # 7. phases
-    title, items, lg = t['phases']
-    f = Fig('phases', 770, 145, title)
-    xs = f.chain(6, 10, 170, 50, 26, [('note', a, b) if i < 2 else ('ub', a, b) for i, (a, b, _, _) in enumerate(items)])
-    for x, (_, _, c, d) in zip(xs, items):
-        f.text(x + 85, 82, c, 'ts', 'middle'); f.text(x + 85, 98, d, 'ts', 'middle')
-    f.legend(6, 122, [('note', lg[0]), ('ub', lg[1])])
-    out['phases'] = f.html(caption=t['phases_cap'])
 
     # 8. Orange Pi PC memory: where each stage is loaded
     r = t['mem']

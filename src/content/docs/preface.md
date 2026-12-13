@@ -30,10 +30,12 @@ lists the packages to install. You do not need a board. The labs run U-Boot in t
 own machine:
 
 - **sandbox**, U-Boot built as an ordinary Linux program,
-- **qemu_arm64**, a 64-bit Arm U-Boot on QEMU, a program that emulates a whole computer,
+- **qemu_arm**, U-Boot on `virt`, a 32-bit Arm machine in QEMU, a program that emulates a whole
+  computer,
 - **orangepi_pc**, U-Boot on QEMU's model of the Orange Pi PC board.
 
-Only Chapter 10 runs on a real board, an Orange Pi Zero Plus.
+Both Arm targets are 32-bit. Only Chapter 10 runs on a real board, an Orange Pi PC, the same board
+that QEMU emulates.
 
 ## How the book is organised
 
@@ -59,7 +61,7 @@ The book has ten chapters and an appendix:
 10. On real hardware: the same work on a real board.
 
 The appendix holds reference pages: a glossary, a command cheat sheet and other tables you come
-back to.
+back to. One appendix page shows what changes on 64-bit Arm.
 
 Read the chapters in order. Each section uses only what the sections before it explained. Each
 chapter ends with exercises on the lab, with answers.

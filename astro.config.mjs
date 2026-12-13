@@ -12,7 +12,7 @@ import { externalLinks } from './plugins/external-links.mjs';
 // pages are `draft: true`, so `astro build` leaves them out, and the sidebar shows them
 // only on the dev server.
 const parts = [
-	{ dir: 'intro', en: 'Getting started', vi: 'Nhập môn' },
+	{ dir: 'intro', en: 'Getting started', vi: 'Nhập môn', published: true },
 	{ dir: 'build-system', en: 'Build system', vi: 'Hệ thống build' },
 	{ dir: 'boot-flow', en: 'Boot flow', vi: 'Quy trình boot' },
 	{ dir: 'driver-model', en: 'Device tree & Driver Model', vi: 'Device tree và Driver Model' },

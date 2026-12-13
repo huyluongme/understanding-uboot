@@ -1,0 +1,14 @@
+# qemu_arm (32-bit) at reset, v2026.10, QEMU 10.2.1, captured 2026-12-13 (post 1.1, 32-bit switch).
+## qemu-system-arm -machine virt -m 1G -nographic -bios build-qemu_arm/u-boot.bin -S -s
+$ gdb-multiarch -q -batch -ex "set architecture arm" -ex "target remote :1234" -ex "info registers pc cpsr" -ex "x/2i 0" -ex "x/2wx 0"
+pc             0x0                 0x0
+cpsr           0x400001d3          1073742291
+=> 0x0:	b	0x2e8
+   0x4:	ldr	pc, [pc, #20]	@ 0x20
+0x0:	0xea0000b8	0xe59ff014
+$ arm-linux-gnueabihf-objdump -d build-qemu_arm/u-boot --stop-address=0x8
+   0:	ea0000b8 	b	2e8 <reset>
+(monitor) info mtree -f  (excerpt)
+  0000000000000000-0000000003ffffff (prio 0, romd): virt.flash0
+  0000000004000000-0000000007ffffff (prio 0, romd): virt.flash1
+  0000000040000000-000000007fffffff (prio 0, ram): mach-virt.ram

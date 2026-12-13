@@ -1,6 +1,6 @@
 # Handoff
 
-_Last updated: 2026-12-13 (book set up and renamed; only the title page and Preface are live; Chapter 1 hidden for a rewrite)_
+_Last updated: 2026-12-13 (Chapter 1 overview and 1.1 approved and published; 1.2-1.7 hidden; book is 32-bit Arm)_
 
 **Numbering changed on 2026-12-10:** parts and posts now count from 1 (old Part 0 = Part 1, old
 post 0.1 = 1.1, old 2.6 = 3.6, …). The roadmap, all pages, CLAUDE.md and the commands use the new
@@ -10,32 +10,80 @@ numbers. Decision entries dated before 2026-12-10 below keep the old 0-based num
 
 *Understanding U-Boot* by Huy D. Luong is live at https://huyluongme.github.io/understanding-uboot/
 with only the title page and the Preface (EN and VI). The ten-chapter plan is in the roadmap,
-every chapter is hidden (`draft: true`), and Chapter 1 (index and 1.1-1.7, EN and VI) exists in
-an older style and is rewritten next. Lab (`u-boot/` at v2026.10, sandbox, qemu_arm64, orangepi_pc
+every other chapter is hidden (`draft: true`). Chapter 1 is being rewritten in the Preface's style: the
+overview and 1.1 are approved by the owner and published (`published: true` for `intro`), 1.2-1.7
+are still `draft: true` in the older style and stay hidden until each one is approved. Lab (`u-boot/` at v2026.10, sandbox, qemu_arm64, orangepi_pc
 on QEMU, captures in `.claude/lab/`) and Vale (`npm run check`) are set up.
 
 ## Next
 
-1. [B] Rewrite 1.1 in the Preface's style, EN and VI together: plain and short (about 1,500-2,000
-   words of prose), "Chapter"/"Section" wording (VI "Chương"/"Mục"), no lines that vouch for the
-   text, CLAUDE.md "Figures first" and "Reading order", Vale clean. The old page, its figure script
-   in `.claude/figures/` and the captures in `.claude/lab/` are the raw material. Show the owner.
-2. [B] Then 1.2-1.7 the same way, one section per session (1.5 is [A]), then the Chapter 1 index.
-3. [owner] Approve the rewritten Chapter 1. Then [C] publish it: `published: true` for `intro` in
-   `astro.config.mjs`, drop `draft: true`, link it from the title page and the Preface.
+1. [B] Rewrite 1.2 "Setting up the lab" on the 32-bit lab (sandbox, `qemu_arm`, orangepi_pc), EN
+   and VI together. Show the owner, then drop its `draft: true` once approved.
+2. [B] Then 1.3-1.7 the same way, one section per session, on the 32-bit lab (`qemu_arm`, not
+   qemu_arm64: redo the captures). 1.5 becomes "Just enough Armv7" and is tier [A] (xhigh). Then
+   the Chapter 1 index if anything changed.
+3. Each time a Chapter 1 section is approved, drop its `draft: true`. When 1.2 and 1.3 go live, turn "Section 1.2"/"Section 1.3" in 1.1 (EN and VI) back
+   into links, they are plain text now so the site has no dead links.
 4. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
    "chapter/section" wording in CLAUDE.md, the glossary and `.claude/commands/`.
 5. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
 
 ## Waiting on the owner
 
-- Optional: rename the local folder. Close VS Code first, then
-  `mv ~/Desktop/DATA/GitHub/uboot-handbook ~/Desktop/DATA/GitHub/understanding-uboot` and
-  `mv ~/.claude/projects/-home-huyluongme-Desktop-DATA-GitHub-uboot-handbook ~/.claude/projects/-home-huyluongme-Desktop-DATA-GitHub-understanding-uboot`
-  (the Claude memory lives there), then re-run `make O=build-<target> <defconfig>` in `u-boot/`.
 
 ## Decisions
 
+- 2026-12-13: **Captions are the figure number and a short title only** (owner: "Addresses from…",
+  "Not to scale" and sentences that repeat the text add nothing). Only exception: a numbered list of
+  steps when the figure has step numbers. Colour keys go inside the figure as a legend. Sources of
+  numbers go in comments in the figure script. Rule in CLAUDE.md "Figures first". 1.1 updated: all
+  captions cut, the BootROM section now states the 8 KiB / 128 KiB SD offsets in the text, "most
+  boards/SoCs/bootloaders" softened to "many" (no data), Figure 1.1-7 sentence moved before the SPL
+  DRAM paragraph, DTB named where the device tree is first explained.
+- 2026-12-13: Real board for Chapter 10 stays the **Orange Pi PC** (owner). Compared with BeagleBone
+  Black (no QEMU model of AM335x, so lab and board would be different chips) and Raspberry Pi 2 (GPU
+  firmware loads U-Boot, no SPL, no DRAM init in U-Boot). Fallback if the Orange Pi PC cannot be
+  bought: **Orange Pi PC Plus** (same Allwinner H3, adds 8-bit eMMC, `orangepi_pc_plus_defconfig`).
+  Then update 10.x, the Preface line "an Orange Pi PC, the same board that QEMU emulates" (EN+VI) and
+  the roadmap. The QEMU lab stays `orangepi_pc` either way.
+- 2026-12-13: **The book is 32-bit Arm throughout** (owner chose plan B). Reason: the boot-chain
+  example (Orange Pi PC, Allwinner H3, Cortex-A7) is 32-bit, and QEMU 10.2.1 has no 64-bit Allwinner
+  board (only orangepi-pc, bpim2u, cubieboard), so a 64-bit lab could not show BootROM → SPL. Changes:
+  lab V is now `qemu_arm` (built, captures `.claude/lab/qemu-arm-*.txt`, same flash/RAM layout as
+  virt arm64), 1.5 becomes "Just enough Armv7" (rename `armv8-primer.md` → `armv7-primer.md` when
+  rewriting, tier A), old 8.4 "SPL with TF-A and OpenSBI" became appendix A.5 "64-bit Arm and TF-A"
+  (U-Boot has no TF-A page of its own, only lines in spl.rst / spl_boot.rst and board docs: sunxi.rst,
+  qemu-arm.rst "Building (secure)"), 8.5 exercises → 8.4. The real board in Chapter 10 is an
+  **Orange Pi PC** (the board QEMU emulates), no longer an Orange Pi Zero Plus. It has no SPI flash
+  (SPI0 only on the 40-pin header, schematic), so 10.2 is "FEL recovery and booting without the SD
+  card". Preface (EN+VI) and 1.1 updated, CLAUDE.md build line now qemu_arm. Every older draft and
+  lab capture built on qemu_arm64 (1.2-1.7, 3.1) is redone on qemu_arm when its section is rewritten.
+- 2026-12-13: 1.1 "What is on a board" reworked three times with the owner. Final shape: block
+  list → two facts → "Each block has a place in the address range" (Figure 1.1-3, address map of
+  the Allwinner H3 with the CPU and bus, memory vs registers legend; text: the CPU only reads and
+  writes addresses, the bus routes by address, memory holds data, a controller address is a
+  register) → "Example: the DRAM" (Figure 1.1-4, two numbered writes: SPL to the registers at
+  0x01c62000, a program to 0x42000000 through the DRAM window). How SPL fills the registers (type
+  from the build, bus width and size detected, `DRAM: 1024 MiB` from board/sunxi/board.c) is one
+  paragraph in "BootROM, SPL and U-Boot". Teach the general idea first, then the DRAM example.
+  Owner wording rules from this review: "truy cập" not "với tới", "Allwinner H3" in full
+  everywhere, no "để" that reads as purpose when it means "put".
+- 2026-12-13: **No path figure on chapter openers** (owner). Figure 1-1 removed from the Chapter 1
+  overview and `.claude/figures/intro-index.py` deleted: the chapter is a straight line that the
+  sidebar and the opening paragraphs already show. CLAUDE.md "Reading order" updated (a path
+  figure only if a chapter's path branches).
+- 2026-12-13: Owner: show the Chapter 1 overview and 1.1 first, hide the rest. `intro` is
+  `published: true`, 1.2-1.7 stay `draft: true`. Overview rewritten ("Chapter"/"Section", no
+  "skim" hint for 1.5: per CLAUDE.md the section itself says so in its opening sentence).
+- 2026-12-13: **1.1 rewritten** (EN and VI, about 2,000 words of prose each, Vale clean). Same
+  story and figures as before, in the Preface's voice: "Section"/"Chapter" (VI "Mục"/"Chương"),
+  forward references by number, "many" boards. Cut: the separate "The lab" section (the Preface
+  and 1.2 cover it), the TPL/VPL figure (one sentence instead), the release-cycle paragraph (in the
+  Preface), most of the TF-A and PSCI detail (8.4 covers it). 13 figures. VI text now says
+  "DRAM controller"/"MMC controller" to match the figures (glossary updated). For figure checks
+  without the dev server: render the page's `<figure>` lines into a standalone HTML with
+  Starlight's `dist/style/props.css` + `src/styles/custom.css` and screenshot it with headless
+  Chrome at 630px (light and `data-theme="dark"`).
 - 2026-12-13: **Chapter 1 hidden as well.** The site shows only the title page and the Preface.
   All of Chapter 1 is `draft: true` and is rewritten in the Preface's style from the next session
   (owner). The roadmap marks 1.1-1.7 `rewrite`. This replaces "only Chapter 1 is published" in the
