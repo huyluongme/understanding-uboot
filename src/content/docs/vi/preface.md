@@ -24,16 +24,16 @@ cách một board khởi động. Sách giải thích từng thứ đó ở ch�
 
 ## Cần chuẩn bị gì
 
-Chỉ cần một máy tính chạy Linux. Sách dùng Ubuntu, và Mục 1.2
-liệt kê các gói cần cài. Bạn không cần board. Các bài lab chạy U-Boot theo ba cách ngay trên máy
-của bạn:
+Chỉ cần một máy tính chạy Linux. Sách dùng Ubuntu, và [Mục 1.2](/understanding-uboot/vi/intro/lab-setup/)
+liệt kê các gói cần cài. Bạn không cần board. Các bài lab chạy U-Boot theo ba cách trên máy của
+bạn:
 
 - **sandbox**, U-Boot được build thành một chương trình Linux bình thường,
 - **qemu_arm**, U-Boot chạy trên `virt`, một máy Arm 32-bit của QEMU, chương trình giả lập cả một
   chiếc máy tính,
 - **orangepi_pc**, U-Boot chạy trên mô hình board Orange Pi PC của QEMU.
 
-Cả hai target Arm đều là 32-bit. Chỉ có Chương 10 chạy trên board thật, một Orange Pi PC, chính là
+Cả hai target Arm đều là 32-bit. Chỉ có Chương 10 chạy trên board thật, một Orange Pi PC, cũng là
 board mà QEMU giả lập.
 
 ## Sách được tổ chức thế nào

@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { satteri } from '@astrojs/markdown-satteri';
-import { ubootLinks } from './plugins/uboot-links.mjs';
+import { ubootLinks, ubootLinksPrint } from './plugins/uboot-links.mjs';
 import { headingNumbers } from './plugins/heading-numbers.mjs';
 import { externalLinks } from './plugins/external-links.mjs';
 
@@ -30,7 +30,7 @@ export default defineConfig({
 	site: 'https://huyluongme.github.io',
 	base: '/understanding-uboot',
 	markdown: {
-		processor: satteri({ mdastPlugins: [ubootLinks, headingNumbers], hastPlugins: [externalLinks] }),
+		processor: satteri({ mdastPlugins: [ubootLinks, headingNumbers], hastPlugins: [externalLinks, ubootLinksPrint] }),
 	},
 	vite: {
 		// The local U-Boot clone lives in ./u-boot; keep the dev server away from it.

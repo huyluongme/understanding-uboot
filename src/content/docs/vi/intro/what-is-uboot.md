@@ -31,7 +31,7 @@ U-Boot lớn lên từ PPCBoot, viết cho các board PowerPC, và ARMBoot, bả
 
 Dưới đây là U-Boot khởi động trên Orange Pi PC, board mà sách dùng làm ví dụ, và ba lệnh gõ ở dấu
 nhắc của nó. Board chạy trong QEMU, trong bộ lab mà
-Mục 1.2 hướng dẫn dựng.
+[Mục 1.2](/understanding-uboot/vi/intro/lab-setup/) hướng dẫn dựng.
 
 ```
 U-Boot SPL 2026.10 (Dec 06 2026 - 17:03:27 +0700)
@@ -197,7 +197,7 @@ Bước 2 trong hình, khởi tạo DRAM, diễn ra như sau. Loại chip thì S
 lượng thì SPL tự dò bằng cách ghi vào RAM rồi kiểm tra giá trị đọc lại. Kết quả được ghi vào các
 thanh ghi của DRAM controller
 ([`sunxi_dram_init()`](uboot:arch/arm/mach-sunxi/dram_sunxi_dw.c#L825)). Dòng `DRAM: 1024 MiB`
-trong boot log chính là dung lượng SPL dò được ([`board.c`](uboot:board/sunxi/board.c#L655-L657)).
+trong boot log là dung lượng SPL dò được ([`board.c`](uboot:board/sunxi/board.c#L655-L657)).
 Mục 8.3 sẽ đi qua đoạn code này.
 
 ## BootROM tìm image thế nào

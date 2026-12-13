@@ -56,11 +56,14 @@ u-boot/                    local U-Boot clone (git-ignored). Created by scripts/
 ref/                       datasheets and schematics (git-ignored, vendor copyright). Read them with
                            `pdftotext -layout` and grep for the section, never the whole PDF
 astro.config.mjs           site config; the sidebar has one group per part
-plugins/uboot-links.mjs     turns `uboot:` links into official source URLs (.md only)
+plugins/uboot-links.mjs     turns `uboot:` links into official source URLs, and gives each a print
+                           label (file:lines) that custom.css shows on paper (.md only)
 plugins/external-links.mjs  opens links that leave the site in a new tab (.md only)
 src/content/docs/<part>/          English pages
 src/content/docs/vi/<part>/       Vietnamese pages (same paths)
 scripts/check.mjs          link / version / translation / style checks (npm run check)
+scripts/print-book.mjs     the printed book: PDF from the built site via Paged.js (npm run book),
+scripts/book.css           with its page layout. Output in build-print/ (git-ignored)
 .vale.ini, .vale/styles/   Vale style rules for the prose (Book, BookVI), run by npm run check
 .claude/state/handoff.md   current status and next steps
 .claude/state/roadmap.md   every planned post with tier, lab and EN/VI status
@@ -84,6 +87,7 @@ scripts/setup-uboot.sh     # clone/update ./u-boot from the official repo and ch
 npm run dev                # local preview: http://localhost:4321/understanding-uboot/
 npm run build              # must pass before any commit
 npm run check              # must report no errors before any commit
+npm run book               # after a build: build-print/understanding-uboot-en.pdf (-- --lang vi)
 ```
 
 Node.js 26 and Vale 3.31 (the prose style checker) live in `~/.local/bin` (installed without sudo).
@@ -127,6 +131,14 @@ Host packages for building U-Boot are listed in `u-boot/doc/build/gcc.rst` and n
 4. **Link to source** with `uboot:` links, which always point to the pinned version:
    `[relocate_code](uboot:arch/arm/lib/relocate_64.S#L22)` or a range `#L22-L40`.
    Quote only short excerpts of U-Boot code (it is GPL-2.0+), always with a link.
+   **Show, then link** (owner, 2026-12-13): show what the reader types or sees, not only a link to
+   it: commands (the install command from the docs), their output, a `grep` of `.config` for the
+   values the text names, `bdinfo`. Show **source code** (C, device tree, assembly, Makefile) only
+   when the point needs it **and** the reader can read it by then: C after the source tree is
+   introduced (1.4), assembly after 1.5, device tree syntax after Chapter 4 introduces it, so 1.1-1.3
+   show no source code. Otherwise say in one sentence what the code does and link to it. Keep
+   excerpts short (mark cuts with `...`), with the `uboot:` link next to them. Device tree
+   excerpts use a plain ```` ``` ```` fence (Expressive Code has no `dts` grammar).
 5. **Check**: `npm run check` and `npm run build` pass. Then update the roadmap status.
 
 ### Style

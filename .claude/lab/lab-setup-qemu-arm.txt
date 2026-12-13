@@ -1,0 +1,57 @@
+# qemu_arm, v2026.10, QEMU 10.2.1, captured 2026-12-13. qemu-system-arm -machine virt -m 1G -nographic -bios build-qemu_arm/u-boot.bin
+
+
+U-Boot 2026.10 (Dec 13 2026 - 21:38:29 +0700)
+
+DRAM:  1 GiB
+using memory 0x7e686000-0x7f6c6000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...*** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+
+Hit any key to stop autoboot: 2Hit any key to stop autoboot: 0
+=> version
+U-Boot 2026.10 (Dec 13 2026 - 21:38:29 +0700)
+
+arm-linux-gnueabihf-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+GNU ld (GNU Binutils for Ubuntu) 2.46
+=> bdinfo
+boot_params = 0x00000000
+DRAM bank   = 0x00000000
+-> start    = 0x40000000
+-> size     = 0x40000000
+flashstart  = 0x00000000
+flashsize   = 0x04000000
+flashoffset = 0x0013e388
+baudrate    = 115200 bps
+relocaddr   = 0x7f6c6000
+reloc off   = 0x7f6c6000
+Build       = 32-bit
+current eth = virtio-net#32
+ethaddr     = 52:54:00:12:34:56
+IP addr     = <NULL>
+fdt_blob    = 0x7e585e80
+lmb_dump_all:
+ memory.count = 0x1
+ memory[0]	[0x40000000-0x7fffffff], 0x40000000 bytes, flags: none
+ reserved.count = 0x2
+ reserved[0]	[0x7d561000-0x7d563fff], 0x3000 bytes, flags: no-notify, no-overwrite
+ reserved[1]	[0x7d564fe0-0x7fffffff], 0x2a9b020 bytes, flags: no-overwrite
+devicetree  = board
+serial addr = 0x09000000
+ width      = 0x00000004
+ shift      = 0x00000002
+ offset     = 0x00000000
+ clock      = 0x00000000
+arch_number = 0x00000000
+TLB addr    = 0x7fff0000
+irq_sp      = 0x7e564ff0
+sp start    = 0x7e564fe0
+Early malloc usage: bf8 / 2000
+=> QEMU: Terminated

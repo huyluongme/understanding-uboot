@@ -1,10 +1,15 @@
-"""Figures for post 1.2 (intro/lab-setup), English and Vietnamese.
+"""Figures for section 1.2 (intro/lab-setup), English and Vietnamese.
 
 Run from anywhere:  python3 .claude/figures/lab-setup.py
 It fills the <figure class="figure" data-fig="..."></figure> placeholders in both pages.
-Numbers come from the v2026.10 builds and the lab captures in .claude/lab/:
-qemu-bdinfo.txt, gdb-post.txt, first-boot.txt (flinfo), what-is-uboot-reset.txt (info mtree),
-lab-setup-sandbox-dt.txt, and the file sizes in u-boot/build-orangepi_pc/.
+
+Where the numbers come from (v2026.10 builds of 2026-12-13, captures in .claude/lab/):
+- lab-setup-sandbox.txt: 116 devices with -D, 30 without.
+- lab-setup-qemu-arm.txt: bdinfo relocaddr 0x7f6c6000, RAM 0x40000000-0x7fffffff,
+  flash 64 MiB per bank. what-is-uboot-reset.txt (info mtree): flash0 at 0, flash1 at 0x04000000.
+  configs/qemu_arm_defconfig: CUSTOM_SYS_INIT_SP_ADDR 0x40200000. .config: ENV_ADDR 0x4000000.
+- lab-setup-opi.txt: spl/sunxi-spl.bin 24576 bytes (24 KiB), u-boot.img 539728,
+  u-boot-sunxi-with-spl.bin 572496 (559 KiB). Padding to 0x8000 from sunxi-u-boot.dtsi.
 """
 import os
 import sys
@@ -21,94 +26,65 @@ PAGES = {
 T = {
     'en': dict(
         lab=("The three lab targets", "your Linux PC (the host)",
-             (("sandbox", "a Linux program", "driver model, commands"),
-              ("qemu_arm64", "QEMU virt, Cortex-A57", "boot flow from reset"),
-              ("orangepi_pc", "QEMU orangepi-pc, H3", "SPL and DRAM setup")),
+             (("sandbox", "a Linux program", "commands, driver model"),
+              ("qemu_arm", "QEMU virt, 32-bit Arm", "boot flow from reset"),
+              ("orangepi_pc", "QEMU orangepi-pc", "SPL, then U-Boot")),
              ("u-boot.dtb", "test devices"), ("flash", "u-boot.bin at 0"), ("SD card", "sd.img"),
              ("SPL", "in SRAM"), ("U-Boot", "Linux process"), ("U-Boot", "flash, then RAM"),
              ("U-Boot", "in DRAM"), ("GDB", "TCP port 1234"), ("starts from", "runs")),
-        lab_cap="Each U-Boot prints to your terminal. GDB attaches to qemu_arm64.",
-        builds=("One source tree, three build directories", ("u-boot/", "v2026.10"),
+        builds=("One source tree, three builds", ("u-boot/", "v2026.10"),
                 ("configure", "build", "run"),
-                (("sandbox_defconfig", "build-sandbox/", "u-boot, u-boot.dtb", "./u-boot -D", "a Linux program"),
-                 ("qemu_arm64_defconfig", "build-qemu_arm64/", "u-boot.bin, u-boot", "qemu-system-aarch64",
+                (("sandbox_defconfig", "build-sandbox/", "u-boot, u-boot.dtb", "./u-boot -D",
+                  "a Linux program"),
+                 ("qemu_arm_defconfig", "build-qemu_arm/", "u-boot.bin, u-boot", "qemu-system-arm",
                   "-bios u-boot.bin"),
-                 ("orangepi_pc_defconfig", "build-orangepi_pc/", "u-boot-sunxi-with-spl.bin", "qemu-system-arm",
-                  "from sd.img"))),
-        builds_cap="Each directory holds its own .config and build output, so the three builds never mix.",
-        dt=("Which device tree sandbox starts with", "./build-sandbox/u-boot", "-d or -D?", "Yes", "No",
+                 ("orangepi_pc_defconfig", "build-orangepi_pc/", "u-boot-sunxi-with-spl.bin",
+                  "qemu-system-arm", "from sd.img"))),
+        dt=("Which device tree sandbox starts with", "./build-sandbox/u-boot", "-d or -D?", "yes", "no",
             ("read the file", "-D: build-sandbox/u-boot.dtb"), ("116 devices", "the test devices"),
-            ("make a nearly empty tree", "only a /binman node"), ("30 devices", "")),
-        dt_cap="From arch/sandbox/cpu/start.c and board_fdt_blob_setup() in arch/sandbox/cpu/cpu.c. "
-               "Device counts from the lab run with u-boot.dtb.",
-        qmap=("qemu_arm64: where U-Boot runs", "RAM (-m 1G)", ("U-Boot", "after relocation"),
-              ("early stack, gd", "below 0x40200000"), "flash bank 2", ("environment", "empty: bad CRC"),
+            ("build an almost empty tree", "in board_fdt_blob_setup()"), ("30 devices", "")),
+        qmap=("qemu_arm: where U-Boot runs", "RAM, 1 GiB", ("U-Boot", "after relocation"),
+              ("first stack", "below 0x40200000"), "flash bank 2", ("environment", "empty: bad CRC"),
               "flash bank 1", ("U-Boot", "u-boot.bin"), ("QEMU:", "-bios u-boot.bin"),
-              ("relocate_code", "copies U-Boot"), "not to scale"),
+              ("relocation", "U-Boot copies itself")),
         qmap_steps=("QEMU loads u-boot.bin into flash at 0, where the CPU starts.",
-                    "U-Boot runs from flash. Its first stack and gd are in RAM, below 0x40200000.",
-                    "relocate_code copies U-Boot to the top of RAM, 0x7f48f000.",
-                    "U-Boot continues from RAM to the prompt."),
-        qmap_cap="Addresses from QEMU's memory map, bdinfo and GDB in the lab. Not to scale.",
-        sd=("Building and writing the Orange Pi PC SD image", "spl/sunxi-spl.bin", "u-boot.img",
+                    "U-Boot runs from flash, with its first stack in RAM below 0x40200000.",
+                    "U-Boot copies itself near the top of RAM, to 0x7f6c6000.",
+                    "U-Boot carries on from RAM to the prompt."),
+        sd=("Building the Orange Pi PC SD card image", "spl/sunxi-spl.bin", "u-boot.img",
             "binman", "u-boot-sunxi-with-spl.bin", "SPL", "padding", "dd … bs=1k seek=8",
             "sd.img, 64 MiB", "empty", "empty", "the BootROM looks here"),
-        sd_cap="Binman pads SPL to 32 KiB (sunxi-u-boot.dtsi), so u-boot.img lands at 40 KiB of the card. "
-               "Sizes from the v2026.10 build. Not to scale.",
-        gdb=("GDB symbols before and after relocation",
-             (("board_init_f", ("breakpoint 0x31180", "runs from flash")),
-              ("relocate_code", ("breakpoint 0x33b4", "x0 = 0x7f48f000")),
-              ("reload symbols", ("add-symbol-file", "-o 0x7f48f000")),
-              ("board_init_r", ("breakpoint 0x7f4c0768", "= 0x31768 + 0x7f48f000"))),
-             "symbols from the ELF match", "moved: old symbols wrong", "shifted symbols match",
-             ("U-Boot stopped at a breakpoint", "typed in GDB")),
-        gdb_cap="The session in this section, on qemu_arm64. 0x7f48f000 is reloc off.",
     ),
     'vi': dict(
         lab=("Ba target của lab", "máy Linux của bạn (host)",
-             (("sandbox", "một chương trình Linux", "driver model, command"),
-              ("qemu_arm64", "QEMU virt, Cortex-A57", "quy trình boot từ reset"),
-              ("orangepi_pc", "QEMU orangepi-pc, H3", "SPL và khởi tạo DRAM")),
+             (("sandbox", "một chương trình Linux", "command, driver model"),
+              ("qemu_arm", "QEMU virt, Arm 32-bit", "quá trình boot từ reset"),
+              ("orangepi_pc", "QEMU orangepi-pc", "SPL, rồi U-Boot")),
              ("u-boot.dtb", "các device test"), ("flash", "u-boot.bin ở 0"), ("Thẻ SD", "sd.img"),
              ("SPL", "trong SRAM"), ("U-Boot", "process Linux"), ("U-Boot", "flash, rồi RAM"),
              ("U-Boot", "trong DRAM"), ("GDB", "cổng TCP 1234"), ("bắt đầu từ", "chạy")),
-        lab_cap="Mỗi bản U-Boot in ra terminal của bạn. GDB gắn vào qemu_arm64.",
-        builds=("Một cây mã nguồn, ba thư mục build", ("u-boot/", "v2026.10"),
+        builds=("Một cây mã nguồn, ba bản build", ("u-boot/", "v2026.10"),
                 ("cấu hình", "build", "chạy"),
                 (("sandbox_defconfig", "build-sandbox/", "u-boot, u-boot.dtb", "./u-boot -D",
                   "một chương trình Linux"),
-                 ("qemu_arm64_defconfig", "build-qemu_arm64/", "u-boot.bin, u-boot", "qemu-system-aarch64",
+                 ("qemu_arm_defconfig", "build-qemu_arm/", "u-boot.bin, u-boot", "qemu-system-arm",
                   "-bios u-boot.bin"),
-                 ("orangepi_pc_defconfig", "build-orangepi_pc/", "u-boot-sunxi-with-spl.bin", "qemu-system-arm",
-                  "từ sd.img"))),
-        builds_cap="Mỗi thư mục giữ .config và kết quả build riêng, nên ba bản build không bao giờ lẫn vào nhau.",
-        dt=("Sandbox khởi động với device tree nào", "./build-sandbox/u-boot", "có -d hoặc -D?", "Có", "Không",
-            ("đọc file", "-D: build-sandbox/u-boot.dtb"), ("116 device", "các device test"),
-            ("tạo một tree gần như rỗng", "chỉ có node /binman"), ("30 device", "")),
-        dt_cap="Theo arch/sandbox/cpu/start.c và board_fdt_blob_setup() trong arch/sandbox/cpu/cpu.c. "
-               "Số device lấy từ lần chạy lab với u-boot.dtb.",
-        qmap=("qemu_arm64: U-Boot chạy ở đâu", "RAM (-m 1G)", ("U-Boot", "sau relocation"),
-              ("stack đầu tiên, gd", "dưới 0x40200000"), "flash bank 2", ("environment", "rỗng: bad CRC"),
+                 ("orangepi_pc_defconfig", "build-orangepi_pc/", "u-boot-sunxi-with-spl.bin",
+                  "qemu-system-arm", "từ sd.img"))),
+        dt=("Sandbox khởi động với device tree nào", "./build-sandbox/u-boot", "có -d hoặc -D?", "có",
+            "không", ("đọc file", "-D: build-sandbox/u-boot.dtb"), ("116 device", "các device test"),
+            ("tạo một tree gần như rỗng", "trong board_fdt_blob_setup()"), ("30 device", "")),
+        qmap=("qemu_arm: U-Boot chạy ở đâu", "RAM, 1 GiB", ("U-Boot", "sau relocation"),
+              ("stack đầu tiên", "dưới 0x40200000"), "flash bank 2", ("environment", "rỗng: bad CRC"),
               "flash bank 1", ("U-Boot", "u-boot.bin"), ("QEMU:", "-bios u-boot.bin"),
-              ("relocate_code", "copy U-Boot"), "không theo tỉ lệ"),
+              ("relocation", "U-Boot tự copy mình")),
         qmap_steps=("QEMU nạp u-boot.bin vào flash ở địa chỉ 0, nơi CPU bắt đầu chạy.",
-                    "U-Boot chạy từ flash. Stack đầu tiên và gd nằm trong RAM, dưới 0x40200000.",
-                    "relocate_code copy U-Boot lên đỉnh RAM, 0x7f48f000.",
+                    "U-Boot chạy từ flash, stack đầu tiên nằm trong RAM, dưới 0x40200000.",
+                    "U-Boot tự copy mình lên gần đỉnh RAM, tới 0x7f6c6000.",
                     "U-Boot chạy tiếp từ RAM cho tới prompt."),
-        qmap_cap="Địa chỉ lấy từ memory map của QEMU, bdinfo và GDB trong lab. Hình không theo tỉ lệ.",
-        sd=("Build và ghi image thẻ SD cho Orange Pi PC", "spl/sunxi-spl.bin", "u-boot.img",
+        sd=("Tạo image thẻ SD cho Orange Pi PC", "spl/sunxi-spl.bin", "u-boot.img",
             "binman", "u-boot-sunxi-with-spl.bin", "SPL", "đệm", "dd … bs=1k seek=8",
             "sd.img, 64 MiB", "trống", "trống", "BootROM tìm ở đây"),
-        sd_cap="Binman đệm SPL cho đủ 32 KiB (sunxi-u-boot.dtsi), nên u-boot.img nằm ở 40 KiB của thẻ. "
-               "Kích thước lấy từ bản build v2026.10. Hình không theo tỉ lệ.",
-        gdb=("Symbol của GDB trước và sau relocation",
-             (("board_init_f", ("breakpoint 0x31180", "chạy từ flash")),
-              ("relocate_code", ("breakpoint 0x33b4", "x0 = 0x7f48f000")),
-              ("nạp lại symbol", ("add-symbol-file", "-o 0x7f48f000")),
-              ("board_init_r", ("breakpoint 0x7f4c0768", "= 0x31768 + 0x7f48f000"))),
-             "symbol từ file ELF khớp", "đã chuyển: symbol cũ sai", "symbol đã dời khớp",
-             ("U-Boot dừng ở breakpoint", "gõ trong GDB")),
-        gdb_cap="Phiên GDB trong mục này, trên qemu_arm64. 0x7f48f000 là reloc off.",
     ),
 }
 
@@ -117,7 +93,7 @@ def figures(L):
     t = T[L]
     out = {}
 
-    # 1. the lab at a glance: three targets on one host, GDB on qemu_arm64
+    # 1. the lab at a glance: three targets on one host, GDB on qemu_arm
     r = t['lab']
     f = Fig('lab', 770, 300, r[0])
     f.box(2, 2, 766, 292, 'note', top=r[1])
@@ -136,7 +112,7 @@ def figures(L):
     f.box(C[2], R[2], W, H, 'ub', *r[9])
     f.arrow(f'M{C[0] + W},{R[2] + 23} L{C[1] - 2},{R[2] + 23}')
     f.arrow(f'M{C[1] + W},{R[2] + 23} L{C[2] - 2},{R[2] + 23}')
-    out['lab'] = f.html(caption=t['lab_cap'])
+    out['lab'] = f.html()
 
     # 2. one source tree, three build directories, what runs each result
     r = t['builds']
@@ -154,7 +130,7 @@ def figures(L):
         f.box(X[1], y, WW[1], 50, 'ub', bd, files)
         f.arrow(f'M{X[1] + WW[1]},{y + 25} L{X[2] - 2},{y + 25}')
         f.box(X[2], y, WW[2], 50, 'note', run, how)
-    out['builds'] = f.html(caption=t['builds_cap'])
+    out['builds'] = f.html()
 
     # 3. sandbox: which device tree it starts with (a decision)
     r = t['dt']
@@ -170,9 +146,9 @@ def figures(L):
     f.box(410, 120, 200, 50, 'ub', *r[7])
     f.arrow('M610,145 L638,145')
     f.box(640, 120, 128, 50, 'ub', r[8][0])
-    out['dt'] = f.html(caption=t['dt_cap'])
+    out['dt'] = f.html()
 
-    # 4. qemu_arm64 memory map: loaded into flash, runs there, copies itself to the top of RAM
+    # 4. qemu_arm memory map: loaded into flash, runs there, copies itself near the top of RAM
     r = t['qmap']
     f = Fig('qmap', 770, 400, r[0])
     MX, MW = 330, 200
@@ -184,33 +160,31 @@ def figures(L):
     f.text(MX + MW / 2, 306, r[5][0], 'ts', 'middle'); f.text(MX + MW / 2, 320, r[5][1], 'ts', 'middle')
     f.box(MX, 330, MW, 62, 'mem'); f.text(MX + 10, 344, r[6], 'ts')
     f.box(MX + 12, 350, MW - 24, 36, 'ub', r[7][0], small=True)
-    for y, a in ((28, '0x7fffffff'), (84, '0x7f48f000'), (184, '0x40200000'), (240, '0x40000000'),
+    for y, a in ((28, '0x7fffffff'), (84, '0x7f6c6000'), (184, '0x40200000'), (240, '0x40000000'),
                  (326, '0x04000000'), (392, '0x00000000')):
         f.addr(MX + MW + 10, y, a)
     # 1: QEMU loads u-boot.bin into flash at 0
     f.text(20, 374, r[8][0], 't'); f.text(20, 390, r[8][1], 'ts mono')
     f.arrow(f'M150,380 L{MX + 10},380'); f.step(200, 380, 1)
-    # 2: runs from flash, with its stack and gd in RAM
+    # 2: runs from flash, with its stack in RAM
     f.arrow(f'M{MX + 12},356 L300,356 L300,198 L{MX + 10},198'); f.step(300, 280, 2)
-    # 3: relocate_code copies U-Boot to the top of RAM
+    # 3: relocation copies U-Boot near the top of RAM
     f.arrow(f'M{MX + 12},368 L250,368 L250,62 L{MX + 10},62'); f.step(250, 200, 3)
     f.text(238, 140, r[9][0], 't', 'end'); f.text(238, 157, r[9][1], 'ts', 'end')
     # 4: runs from RAM
     f.step(MX + MW - 24, 40, 4)
-    out['qmap'] = f.html(caption=t['qmap_cap'], steps=t['qmap_steps'])
+    out['qmap'] = f.html(steps=t['qmap_steps'])
 
     # 5. Orange Pi PC: SPL + u-boot.img -> one file -> written at 8 KiB of the card image
     r = t['sd']
     f = Fig('sd', 770, 300, r[0])
     B1, B2 = 230, 170           # bar starts: the file, and the card image (8 KiB earlier)
     SPLW, PADW, IMGW = 90, 60, 250
-    # inputs
     f.box(B1, 14, SPLW + PADW, 36, 'ub', r[1], small=True)
     f.box(B1 + SPLW + PADW + 20, 14, IMGW - 20, 36, 'ub', r[2], small=True)
     f.arrow(f'M{B1 + SPLW / 2},50 L{B1 + SPLW / 2},86')
     f.arrow(f'M{B1 + SPLW + PADW + IMGW / 2 + 10},50 L{B1 + SPLW + PADW + IMGW / 2 + 10},86')
     f.text(B1 + SPLW + PADW + 6, 72, r[3], 'ts')
-    # the file
     f.text(B1 - 10, 106, r[4], 'ts mono', 'end')
     f.box(B1, 88, SPLW, 32, 'ub', r[5], small=True)
     f.box(B1 + SPLW, 88, PADW, 32, 'note', r[6], small=True)
@@ -218,9 +192,7 @@ def figures(L):
     for x, a in ((B1, '0'), (B1 + SPLW, '24 KiB'), (B1 + SPLW + PADW, '32 KiB'),
                  (B1 + SPLW + PADW + IMGW, '559 KiB')):
         f.addr(x, 136, a, 'middle')
-    # dd
     f.arrow(f'M{B1 + 150},142 L{B1 + 150},180'); f.text(B1 + 160, 166, r[7], 'ts mono')
-    # the card image
     f.text(B2 - 10, 206, r[8], 'ts', 'end')
     f.box(B2, 188, B1 - B2, 32, 'note', r[9], small=True)
     f.box(B1, 188, SPLW, 32, 'ub', r[5], small=True)
@@ -231,22 +203,7 @@ def figures(L):
         f.addr(x, 236, a, 'end' if x == 765 else 'middle')
     f.arrow(f'M{B1 + 45},282 L{B1 + 45},224')
     f.text(B1 + 55, 280, r[11], 'ts')
-    out['sd'] = f.html(caption=t['sd_cap'])
-
-    # 6. GDB: symbols match before relocation, are wrong after it until reloaded with -o
-    title, items, ok1, moved, ok2, lg = t['gdb']
-    f = Fig('gdb', 770, 200, title)
-    W, G = 176, 21
-    for i, (name, lines) in enumerate(items):
-        x = 2 + i * (W + G)
-        f.stage(x, 10, W, 78, 'note' if i == 2 else 'ub', name, lines)
-        if i:
-            f.arrow(f'M{x - G},49 L{x - 2},49')
-    f.box(2, 104, 2 * W + G, 30, 'os', ok1, small=True)
-    f.box(2 + 2 * (W + G), 104, W, 30, 'note', moved, small=True)
-    f.box(2 + 3 * (W + G), 104, W, 30, 'os', ok2, small=True)
-    f.legend(2, 160, [('ub', lg[0]), ('note', lg[1])])
-    out['gdb'] = f.html(caption=t['gdb_cap'])
+    out['sd'] = f.html()
     return out
 
 

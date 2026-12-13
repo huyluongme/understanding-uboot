@@ -25,7 +25,7 @@ where it first comes up.
 
 ## What you need
 
-A Linux PC is enough. The book uses Ubuntu, and Section 1.2
+A Linux PC is enough. The book uses Ubuntu, and [Section 1.2](/understanding-uboot/intro/lab-setup/)
 lists the packages to install. You do not need a board. The labs run U-Boot in three ways on your
 own machine:
 

@@ -1,0 +1,164 @@
+/* Page layout of the printed book (scripts/print-book.mjs, laid out by Paged.js).
+   The figures keep the classes from src/styles/custom.css, which is loaded before this file. */
+
+/* --- Colours and fonts ------------------------------------------------------------------- */
+/* The site's light theme, which the figures' classes use. */
+:root {
+	--sl-hue-orange: 41;
+	--sl-hue-green: 101;
+	--sl-hue-blue: 234;
+	--sl-color-white: #17181c;
+	--sl-color-gray-1: #23262f;
+	--sl-color-gray-2: #353841;
+	--sl-color-gray-3: #555962;
+	--sl-color-gray-4: #888c96;
+	--sl-color-gray-5: #c1c3c8;
+	--sl-color-gray-6: #edeef3;
+	--sl-color-gray-7: #f6f7f9;
+	--sl-color-black: #fff;
+	--sl-color-bg: #fff;
+	--sl-color-hairline: #c1c3c8;
+	--sl-color-accent-high: #0f1c8a;
+	--sl-color-accent: #3d50f5;
+	--sl-color-accent-low: #cfd4fc;
+	--sl-color-orange: hsl(var(--sl-hue-orange), 90%, 60%);
+	--sl-color-orange-low: hsl(var(--sl-hue-orange), 90%, 88%);
+	--sl-color-green: hsl(var(--sl-hue-green), 90%, 46%);
+	--sl-color-green-low: hsl(var(--sl-hue-green), 85%, 90%);
+	--sl-color-blue: hsl(var(--sl-hue-blue), 90%, 60%);
+	--sl-color-blue-low: hsl(var(--sl-hue-blue), 88%, 90%);
+	--sl-font-system: 'Noto Sans', sans-serif;
+	--sl-font-mono: 'Noto Sans Mono', 'DejaVu Sans Mono', monospace;
+	--sl-text-sm: 8.5pt;
+	--sl-text-base: 10pt;
+	--sl-text-2xl: 16pt;
+}
+
+/* --- Pages --------------------------------------------------------------------------------- */
+/* B5 (176 x 250 mm), a common size for programming books. Wider margin on the inner side. */
+@page {
+	size: 176mm 250mm;
+	margin: 20mm 18mm 22mm 22mm;
+	@footnote {
+		border-top: 0.5pt solid #888c96;
+		padding-top: 2mm;
+		margin-top: 3mm;
+	}
+}
+/* Page numbers and running heads are written by print-book.mjs into --folio and --head on each
+   page after layout: roman numbers in the front matter and 1 from the first chapter, the chapter
+   on left pages and the section on right pages, no head on the page where one starts.
+   (Paged.js's page counter resets do not hold in current Chrome, and its string-set values are
+   not quoted properly, so neither is used.) */
+@page :left {
+	margin-left: 18mm;
+	margin-right: 22mm;
+	@top-left { content: var(--folio) '\2003\2003' var(--head); font: 8.5pt 'Noto Sans', sans-serif; color: #353841; }
+}
+@page :right {
+	@top-right { content: var(--head) '\2003\2003' var(--folio); font: 8.5pt 'Noto Sans', sans-serif; color: #353841; }
+}
+/* Cover, copyright page and blank pages: nothing in the margins. */
+@page cover:left { @top-left { content: none; } }
+@page cover:right { @top-right { content: none; } }
+@page :blank { @top-left { content: none; } @top-right { content: none; } }
+
+.cover, .copyright { page: cover; }
+.toc, section.front { page: front; }
+
+.cover { break-after: page; }
+.copyright { break-after: page; }
+.toc { break-before: right; }
+section.front { break-before: right; }
+/* Chapters start on a right-hand page, sections on a new page. The main matter counts from 1. */
+section.chapter { break-before: right; }
+section.section { break-before: page; }
+
+/* --- Text ---------------------------------------------------------------------------------- */
+html { font: 10pt/1.5 'Noto Serif', serif; color: #17181c; }
+body { margin: 0; }
+p { margin: 0 0 0.6em; text-align: justify; hyphens: auto; orphans: 2; widows: 2; }
+ul, ol { margin: 0 0 0.6em; padding-left: 1.4em; }
+li { margin-bottom: 0.2em; }
+li > p { margin-bottom: 0.2em; }
+strong { font-weight: 700; }
+
+h1, h2, h3, h4 { font-family: 'Noto Sans', sans-serif; color: #17181c; break-after: avoid; line-height: 1.25; }
+.page-title { font-size: 20pt; font-weight: 700; margin: 18mm 0 10mm; }
+section.chapter > .page-title { font-size: 24pt; margin-top: 30mm; }
+h2 { font-size: 13pt; margin: 1.4em 0 0.5em; }
+h3 { font-size: 11pt; margin: 1.2em 0 0.4em; }
+.sl-heading-wrapper { break-after: avoid; }
+
+a { color: inherit; text-decoration: none; }
+code { font-family: var(--sl-font-mono); font-size: 0.86em; }
+p code, li code, td code { background: #f0f1f4; padding: 0 0.15em; border-radius: 2px; }
+
+pre.code {
+	font: 7.8pt/1.4 var(--sl-font-mono);
+	background: #f6f7f9;
+	border: 0.5pt solid #c1c3c8;
+	border-radius: 2px;
+	padding: 2.5mm 3mm;
+	margin: 0 0 0.9em;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+pre.code code { font-size: inherit; background: none; padding: 0; }
+pre.keep { break-inside: avoid; }
+
+table { border-collapse: collapse; width: 100%; margin: 0 0 1em; font-size: 9pt; break-inside: avoid; }
+th, td { border-bottom: 0.5pt solid #c1c3c8; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+th { font-family: 'Noto Sans', sans-serif; font-weight: 600; border-bottom-width: 1pt; }
+
+/* Footnotes are numbered again in each chapter and section. */
+section { counter-reset: footnote; }
+
+/* Footnotes: where a link into the U-Boot source (or the web) points. */
+.footnote {
+	float: footnote;
+	font: 7.5pt/1.35 var(--sl-font-mono);
+	color: #353841;
+	text-align: left;
+	hyphens: none;
+	overflow-wrap: anywhere;
+}
+::footnote-call { font: 600 6.5pt 'Noto Sans', sans-serif; vertical-align: super; line-height: 0; }
+::footnote-marker { font: 600 7pt 'Noto Sans', sans-serif; }
+
+/* Figures. */
+.figure { break-inside: avoid; margin: 1em 0 1.2em; }
+.figure figcaption { font: 8.5pt/1.4 'Noto Sans', sans-serif; color: #353841; margin-top: 2mm; }
+.figure figcaption ol { margin: 1mm 0 0; }
+.figure-side { display: grid; grid-template-columns: 36% 1fr; gap: 6mm; align-items: start; break-inside: avoid; }
+.figure-side > figure { margin: 0; }
+
+/* Boxes: notes and key points. */
+.starlight-aside {
+	break-inside: avoid;
+	border-left: 2pt solid #888c96;
+	background: #f6f7f9;
+	padding: 2.5mm 4mm;
+	margin: 0 0 1em;
+}
+.starlight-aside--tip { border-left-color: #3d50f5; }
+.starlight-aside__title { font: 700 9pt 'Noto Sans', sans-serif; margin-bottom: 1mm; }
+.starlight-aside__content > :last-child { margin-bottom: 0; }
+
+/* --- Front matter -------------------------------------------------------------------------- */
+.cover { text-align: left; padding-top: 55mm; }
+.cover .book-title { font: 700 30pt/1.15 'Noto Sans', sans-serif; margin: 0 0 8mm; }
+.cover .book-author { font: 600 15pt 'Noto Sans', sans-serif; margin: 0 0 3mm; text-align: left; }
+.cover .book-edition { font: 11pt 'Noto Sans', sans-serif; color: #555962; text-align: left; }
+.copyright { padding-top: 120mm; }
+.copyright .book-copyright { font-size: 8.5pt; color: #353841; border: 0; padding: 0; margin: 0; max-width: none; }
+.copyright p { text-align: left; }
+
+.toc-title { font-size: 20pt; margin: 18mm 0 10mm; }
+.toc ul { list-style: none; padding: 0; margin: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 2mm; }
+.toc a::after { content: attr(data-folio); margin-left: auto; }
+.toc .toc-front a, .toc .toc-chapter a { font: 600 10.5pt 'Noto Sans', sans-serif; }
+.toc .toc-front, .toc .toc-chapter { margin-top: 4mm; }
+.toc .toc-section { padding-left: 6mm; margin-top: 1mm; }

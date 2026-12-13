@@ -1,0 +1,11 @@
+# GDB on qemu_arm, breakpoint after relocation, captured 2026-12-13. qemu ... -s -S ; gdb-multiarch -q -batch -x g2.gdb build-qemu_arm/u-boot (killed after 15 s)
+target remote :1234
+break board_init_r
+continue
+## gdb output (Internal error warnings removed)
+size=0, perm=MMU_ATTR_RO)
+Breakpoint 1 at 0x2b150: file ../common/board_r.c, line 100.
+## qemu terminal, last lines: U-Boot reached the prompt, the breakpoint never hit
+---  -----------  ------  --------  ----  ------------------------  ----------------
+(0 bootflows, 0 valid)
+=> qemu-system-arm: terminating on signal 15 from pid 112601 ()

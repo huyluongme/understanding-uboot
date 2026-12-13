@@ -1,6 +1,6 @@
 # Handoff
 
-_Last updated: 2026-12-13 (Chapter 1 overview and 1.1 approved and published; 1.2-1.7 hidden; book is 32-bit Arm)_
+_Last updated: 2026-12-13 (1.2 approved and published, EN+VI; PDF prototype kept for later; 1.3-1.7 hidden)_
 
 **Numbering changed on 2026-12-10:** parts and posts now count from 1 (old Part 0 = Part 1, old
 post 0.1 = 1.1, old 2.6 = 3.6, …). The roadmap, all pages, CLAUDE.md and the commands use the new
@@ -9,29 +9,112 @@ numbers. Decision entries dated before 2026-12-10 below keep the old 0-based num
 ## Where we are
 
 *Understanding U-Boot* by Huy D. Luong is live at https://huyluongme.github.io/understanding-uboot/
-with only the title page and the Preface (EN and VI). The ten-chapter plan is in the roadmap,
-every other chapter is hidden (`draft: true`). Chapter 1 is being rewritten in the Preface's style: the
-overview and 1.1 are approved by the owner and published (`published: true` for `intro`), 1.2-1.7
-are still `draft: true` in the older style and stay hidden until each one is approved. Lab (`u-boot/` at v2026.10, sandbox, qemu_arm64, orangepi_pc
-on QEMU, captures in `.claude/lab/`) and Vale (`npm run check`) are set up.
+(once this session's work is pushed) with the title page, the Preface, the Chapter 1 overview, 1.1
+and 1.2 (EN and VI). The ten-chapter plan is in the roadmap. 1.3-1.7 are still `draft: true` in the
+older style and are rewritten one per session, every other chapter is hidden. Lab (`u-boot/` at
+v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), Vale
+(`npm run check`) and the PDF prototype (`npm run book`) are set up.
 
 ## Next
 
-1. [B] Rewrite 1.2 "Setting up the lab" on the 32-bit lab (sandbox, `qemu_arm`, orangepi_pc), EN
-   and VI together. Show the owner, then drop its `draft: true` once approved.
-2. [B] Then 1.3-1.7 the same way, one section per session, on the 32-bit lab (`qemu_arm`, not
-   qemu_arm64: redo the captures). 1.5 becomes "Just enough Armv7" and is tier [A] (xhigh). Then
-   the Chapter 1 index if anything changed.
-3. Each time a Chapter 1 section is approved, drop its `draft: true`. When 1.2 and 1.3 go live, turn "Section 1.2"/"Section 1.3" in 1.1 (EN and VI) back
-   into links, they are plain text now so the site has no dead links.
-4. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
+1. [B] Rewrite 1.3 "First boot: reading the log and trying commands" on `qemu_arm` (redo the
+   captures), EN and VI together, with the rules from the 1.2 review: concrete wording, no
+   emphasis fillers, no source code in 1.1-1.3 (commands and output only), each thing explained
+   once. Show the owner, drop `draft: true` once approved, and turn "Section 1.3"/"Mục 1.3" in 1.1
+   and 1.2 (EN and VI) into links.
+2. [B] Then 1.4-1.7 the same way, one section per session. 1.5 becomes "Just enough Armv7" and is
+   tier [A] (xhigh). 1.6 must cover reloading GDB symbols after relocation
+   (`add-symbol-file u-boot -o <reloc off>`, `delete` old breakpoints): 1.2 points there and shows
+   the `board_init_r` breakpoint that never hits (`.claude/lab/lab-setup-gdb-reloc.txt`). Then the
+   Chapter 1 index if anything changed.
+3. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
    "chapter/section" wording in CLAUDE.md, the glossary and `.claude/commands/`.
-5. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
+4. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
+5. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
+   (needs `gcc-arm-linux-gnueabi` and `gcc-arm-none-eabi` installed to check in the lab).
 
 ## Waiting on the owner
 
+- Commit and push of this session's work (1.2, print CSS/footnotes, PDF prototype, rules).
+
 
 ## Decisions
+
+- 2026-12-13: **1.2 approved and published** (owner). `draft: true` dropped (EN+VI), roadmap
+  done/done. "Section 1.2"/"Mục 1.2" in 1.1 and the Preface are links now, and 1.2 links back to
+  1.1. 1.2 still names 1.3, 1.6, 3.4 and Chapters 2, 3, 8 as plain text (hidden pages).
+
+- 2026-12-13: **Only show code the reader can read** (owner, on the `env_import()` excerpt in 1.2:
+  "không phải cái gì cũng show code… người đọc chưa có khái niệm gì về cấu trúc code"). 1.2 (EN+VI)
+  keeps commands and output (apt list, make, `-h`, `.config` greps, `bdinfo`, logs) and drops all
+  eight source excerpts (Makefile line, `-D` callback, sandbox.dtsi node, `lmb_reserve()`,
+  `env_import()`, binman node, SY8106A code, crt0.S lines): each is one sentence plus a link now.
+  CLAUDE.md "Show, then link" rewritten: source code only when needed and readable (C after 1.4,
+  assembly after 1.5, device tree after Chapter 4). Prose about 2,020 words (EN), 2,140 (VI).
+
+- 2026-12-13: Emphasis fillers count as AI tells (owner): "đúng trường hợp…", "đây chính là",
+  "thật ra", "ngay trên máy", repeated "tức". Removed from 1.2 (EN "right where", "in fact",
+  "your own PC" too). New Vale rule `.vale/styles/BookVI/Emphasis.yml` (warning). The four hits on
+  published VI pages were fixed at the owner's request (preface "ngay trên máy", "chính là" →
+  "cũng là", intro/index "ngay trên máy", what-is-uboot "chính là"). The old drafts 1.3-1.7 still
+  have some, fixed when each is rewritten.
+
+- 2026-12-13: 1.2 reread for clarity (owner: "thư mục đó là thư mục gì? … đọc vào không hiểu gì"),
+  EN and VI rewritten paragraph by paragraph: every "that directory"/"đó" names the thing, terms
+  are explained by what they do (cross compiler, `-j$(nproc)`, `-nographic`, symbols, `relocaddr`
+  vs `reloc off`), the three apt packages are a list, the `.config` values are a list, the three
+  QEMU-only log lines are a list, `bad CRC` now shows `env_import()` (env/common.c:443-455), the
+  GDB block shows the `pgprot_set_attrs` line it explains, the `dd` paragraph says what
+  `seek=8` and `conv=notrunc` do (580,688 bytes without notrunc, checked). Prose is now about
+  2,200 words (EN), above the 2,000 target: clarity first, owner to decide if it should be cut.
+
+- 2026-12-13: 1.2 review (owner): **show the command or code instead of only citing it**,
+  wherever it fits. 1.2 (EN+VI) now shows the apt-get list from gcc.rst, the Makefile line that
+  needs efitools, the `-D` callback, the sandbox.dtsi reserved node and the `lmb_reserve()` check,
+  part of `-h`, `.config` greps for qemu_arm and orangepi_pc (real output), the binman node
+  (trimmed), the SY8106A/clock code and the two crt0.S lines. Links stay next to each excerpt.
+  `dts` is not a language Expressive Code knows: device tree excerpts use a plain fence. Made a
+  general rule ("Show, then link" in CLAUDE.md, Writing a post step 4) at the owner's request.
+
+- 2026-12-13: **Printed book prototype** (owner asked for a PDF that looks like a book, not a
+  browser print). `npm run build && npm run book [-- --lang vi]` →
+  `build-print/understanding-uboot-<lang>.pdf` (git-ignored). `scripts/print-book.mjs` reads the
+  page order from the built sidebar (so only published pages go in), cleans each page in Chrome
+  (Expressive Code → plain `<pre>`, ids prefixed per page, `uboot:` links → footnotes with
+  file:lines, other web links → URL footnotes, links between pages → links inside the PDF), adds
+  cover, copyright page and contents, and lays it out with Paged.js (`pagedjs` + `puppeteer-core`
+  devDependencies, system Google Chrome, no Chromium download). `scripts/book.css`: B5
+  (176x250 mm), Noto Serif body, Noto Sans headings, Noto Sans Mono code, chapters on a right-hand
+  page, sections on a new page, roman numbers in the front matter, footnotes numbered per section.
+  Page numbers, running heads and the contents' page numbers are computed in `folios()` after
+  layout, because Paged.js's `counter-reset: page` does not hold in Chrome 159 and its
+  `string-set` values lose their closing quote. Paged.js also cannot parse `:is()` in CSS, so
+  custom.css avoids it. Known limits: figures drawn 770 px wide shrink to about 6 pt text on B5,
+  fonts come from the system. Owner approved the prototype: keep it and use it to publish the PDF
+  when the book is written, fixing the print layout then (roadmap "PDF edition", P.2-P.5).
+
+- 2026-12-13: **Source links in print** (owner). Printed/PDF pages lose link targets, so
+  `plugins/uboot-links.mjs` (hast plugin `ubootLinksPrint`) gives every `uboot:` link a
+  `data-src="path:lines"`, or `data-src-lines=":lines"` when the link text already is the whole
+  path, and `@media print` in `custom.css` prints it after the link in small grey text
+  ("leaves the CPU clock as it is (board/sunxi/board.c:667-670)"). No change on the web and no
+  change to how posts are written. Print CSS also keeps headings with the next block and hides the
+  heading anchor icons. Checked with Chrome print-to-PDF of 1.2. Footnotes (Paged.js or similar)
+  are a later option if a real print layout is wanted. The dev server must be restarted after a
+  plugin change (it keeps the old module).
+
+- 2026-12-13: **1.2 rewritten** on the 32-bit lab (EN ~1,460 words of prose, VI ~1,580, Vale
+  clean). Sections: three targets, source and tools, one tree three builds, sandbox, qemu_arm,
+  Orange Pi PC on QEMU, attaching GDB. Five figures (lab, builds, dt, qmap, sd), captions are
+  number + title only, qmap keeps its numbered steps. GDB part cut to connect + break at
+  `board_init_f` + `bt` (before relocation). Reloading symbols after relocation moved to 1.6. GDB
+  prints warnings and names `pgprot_set_attrs` at pc 0: a weak function dropped by
+  `--gc-sections` whose debug info still says address 0 (checked with nm and readelf aranges),
+  explained in one paragraph. Sandbox `ERROR ... -17`: sandbox.dtsi reserves the last 8 KiB of RAM,
+  U-Boot already holds the top, `lmb_reserve()` returns -EEXIST. All three builds redone clean,
+  captures `.claude/lab/lab-setup-{sandbox,qemu-arm,opi,gdb}.txt`. VI title shortened to "Dựng
+  lab: sandbox và QEMU". Later sections are named as plain text ("Section 1.3"), not links, while
+  they are hidden.
 
 - 2026-12-13: **Captions are the figure number and a short title only** (owner: "Addresses from…",
   "Not to scale" and sentences that repeat the text add nothing). Only exception: a numbered list of

@@ -31,7 +31,7 @@ It grew out of PPCBoot, written for PowerPC boards, and ARMBoot, which brought i
 
 Here is U-Boot starting on the Orange Pi PC, the board this book uses as its example, and three
 commands typed at its prompt. The board runs in QEMU, in the lab that
-Section 1.2 sets up.
+[Section 1.2](/understanding-uboot/intro/lab-setup/) sets up.
 
 ```
 U-Boot SPL 2026.10 (Dec 06 2026 - 17:03:27 +0700)

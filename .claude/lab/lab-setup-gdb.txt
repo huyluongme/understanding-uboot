@@ -1,0 +1,33 @@
+# GDB on qemu_arm, captured 2026-12-13. qemu ... -s -S ; gdb-multiarch -q -batch -x g1.gdb build-qemu_arm/u-boot
+target remote :1234
+break board_init_f
+continue
+p/x $r9
+bt
+kill
+## output
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+0x00000000 in pgprot_set_attrs (warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+addr=<optimized out>, warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+size=0, perm=MMU_ATTR_RO)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+Breakpoint 1 at 0x2ab2c: file ../common/board_f.c, line 1078.
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+
+Breakpoint 1, board_init_f (boot_flags=0) at ../common/board_f.c:1078
+1078		gd->flags &= ~GD_FLG_HAVE_CONSOLE;
+$1 = 0x401fdec0
+#0  board_init_f (boot_flags=0) at ../common/board_f.c:1078
+#1  0x00001d2c in _main () at ../arch/arm/lib/crt0.S:125
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 1 (process 1) killed]
+## pgprot_set_attrs at pc 0: weak fn dropped by --gc-sections (arch/arm/config.mk:17), not in nm, debug aranges still list address 0

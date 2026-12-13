@@ -3,6 +3,9 @@
 
 # Astro
 dist/
+
+# Printed book (npm run book)
+build-print/
 .astro/
 node_modules/
 

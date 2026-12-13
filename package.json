@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "node scripts/check.mjs",
+    "book": "node scripts/print-book.mjs",
     "astro": "astro"
   },
   "engines": {
@@ -20,5 +21,9 @@
     "github-slugger": "^2.0.0",
     "satteri": "^0.10.5",
     "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "pagedjs": "^0.4.3",
+    "puppeteer-core": "^26.1.0"
   }
 }

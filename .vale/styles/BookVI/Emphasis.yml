@@ -1,0 +1,14 @@
+# Words used only to add emphasis ("đúng trường hợp", "đây chính là", "thật ra") read as
+# machine-written (owner, 2026-12-13). Keep "đúng" when it means correct, and "chính nó" when it
+# means "itself".
+extends: existence
+message: "'%s' chỉ để nhấn mạnh, không thêm nghĩa. Bỏ đi."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - (?:^|\s)đúng (?:trường hợp|số|như|bằng|lúc|chỗ|là|`)
+  - (?:^|\s)(?:đây )?chính là
+  - (?:^|\s)thật ra
+  - (?:^|\s)thực ra
+  - (?:^|\s)ngay (?:trên|tại|trong) máy

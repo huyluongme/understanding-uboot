@@ -17,7 +17,7 @@ parts. Every section must serve that flow. Topics outside it wait in the backlog
 - **Lab:** S = sandbox, V = QEMU virt, 32-bit Arm (`qemu_arm`), O = QEMU orangepi-pc, H = real board
   (Orange Pi PC), - = reading only. The book is 32-bit Arm throughout (owner, 2026-12-13): both Arm
   targets and the real board use Armv7 cores. What changes on 64-bit Arm is one appendix page (A.5).
-- **Published:** the title page, the Preface, the Chapter 1 overview and 1.1 are on the site
+- **Published:** the title page, the Preface, the Chapter 1 overview, 1.1 and 1.2 are on the site
   (`published: true` for `intro`). Every other page is `draft: true` and shows only on the dev
   server. A section goes live (drop `draft: true`) when the owner approves it. Other chapters get
   `published: true` when their first section is approved.
@@ -28,7 +28,7 @@ parts. Every section must serve that flow. Topics outside it wait in the backlog
 | ID | Slug | Title | Lab | Tier | EN | VI |
 |---|---|---|---|---|---|---|
 | 1.1 | what-is-uboot | What U-Boot is and where it sits | - | B | done | done |
-| 1.2 | lab-setup | Setting up the lab: sandbox and QEMU | S V O | B | rewrite | rewrite |
+| 1.2 | lab-setup | Setting up the lab: sandbox and QEMU | S V O | B | done | done |
 | 1.3 | first-boot | First boot: reading the log and trying commands | V | B | rewrite | rewrite |
 | 1.4 | reading-the-source | Finding your way around the source | - | B | rewrite | rewrite |
 | 1.5 | armv7-primer | Just enough Armv7 to read U-Boot (old page: `armv8-primer.md`, rename it) | V | A | rewrite | rewrite |
@@ -139,6 +139,21 @@ session, one section per session. `rewrite` = the old page exists but must be re
 | A.3 | gd-fields | global_data fields | - | B | todo | todo |
 | A.4 | gdb-recipes | GDB recipes | V | C | todo | todo |
 | A.5 | arm64-tfa | 64-bit Arm and TF-A: BL31, U-Boot as BL33, PSCI from TF-A, OpenSBI in one line. Points to U-Boot's docs (`doc/develop/spl.rst`, `doc/usage/spl_boot.rst`, `doc/board/allwinner/sunxi.rst`, `doc/board/emulation/qemu-arm.rst` "Building (secure)", `doc/usage/fit/multi_spl.rst`). Old 8.4. | - | B | todo | todo |
+
+## PDF edition
+
+The printed book is built from the site with `npm run build && npm run book` (EN) and
+`npm run book -- --lang vi` (VI), see `scripts/print-book.mjs` and `scripts/book.css`. The
+prototype (front matter, Chapter 1 overview, 1.1) was approved by the owner on 2026-12-13 as the
+way to publish the PDF. It is used when the book is written. Fix the print layout then, as needed:
+
+| ID | Task | Tier | Status |
+|---|---|---|---|
+| P.1 | Prototype: cover, copyright, contents, folios, running heads, source-link footnotes, EN and VI | C | done |
+| P.2 | Figure text in print (about 6 pt on B5 now): let figures use the outer margin, or a print font size | C | todo |
+| P.3 | Bundle the fonts (Noto Serif/Sans/Sans Mono) so every machine prints the same | C | todo |
+| P.4 | Full-book pass when all chapters are written: page breaks, long code blocks, tables, appendix, exercises with `<details>` answers | C | todo |
+| P.5 | Publish: where the PDF goes (release asset or site download) and a version/date on the copyright page | C | todo |
 
 ## Backlog (not in the first edition)
 

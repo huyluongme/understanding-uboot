@@ -92,3 +92,26 @@
 }
 /* The author's name and date at the end of the preface. */
 .preface-signature { margin-top: 2rem; text-align: right; font-style: italic; }
+
+/* Printed pages: a source link shows where it points (file:lines, set by plugins/uboot-links.mjs),
+   since the link itself cannot be followed on paper. */
+@media print {
+	.sl-markdown-content a[data-src]::after {
+		content: "(" attr(data-src) ")";
+		margin-left: 0.3em;
+		color: var(--sl-color-gray-3);
+		font-size: 0.85em;
+		font-weight: normal;
+		display: inline-block;
+		text-decoration: none;
+	}
+	.sl-markdown-content a[data-src-lines]::after {
+		content: attr(data-src-lines);
+	}
+	/* A heading stays with the text under it, and its anchor icon is left out. */
+	.sl-markdown-content h2,
+	.sl-markdown-content h3,
+	.sl-markdown-content h4,
+	.sl-markdown-content .sl-heading-wrapper { break-after: avoid; }
+	.sl-markdown-content .sl-anchor-link { display: none; }
+}

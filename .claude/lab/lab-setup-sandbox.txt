@@ -1,0 +1,51 @@
+# sandbox, v2026.10, captured 2026-12-13 (post 1.2 rewrite). ./build-sandbox/u-boot -D -c version, then without -D
+
+
+U-Boot 2026.10 (Dec 13 2026 - 21:37:47 +0700)
+
+Reset Status: COLD
+Model: sandbox
+DRAM:  256 MiB
+
+Warning: host_lo MAC addresses don't match:
+Address in ROM is		4a:eb:0a:a4:48:bd
+Address in environment is	02:00:11:22:33:44
+ERROR: reserving fdt memory region failed (addr=fffe000 size=2000 flags=2): -17
+Core:  116 devices, 62 uclasses, devicetree: board, universal payload active
+WDT:   Started alarm-wdt with servicing every 1000ms (5s timeout)
+NAND:  0 MiB
+MMC:   
+Loading Environment from nowhere...Loading Environment from nowhere... OK
+Warning: device tree node '/config/environment' not found
+In:    serial,cros-ec-keyb,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+Model: sandbox
+Net:   eth0: host_lo, eth1: host_enp3s0, eth2: host_wlo1
+Error: eth@10002000 No valid MAC address found.
+
+
+U-Boot 2026.10 (Dec 13 2026 - 21:37:47 +0700)
+
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+GNU ld (GNU Binutils for Ubuntu) 2.46
+## without -D
+
+
+U-Boot 2026.10 (Dec 13 2026 - 21:37:47 +0700)
+
+DRAM:  256 MiB
+Core:  30 devices, 15 uclasses, devicetree: board, universal payload active
+NAND:  0 MiB
+MMC:   
+Loading Environment from nowhere...Loading Environment from nowhere... OK
+Warning: device tree node '/config/environment' not found
+In:    serial,cros-ec-keyb,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+Net:         eth_initialize() No ethernet found.
+
+U-Boot 2026.10 (Dec 13 2026 - 21:37:47 +0700)
+
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+GNU ld (GNU Binutils for Ubuntu) 2.46
