@@ -397,6 +397,87 @@ printed `Un-Protected 2 sectors` before it erased them and `Protected 2 sectors`
 To leave, type `poweroff` or press Ctrl-A, then X. Both stop QEMU, and the saved environment goes
 with it.
 
+## On a real board
+
+The Orange Pi PC from Section 1.2 runs the same U-Boot code with its own configuration. Here is its
+log from that section again, trimmed:
+
+```
+U-Boot SPL 2026.10 (Dec 13 2026 - 21:38:50 +0700)
+DRAM: 1024 MiB
+Failed to set core voltage! Can't set CPU frequency
+Trying to boot from MMC1
+
+
+U-Boot 2026.10 (Dec 13 2026 - 21:38:50 +0700) Allwinner Technology
+
+CPU:   Allwinner H3 (SUN8I 0000)
+Model: Xunlong Orange Pi PC
+DRAM:  1 GiB
+Core:  72 devices, 21 uclasses, devicetree: separate
+WDT:   Not starting watchdog@1c20ca0
+MMC:   mmc@1c0f000: 0
+Loading Environment from FAT...Unable to use mmc 0:0...
+Warning: HDMI PHY init timeout!
+...
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+Net:   eth0: ethernet@1c30000
+
+starting USB...
+...
+Bus usb@1c1a000: 1 USB Device(s) found
+...
+       scanning usb for storage devices... 0 Storage Device(s) found
+Hit any key to stop autoboot: 0
+```
+
+Most of it you can read already. The banner, `DRAM:`, `Core:`, the console lines, `Net:` and the
+countdown mean what they mean on `qemu_arm`. The first four lines come from SPL, as Section 1.1
+showed, and Section 1.2 explained the lines that appear only because QEMU lacks some of the board's
+hardware. That leaves a few lines that `qemu_arm` does not print:
+
+- The banner ends with ` Allwinner Technology`, a text that the configuration of Allwinner boards
+  adds to it ([`Kconfig`](uboot:arch/arm/mach-sunxi/Kconfig#L3-L4)).
+- `CPU:` names the SoC. The number in brackets is an ID that U-Boot reads from the chip
+  ([the SoC code](uboot:arch/arm/mach-sunxi/cpu_info.c#L89-L90)), and QEMU gives `0000`.
+- `Model:` is the board's name, taken from the `model` entry of the device tree
+  ([the board information code](uboot:common/board_info.c#L68-L75)).
+- `WDT:` is the watchdog, a timer that resets the board unless software keeps restarting it. U-Boot
+  finds it but does not start it, which is the default on Allwinner boards
+  ([`Kconfig`](uboot:drivers/watchdog/Kconfig#L14-L18)).
+- `MMC:` lists the SD card controller, named after the address of its registers, with its number,
+  0. Commands such as `mmc info` from Section 1.1 use that number.
+- `Loading Environment from FAT...` means the environment lives in a file on the SD card instead
+  of in flash, and `starting USB...` is the `preboot` variable at work. The board's `.config`
+  shows both:
+
+```
+$ grep -E '^CONFIG_(ENV_IS_IN_FAT|ENV_FAT_FILE|PREBOOT)=' build-orangepi_pc/.config
+CONFIG_PREBOOT="usb start"
+CONFIG_ENV_IS_IN_FAT=y
+CONFIG_ENV_FAT_FILE="uboot.env"
+```
+
+U-Boot looks for `uboot.env` on a FAT partition of the card. `sd.img` holds only U-Boot and has no
+partitions, so U-Boot uses the default environment, and `saveenv` has nowhere to write:
+
+```
+=> setenv bootdelay 5
+=> saveenv
+Saving Environment to FAT... Unable to use mmc 0:0...
+Failed (1)
+```
+
+The `usb start` in `preboot` finds eight USB controllers on the Allwinner H3, one per `Bus` line,
+and no USB storage plugged in. On `qemu_arm` the board code had already tried to start USB, so its
+`preboot` printed nothing.
+
+Other boards print their own mix of these lines. For a line you do not know, `dm tree` shows the
+device it names, `printenv` the variable, and Section 1.4 shows how to find the code that printed
+it.
+
 :::tip[Key points]
 - U-Boot prints the banner and the RAM size while it runs from flash. Every later line comes from
   its copy near the top of RAM.
@@ -405,4 +486,6 @@ with it.
 - Commands work on the environment's copy in RAM. `saveenv` writes that copy to flash bank 2.
 - `dm tree` lists the devices from the boot log, and `md` and `mw` read and write any address. RAM
   takes plain writes, flash does not.
+- A real board such as the Orange Pi PC prints the same kinds of lines, plus a few for its SoC,
+  board name, watchdog and SD card.
 :::

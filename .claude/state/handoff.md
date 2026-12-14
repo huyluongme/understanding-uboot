@@ -30,13 +30,18 @@ v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), V
 
 ## Waiting on the owner
 
-- Push of the 1.3 commit (asked).
+- Nothing.
 
 
 ## Decisions
 
 - 2026-12-14: **1.3 approved and published** (owner). `draft: true` dropped (EN+VI), roadmap
   done/done, "Section 1.3"/"Mục 1.3" in 1.1 and 1.2 are links now.
+  Then (owner asked how 1.3 links to a real board): new section "On a real board"/"Trên board
+  thật" puts the orangepi_pc log next to qemu_arm and explains the lines qemu_arm lacks (ident
+  string, CPU:, Model:, WDT:, MMC:, env on FAT with the failed saveenv, preboot USB). qemu_arm stays
+  the main lab: saveenv fails on orangepi_pc (no FAT partition), it has no NOR flash, and its QEMU
+  log has three fake errors. Prose is now about 2,300 words (EN), above the 2,000 target.
 
 - 2026-12-14: **1.3 rewritten** on `qemu_arm` (was qemu_arm64), EN and VI, prose about 1,800
   words (EN) and 1,900 (VI), Vale clean, no source code (commands and output only). New captures

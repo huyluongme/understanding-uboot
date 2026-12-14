@@ -393,6 +393,87 @@ sector đó, và `Protected 2 sectors` sau khi ghi xong.
 Để thoát, gõ `poweroff` hoặc bấm Ctrl-A rồi X. Cả hai đều dừng QEMU, và environment đã lưu cũng mất
 theo.
 
+## Trên board thật
+
+Orange Pi PC ở Mục 1.2 chạy cùng code U-Boot, chỉ khác cấu hình. Đây là log của nó ở mục đó, đã cắt
+bớt:
+
+```
+U-Boot SPL 2026.10 (Dec 13 2026 - 21:38:50 +0700)
+DRAM: 1024 MiB
+Failed to set core voltage! Can't set CPU frequency
+Trying to boot from MMC1
+
+
+U-Boot 2026.10 (Dec 13 2026 - 21:38:50 +0700) Allwinner Technology
+
+CPU:   Allwinner H3 (SUN8I 0000)
+Model: Xunlong Orange Pi PC
+DRAM:  1 GiB
+Core:  72 devices, 21 uclasses, devicetree: separate
+WDT:   Not starting watchdog@1c20ca0
+MMC:   mmc@1c0f000: 0
+Loading Environment from FAT...Unable to use mmc 0:0...
+Warning: HDMI PHY init timeout!
+...
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+Net:   eth0: ethernet@1c30000
+
+starting USB...
+...
+Bus usb@1c1a000: 1 USB Device(s) found
+...
+       scanning usb for storage devices... 0 Storage Device(s) found
+Hit any key to stop autoboot: 0
+```
+
+Phần lớn log này bạn đã đọc được. Banner, `DRAM:`, `Core:`, các dòng console, `Net:` và phần đếm
+ngược có cùng nghĩa như trên `qemu_arm`. Bốn dòng đầu do SPL in ra, như Mục 1.1 đã nói, và Mục 1.2
+đã giải thích những dòng chỉ xuất hiện vì QEMU thiếu một phần phần cứng của board. Còn lại vài dòng
+mà `qemu_arm` không in:
+
+- Banner kết thúc bằng ` Allwinner Technology`, một đoạn chữ mà cấu hình của các board Allwinner
+  thêm vào ([`Kconfig`](uboot:arch/arm/mach-sunxi/Kconfig#L3-L4)).
+- `CPU:` cho biết tên SoC. Con số trong ngoặc là ID mà U-Boot đọc từ chip
+  ([code của SoC](uboot:arch/arm/mach-sunxi/cpu_info.c#L89-L90)), và QEMU trả về `0000`.
+- `Model:` là tên board, lấy từ mục `model` trong device tree
+  ([code in thông tin board](uboot:common/board_info.c#L68-L75)).
+- `WDT:` là watchdog, một bộ đếm giờ sẽ reset board nếu phần mềm không đều đặn khởi động lại nó.
+  U-Boot tìm thấy watchdog nhưng không khởi động nó, vì trên board Allwinner mặc định là không bật
+  ([`Kconfig`](uboot:drivers/watchdog/Kconfig#L14-L18)).
+- `MMC:` liệt kê controller của thẻ SD, đặt tên theo địa chỉ thanh ghi của nó, kèm số thứ tự 0. Các
+  command như `mmc info` ở Mục 1.1 dùng số này.
+- `Loading Environment from FAT...` cho biết environment nằm trong một file trên thẻ SD chứ không
+  nằm trong flash, còn `starting USB...` là do biến `preboot`. File `.config` của board cho thấy cả
+  hai:
+
+```
+$ grep -E '^CONFIG_(ENV_IS_IN_FAT|ENV_FAT_FILE|PREBOOT)=' build-orangepi_pc/.config
+CONFIG_PREBOOT="usb start"
+CONFIG_ENV_IS_IN_FAT=y
+CONFIG_ENV_FAT_FILE="uboot.env"
+```
+
+U-Boot tìm file `uboot.env` trên một phân vùng FAT của thẻ. `sd.img` chỉ chứa U-Boot, không có phân
+vùng nào, nên U-Boot dùng environment mặc định, và `saveenv` không có chỗ để ghi:
+
+```
+=> setenv bootdelay 5
+=> saveenv
+Saving Environment to FAT... Unable to use mmc 0:0...
+Failed (1)
+```
+
+Lệnh `usb start` trong `preboot` tìm thấy tám USB controller trên Allwinner H3, mỗi controller một
+dòng `Bus`, và không có thiết bị lưu trữ USB nào được cắm. Trên `qemu_arm`, code của board đã khởi
+động USB từ trước, nên `preboot` ở đó không in gì.
+
+Các board khác cũng in log theo kiểu này, mỗi board thêm bớt vài dòng. Gặp dòng nào lạ, `dm tree`
+cho biết device mà dòng đó nhắc tới, `printenv` cho biết biến, còn Mục 1.4 chỉ cách tìm code đã in
+ra dòng đó.
+
 :::tip[Điểm chính]
 - U-Boot in banner và dung lượng RAM khi còn chạy từ flash. Mọi dòng sau đó do bản copy gần đỉnh RAM
   in ra.
@@ -402,4 +483,6 @@ theo.
   bank 2.
 - `dm tree` liệt kê các device có trong boot log, còn `md` và `mw` đọc và ghi bất kỳ địa chỉ nào.
   RAM nhận lệnh ghi thường, flash thì không.
+- Board thật như Orange Pi PC in ra cùng các loại dòng đó, thêm vài dòng cho SoC, tên board,
+  watchdog và thẻ SD.
 :::

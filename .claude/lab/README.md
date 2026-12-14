@@ -138,3 +138,4 @@ Facts noted for later posts (verified in this run):
 
 - 1.3 endianness (2026-12-14): `md.b 0x40000000 8` gives `d0 0d fe ed 00 10 00 00`, `md.l 0x40000000 2` gives `edfe0dd0 00001000`.
 - `mw.l 0x42000000 0x12345678` then `md.b 0x42000000 4` gives `78 56 34 12` (CPU writes little-endian). libfdt reads with fdt32_to_cpu = be32_to_cpu (include/linux/libfdt_env.h:22).
+- orangepi_pc on QEMU (2026-12-14): `saveenv` gives "Saving Environment to FAT... Unable to use mmc 0:0... Failed (1)" (sd.img has no partitions), `flinfo` is "Unknown command". Boot log: preboot `usb start` finds 8 buses (usb@1c1a000 ... usb@1c1d400), 0 storage devices. bootcmd is `run distro_bootcmd` (not bootflow).
