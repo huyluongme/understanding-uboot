@@ -136,7 +136,8 @@ Host packages for building U-Boot are listed in `u-boot/doc/build/gcc.rst` and n
    values the text names, `bdinfo`. Show **source code** (C, device tree, assembly, Makefile) only
    when the point needs it **and** the reader can read it by then: C after the source tree is
    introduced (1.4), assembly after 1.5, device tree syntax after Chapter 4 introduces it, so 1.1-1.3
-   show no source code. Otherwise say in one sentence what the code does and link to it. Keep
+   show no source code. Otherwise say in one sentence what the code does and link to it. Before 1.4 the link text is plain
+   words ("the board code", "the flash driver"), not a function name the reader has not met. Keep
    excerpts short (mark cuts with `...`), with the `uboot:` link next to them. Device tree
    excerpts use a plain ```` ``` ```` fence (Expressive Code has no `dts` grammar).
 5. **Check**: `npm run check` and `npm run build` pass. Then update the roadmap status.

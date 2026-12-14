@@ -196,11 +196,11 @@ Loading Environment from Flash...*** Warning - bad CRC, using default environmen
 ...
 Net:   eth0: virtio-net#32
 
-Hit any key to stop autoboot:  0
+Hit any key to stop autoboot: 0
 =>
 ```
 
-Bấm một phím trong lúc đếm ngược để vào prompt. Mục 1.3 đọc log này từng dòng.
+Bấm một phím trong lúc đếm ngược để vào prompt. [Mục 1.3](/understanding-uboot/vi/intro/first-boot/) đọc log này từng dòng.
 
 [Hình 1.2-4](#fig-qmap) cho thấy U-Boot nằm ở đâu trong bộ nhớ của máy `virt`, từ lúc QEMU nạp nó
 tới lúc hiện prompt.
@@ -301,7 +301,7 @@ MMC:   mmc@1c0f000: 0
 Loading Environment from FAT...Unable to use mmc 0:0...
 Warning: HDMI PHY init timeout!
 ...
-Hit any key to stop autoboot:  0
+Hit any key to stop autoboot: 0
 =>
 ```
 

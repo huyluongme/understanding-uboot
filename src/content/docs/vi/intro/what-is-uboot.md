@@ -49,7 +49,7 @@ MMC:   mmc@1c0f000: 0
 ...
 Net:   eth0: ethernet@1c30000
 ...
-Hit any key to stop autoboot:  0
+Hit any key to stop autoboot: 0
 => version
 U-Boot 2026.10 (Dec 06 2026 - 17:03:27 +0700) Allwinner Technology
 arm-linux-gnueabihf-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
@@ -78,7 +78,7 @@ md [.b, .w, .l] address [# of objects]
 - `Hit any key to stop autoboot` là đếm ngược. Nếu không ai bấm phím, U-Boot đi tiếp và khởi động
   hệ điều hành. Bấm một phím thì nó dừng lại và hiện dấu nhắc `=>`.
 - Ở dấu nhắc, bạn gõ lệnh như trong shell. `version` in phiên bản, `mmc info` mô tả thẻ SD, còn
-  `help` giải thích một lệnh. Mục 1.3 thử thêm nhiều
+  `help` giải thích một lệnh. [Mục 1.3](/understanding-uboot/vi/intro/first-boot/) thử thêm nhiều
   lệnh khác.
 
 ## Trên một board có gì
@@ -147,7 +147,7 @@ DRAM controller giữ hai phần trong dải địa chỉ: các thanh ghi của 
 
 Cả hai đều là lệnh ghi bình thường. Chỉ có địa chỉ quyết định giá trị trở thành một cài đặt hay dữ
 liệu trong RAM. Board này có 1 GiB DRAM, nên chỉ `0x40000000`-`0x7fffffff` là có RAM phía sau. Ở
-Mục 1.3 bạn sẽ tự tay làm một lần ghi giống lần thứ hai.
+[Mục 1.3](/understanding-uboot/vi/intro/first-boot/) bạn sẽ tự tay làm một lần ghi giống lần thứ hai.
 
 ## Lúc cấp nguồn
 

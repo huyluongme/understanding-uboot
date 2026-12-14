@@ -49,7 +49,7 @@ MMC:   mmc@1c0f000: 0
 ...
 Net:   eth0: ethernet@1c30000
 ...
-Hit any key to stop autoboot:  0
+Hit any key to stop autoboot: 0
 => version
 U-Boot 2026.10 (Dec 06 2026 - 17:03:27 +0700) Allwinner Technology
 arm-linux-gnueabihf-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
@@ -79,7 +79,7 @@ md [.b, .w, .l] address [# of objects]
   operating system. A key press stops it and gives the prompt, `=>`.
 - At the prompt you type commands, as in a shell. `version` prints the version, `mmc info`
   describes the SD card and `help` explains a command.
-  Section 1.3 tries many more.
+  [Section 1.3](/understanding-uboot/intro/first-boot/) tries many more.
 
 ## What is on a board
 
@@ -146,7 +146,7 @@ The DRAM controller owns two parts of the address range: its registers from `0x0
 
 Both are ordinary writes. Only the address decides whether the value becomes a setting or data in
 the RAM. This board has 1 GiB of DRAM, so only `0x40000000`-`0x7fffffff` has RAM behind it. In
-Section 1.3 you make a write like the second one by hand.
+[Section 1.3](/understanding-uboot/intro/first-boot/) you make a write like the second one by hand.
 
 ## At power-on
 

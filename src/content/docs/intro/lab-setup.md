@@ -200,11 +200,11 @@ Loading Environment from Flash...*** Warning - bad CRC, using default environmen
 ...
 Net:   eth0: virtio-net#32
 
-Hit any key to stop autoboot:  0
+Hit any key to stop autoboot: 0
 =>
 ```
 
-Press a key during the countdown to get the prompt. Section 1.3 reads this log line by line.
+Press a key during the countdown to get the prompt. [Section 1.3](/understanding-uboot/intro/first-boot/) reads this log line by line.
 
 [Figure 1.2-4](#fig-qmap) shows where U-Boot sits in the memory of the `virt` machine, from the
 moment QEMU loads it to the prompt.
@@ -305,7 +305,7 @@ MMC:   mmc@1c0f000: 0
 Loading Environment from FAT...Unable to use mmc 0:0...
 Warning: HDMI PHY init timeout!
 ...
-Hit any key to stop autoboot:  0
+Hit any key to stop autoboot: 0
 =>
 ```
 

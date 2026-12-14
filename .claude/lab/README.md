@@ -120,3 +120,21 @@ Facts noted for later posts (verified in this run):
   serial PL011 at 0x09000000). Older captures (`qemu-bdinfo.txt`, `qemu-gdb-serial.txt`, `qemu-flash-write.txt`, `armv8-*`, `debug-*`, `overview*`, `gdb-*`,
   `session*`, `post*` and `first-boot*` are from qemu_arm64 and must be redone on qemu_arm when their
   sections are rewritten.
+
+- Section 1.3 (qemu_arm, 32-bit), captured 2026-12-14. `qemu-arm-run.py <out> [--autoboot] <cmd>...`
+  boots qemu_arm with pexpect from `u-boot/` (key pressed unless --autoboot) and runs commands.
+  `first-boot-arm.txt`: help (115 entries), help md, version, printenv, dm tree (56 rows), coninfo,
+  md/mw on RAM (0x40000000 DTB magic, 0x42000000 write sticks) and flash (0 unchanged), flinfo
+  (bank 1 sectors 0x0-0x13ffff RO, bank 2 0x4000000-0x403ffff RO), mtd list, setenv/saveenv/reset.
+  `first-boot-arm-autoboot.txt`: the full `bootflow scan -lb` run. A fresh QEMU after a saveenv
+  session shows bad CRC and bootdelay=2 again (bank 2 has no backing file).
+- qemu_arm facts: "No USB controllers found" is printed by board_late_init() -> usb_init() in
+  board/emulation/qemu-arm/qemu-arm.c (USB_KEYBOARD=y), before Net:, not by preboot (preboot's
+  `usb start` returns at once since usb_started is set). env/env.c prints "Loading Environment
+  from Flash...\r", so on a terminal the bad CRC warning overwrites it (captures show both).
+  The countdown is "\e[2K\rHit any key to stop autoboot: %d" (one space before the digit).
+  Heap = SYS_MALLOC_LEN 16 MiB + ENV_SIZE 256 KiB (TOTAL_MALLOC_LEN, include/env_internal.h).
+  virtio-net#32 takes its number from virtio-pci.l#0 (virtio seq 32, after 32 virtio_mmio slots).
+
+- 1.3 endianness (2026-12-14): `md.b 0x40000000 8` gives `d0 0d fe ed 00 10 00 00`, `md.l 0x40000000 2` gives `edfe0dd0 00001000`.
+- `mw.l 0x42000000 0x12345678` then `md.b 0x42000000 4` gives `78 56 34 12` (CPU writes little-endian). libfdt reads with fdt32_to_cpu = be32_to_cpu (include/linux/libfdt_env.h:22).

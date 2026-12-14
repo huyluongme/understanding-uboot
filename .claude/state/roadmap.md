@@ -17,7 +17,7 @@ parts. Every section must serve that flow. Topics outside it wait in the backlog
 - **Lab:** S = sandbox, V = QEMU virt, 32-bit Arm (`qemu_arm`), O = QEMU orangepi-pc, H = real board
   (Orange Pi PC), - = reading only. The book is 32-bit Arm throughout (owner, 2026-12-13): both Arm
   targets and the real board use Armv7 cores. What changes on 64-bit Arm is one appendix page (A.5).
-- **Published:** the title page, the Preface, the Chapter 1 overview, 1.1 and 1.2 are on the site
+- **Published:** the title page, the Preface, the Chapter 1 overview, 1.1, 1.2 and 1.3 are on the site
   (`published: true` for `intro`). Every other page is `draft: true` and shows only on the dev
   server. A section goes live (drop `draft: true`) when the owner approves it. Other chapters get
   `published: true` when their first section is approved.
@@ -29,7 +29,7 @@ parts. Every section must serve that flow. Topics outside it wait in the backlog
 |---|---|---|---|---|---|---|
 | 1.1 | what-is-uboot | What U-Boot is and where it sits | - | B | done | done |
 | 1.2 | lab-setup | Setting up the lab: sandbox and QEMU | S V O | B | done | done |
-| 1.3 | first-boot | First boot: reading the log and trying commands | V | B | rewrite | rewrite |
+| 1.3 | first-boot | First boot: reading the log and trying commands | V | B | done | done |
 | 1.4 | reading-the-source | Finding your way around the source | - | B | rewrite | rewrite |
 | 1.5 | armv7-primer | Just enough Armv7 to read U-Boot (old page: `armv8-primer.md`, rename it) | V | A | rewrite | rewrite |
 | 1.6 | debug-toolkit | Debug toolkit: GDB, QEMU and the debug UART | V | B | rewrite | rewrite |

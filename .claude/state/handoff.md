@@ -1,6 +1,6 @@
 # Handoff
 
-_Last updated: 2026-12-13 (1.2 approved and published, EN+VI; PDF prototype kept for later; 1.3-1.7 hidden)_
+_Last updated: 2026-12-14 (1.3 approved and published, EN+VI)_
 
 **Numbering changed on 2026-12-10:** parts and posts now count from 1 (old Part 0 = Part 1, old
 post 0.1 = 1.1, old 2.6 = 3.6, …). The roadmap, all pages, CLAUDE.md and the commands use the new
@@ -10,35 +10,56 @@ numbers. Decision entries dated before 2026-12-10 below keep the old 0-based num
 
 *Understanding U-Boot* by Huy D. Luong is live at https://huyluongme.github.io/understanding-uboot/
 (once this session's work is pushed) with the title page, the Preface, the Chapter 1 overview, 1.1
-and 1.2 (EN and VI). The ten-chapter plan is in the roadmap. 1.3-1.7 are still `draft: true` in the
+1.2 and 1.3 (EN and VI). The ten-chapter plan is in the roadmap. 1.4-1.7 are still `draft: true` in the
 older style and are rewritten one per session, every other chapter is hidden. Lab (`u-boot/` at
 v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), Vale
 (`npm run check`) and the PDF prototype (`npm run book`) are set up.
 
 ## Next
 
-1. [B] Rewrite 1.3 "First boot: reading the log and trying commands" on `qemu_arm` (redo the
-   captures), EN and VI together, with the rules from the 1.2 review: concrete wording, no
-   emphasis fillers, no source code in 1.1-1.3 (commands and output only), each thing explained
-   once. Show the owner, drop `draft: true` once approved, and turn "Section 1.3"/"Mục 1.3" in 1.1
-   and 1.2 (EN and VI) into links.
-2. [B] Then 1.4-1.7 the same way, one section per session. 1.5 becomes "Just enough Armv7" and is
+1. [B] Then 1.4-1.7 the same way, one section per session. 1.5 becomes "Just enough Armv7" and is
    tier [A] (xhigh). 1.6 must cover reloading GDB symbols after relocation
    (`add-symbol-file u-boot -o <reloc off>`, `delete` old breakpoints): 1.2 points there and shows
    the `board_init_r` breakpoint that never hits (`.claude/lab/lab-setup-gdb-reloc.txt`). Then the
    Chapter 1 index if anything changed.
-3. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
+2. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
    "chapter/section" wording in CLAUDE.md, the glossary and `.claude/commands/`.
-4. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
-5. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
+3. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
+4. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
    (needs `gcc-arm-linux-gnueabi` and `gcc-arm-none-eabi` installed to check in the lab).
 
 ## Waiting on the owner
 
-- Commit and push of this session's work (1.2, print CSS/footnotes, PDF prototype, rules).
+- Push of the 1.3 commit (asked).
 
 
 ## Decisions
+
+- 2026-12-14: **1.3 approved and published** (owner). `draft: true` dropped (EN+VI), roadmap
+  done/done, "Section 1.3"/"Mục 1.3" in 1.1 and 1.2 are links now.
+
+- 2026-12-14: **1.3 rewritten** on `qemu_arm` (was qemu_arm64), EN and VI, prose about 1,800
+  words (EN) and 1,900 (VI), Vale clean, no source code (commands and output only). New captures
+  `first-boot-arm*.txt`, runner `qemu-arm-run.py`, figure script `.claude/figures/first-boot.py`
+  (4 figures: boot log steps with relocation marked, autoboot flowchart, the environment's three
+  places, the virt address range with the two `mw` writes). Fixed from the old draft: "No USB
+  controllers found" comes from board_late_init(), not preboot. The log block shows the bad CRC
+  line as the terminal shows it (the "Loading Environment" text is overwritten by `\r`), and the
+  text says so. The `fdt` command part was dropped (device tree syntax waits for Chapter 4).
+  Owner review ("too detailed for a first boot?"): agreed in part. Cut the heap size and
+  CONFIG_UNIT_TEST detail, the env size/CRC line, the #32 naming, the 56-vs-51 rows, the sector
+  count. Links in prose now read as plain words ("board code", "flash driver", "default") instead
+  of function names the reader has not met (dram_init(), dm_announce(), ...). Kept: the line-by-line
+  reading (1.2 promises it), the bad CRC overwrite note, the md.l endianness note, every link.
+  VI reworded paragraph by paragraph after the owner found it clunky (EN clause order kept in
+  Vietnamese), EN bad-CRC, countdown and closing paragraphs smoothed too.
+  Owner asked why env variables appear before the Environment section: order kept (log ->
+  autoboot follows the screen, env was met in 1.1/1.2), but the Flash: paragraph now recalls what
+  the environment is and links to the section, and the qemu-arm.env detail is said only there.
+  VI explanatory colons replaced by "vì"/"ví dụ"/new sentences.
+  Prose now about 1,690 words (EN), 1,820 (VI). Rule for 1.1-1.3: no function names as link text.
+  The countdown line in 1.1 and 1.2 (EN+VI) had two spaces before the digit, fixed to one as in
+  the real output (owner, 2026-12-14).
 
 - 2026-12-13: **1.2 approved and published** (owner). `draft: true` dropped (EN+VI), roadmap
   done/done. "Section 1.2"/"Mục 1.2" in 1.1 and the Preface are links now, and 1.2 links back to
