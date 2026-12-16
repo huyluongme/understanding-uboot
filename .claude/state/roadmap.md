@@ -30,7 +30,7 @@ parts. Every section must serve that flow. Topics outside it wait in the backlog
 | 1.1 | what-is-uboot | What U-Boot is and where it sits | - | B | done | done |
 | 1.2 | lab-setup | Setting up the lab: sandbox and QEMU | S V O | B | done | done |
 | 1.3 | first-boot | First boot: reading the log and trying commands | V | B | done | done |
-| 1.4 | reading-the-source | Finding your way around the source | V | B | draft | draft |
+| 1.4 | reading-the-source | Finding your way around the source | V | B | done | done |
 | 1.5 | armv7-primer | Just enough Armv7 to read U-Boot (old page: `armv8-primer.md`, rename it) | V | A | rewrite | rewrite |
 | 1.6 | debug-toolkit | Debug toolkit: GDB, QEMU and the debug UART | V | B | rewrite | rewrite |
 | 1.7 | exercises | Exercises | V | B | rewrite | rewrite |

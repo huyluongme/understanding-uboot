@@ -1,5 +1,4 @@
 ---
-draft: true
 title: Finding your way around the source
 description: How the U-Boot tree is laid out, which parts one board's build uses, and how to find the code behind a log line, a command or a device.
 post: "1.4"
@@ -8,7 +7,7 @@ sidebar:
   order: 4
 ---
 
-Section 1.3 read the boot log and linked to the code behind some of its lines. This section shows
+[Section 1.3](/understanding-uboot/intro/first-boot/) read the boot log and linked to the code behind some of its lines. This section shows
 how the source tree is laid out, which parts of it one board's build uses, and how to find the code
 behind a log line, a command or a device on your own. You need the `u-boot/` directory and the
 builds from [Section 1.2](/understanding-uboot/intro/lab-setup/), and every command here runs from

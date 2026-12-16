@@ -1,6 +1,6 @@
 # Handoff
 
-_Last updated: 2026-12-16 (1.4 rewritten, EN+VI draft, waiting for the owner's review)_
+_Last updated: 2026-12-16 (1.4 approved and published, EN+VI)_
 
 **Numbering changed on 2026-12-10:** parts and posts now count from 1 (old Part 0 = Part 1, old
 post 0.1 = 1.1, old 2.6 = 3.6, …). The roadmap, all pages, CLAUDE.md and the commands use the new
@@ -10,32 +10,33 @@ numbers. Decision entries dated before 2026-12-10 below keep the old 0-based num
 
 *Understanding U-Boot* by Huy D. Luong is live at https://huyluongme.github.io/understanding-uboot/
 (once this session's work is pushed) with the title page, the Preface, the Chapter 1 overview, 1.1
-1.2 and 1.3 (EN and VI). The ten-chapter plan is in the roadmap. 1.4-1.7 are still `draft: true` in the
+1.2, 1.3 and 1.4 (EN and VI). The ten-chapter plan is in the roadmap. 1.5-1.7 are still `draft: true` in the
 older style and are rewritten one per session, every other chapter is hidden. Lab (`u-boot/` at
 v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), Vale
 (`npm run check`) and the PDF prototype (`npm run book`) are set up.
 
 ## Next
 
-1. [B] Owner reviews 1.4 (EN+VI, `draft: true`). On approval: drop `draft: true`, roadmap
-   done/done, turn "Section 1.4"/"Mục 1.4" in 1.3 into a link.
-2. [B] Then 1.5-1.7 the same way, one section per session. 1.5 becomes "Just enough Armv7" and is
-   tier [A] (xhigh). 1.6 must cover reloading GDB symbols after relocation
+1. [A] 1.5 "Just enough Armv7" (tier A, xhigh, rename the old `armv8-primer.md`), then 1.6 and
+   1.7, one section per session. 1.6 must cover reloading GDB symbols after relocation
    (`add-symbol-file u-boot -o <reloc off>`, `delete` old breakpoints): 1.2 points there and shows
    the `board_init_r` breakpoint that never hits (`.claude/lab/lab-setup-gdb-reloc.txt`). Then the
    Chapter 1 index if anything changed.
-3. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
+2. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
    "chapter/section" wording in CLAUDE.md, the glossary and `.claude/commands/`.
-4. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
-5. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
+3. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
+4. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
    (needs `gcc-arm-linux-gnueabi` and `gcc-arm-none-eabi` installed to check in the lab).
 
 ## Waiting on the owner
 
-- Review of 1.4 (EN+VI) on the dev server: `npm run dev`, /understanding-uboot/intro/reading-the-source/.
+- Nothing.
 
 
 ## Decisions
+
+- 2026-12-16: **1.4 approved and published** (owner). `draft: true` dropped (EN+VI), roadmap
+  done/done, "Section 1.4"/"Mục 1.4" in 1.3 is a link now, and 1.4 links back to 1.3.
 
 - 2026-12-16: **AI disclosure** (owner): Claude is not named as author, the byline stays Huy D.
   Luong. One sentence says the book was co-written with Claude: on the copyright block of the

@@ -475,7 +475,7 @@ and no USB storage plugged in. On `qemu_arm` the board code had already tried to
 `preboot` printed nothing.
 
 Other boards print their own mix of these lines. For a line you do not know, `dm tree` shows the
-device it names, `printenv` the variable, and Section 1.4 shows how to find the code that printed
+device it names, `printenv` the variable, and [Section 1.4](/understanding-uboot/intro/reading-the-source/) shows how to find the code that printed
 it.
 
 :::tip[Key points]

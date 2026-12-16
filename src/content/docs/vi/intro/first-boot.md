@@ -471,7 +471,7 @@ dòng `Bus`, và không có thiết bị lưu trữ USB nào được cắm. Tr�
 động USB từ trước, nên `preboot` ở đó không in gì.
 
 Các board khác cũng in log theo kiểu này, mỗi board thêm bớt vài dòng. Gặp dòng nào lạ, `dm tree`
-cho biết device mà dòng đó nhắc tới, `printenv` cho biết biến, còn Mục 1.4 chỉ cách tìm code đã in
+cho biết device mà dòng đó nhắc tới, `printenv` cho biết biến, còn [Mục 1.4](/understanding-uboot/vi/intro/reading-the-source/) chỉ cách tìm code đã in
 ra dòng đó.
 
 :::tip[Điểm chính]

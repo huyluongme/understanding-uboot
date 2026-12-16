@@ -1,5 +1,4 @@
 ---
-draft: true
 title: Tìm đường trong mã nguồn
 description: Cây mã nguồn U-Boot được sắp xếp thế nào, bản build của một board dùng phần nào, và cách tìm code đằng sau một dòng log, một command hay một device.
 post: "1.4"
@@ -8,7 +7,7 @@ sidebar:
   order: 4
 ---
 
-Mục 1.3 đã đọc boot log và dẫn link tới code đằng sau một số dòng trong đó. Mục này cho thấy cây
+[Mục 1.3](/understanding-uboot/vi/intro/first-boot/) đã đọc boot log và dẫn link tới code đằng sau một số dòng trong đó. Mục này cho thấy cây
 mã nguồn được sắp xếp thế nào, bản build của một board dùng những phần nào, và cách tự tìm code
 đằng sau một dòng log, một command hay một device. Bạn cần thư mục `u-boot/` và các bản build từ
 [Mục 1.2](/understanding-uboot/vi/intro/lab-setup/). Mọi lệnh trong mục này đều chạy từ `u-boot/`.
