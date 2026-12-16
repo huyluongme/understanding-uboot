@@ -1,4 +1,5 @@
-# Generates the inline SVG figure for post 1.5 (intro/armv8-primer). Usage: armv8-primer.py <en|vi>
+# Old ARMv8 figure, now for post 3.1 (boot-flow/armv7-primer), to be redrawn for Armv7.
+# Generates the inline SVG figure. Usage: armv8-primer.py <en|vi>
 # The EL that U-Boot starts in under each QEMU option was read with GDB at _start
 # (cpsr, .claude/lab/armv8-el.txt). Where U-Boot runs on real boards: doc/arch/arm64.rst.
 import sys

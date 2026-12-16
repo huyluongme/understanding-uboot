@@ -2,10 +2,10 @@
 draft: true
 title: Just enough ARMv8 to read U-Boot
 description: The AArch64 registers, exception levels, instructions and system registers that U-Boot's start-up code uses, tried on qemu_arm64.
-post: "1.5"
+post: "3.2"
 uboot_version: v2026.10
 sidebar:
-  order: 5
+  order: 2
 ---
 
 [Post 1.3](/understanding-uboot/intro/first-boot/) read two words of flash at `0x100` and said they
@@ -57,7 +57,7 @@ Everything below is AArch64, on `qemu_arm64`.
 ## Registers
 
 AArch64 has 31 general-purpose registers, `x0` to `x30`, each 64 bits wide. The same registers can
-be used as 32-bit `w0` to `w30`, which are their lower halves; writing a `w` register clears the
+be used as 32-bit `w0` to `w30`, which are their lower halves. Writing a `w` register clears the
 upper 32 bits. Two more names share the encoding of register 31, and the instruction decides
 which one it means: `sp`, the stack pointer, and `xzr` (or `wzr`), which reads as zero and
 discards whatever is written to it. The program counter `pc` is not a general-purpose register:
@@ -72,9 +72,9 @@ from C:
 
 | Register | Role |
 |---|---|
-| `x0`–`x7` | Arguments, in order; `x0` also carries the return value |
+| `x0`–`x7` | Arguments, in order. `x0` also carries the return value |
 | `x8` | Address where a function should write a large return value |
-| `x9`–`x15` | Temporaries; a called function may overwrite them |
+| `x9`–`x15` | Temporaries. A called function may overwrite them |
 | `x16`, `x17` | Temporaries the linker may use in code it inserts between a call and its target |
 | `x18` | The platform register, for the platform's own use |
 | `x19`–`x28` | Callee-saved: a function that uses them restores them before it returns |
@@ -99,14 +99,14 @@ from C:
 ```
 
 [`board_init_f_alloc_reserve(top)`](uboot:common/init/board_init.c#L81-L93) receives the initial
-stack address in `x0` and returns, also in `x0`, a lower address; the space between the two now
+stack address in `x0` and returns, also in `x0`, a lower address. The space between the two now
 holds `gd` and the early `malloc()` pool. The returned address becomes the stack pointer. Then
-`board_init_f(0)` gets its one argument in `x0`. Post 3.3 looks at what is set aside and why.
+`board_init_f(0)` gets its one argument in `x0`. Post 3.4 looks at what is set aside and why.
 
 ### x18 holds gd
 
 The platform register is the one U-Boot takes for itself. Post 1.2 printed `$x18` in GDB to find
-`gd`, the global data structure; here is why that works. All of U-Boot's C code for arm64 is
+`gd`, the global data structure. Here is why that works. All of U-Boot's C code for arm64 is
 compiled with `-ffixed-x18` ([arch/arm/config.mk](uboot:arch/arm/config.mk#L6-L10)), which tells
 GCC never to use `x18` for anything of its own, and `gd` is declared as a variable that lives in
 that register ([global_data.h](uboot:arch/arm/include/asm/global_data.h#L135-L136)):
@@ -138,7 +138,7 @@ compile to this (from `objdump`, trimmed):
 `boot_flags` arrives in `x0`. The compiler has merged the two assignments into one `and` that
 clears bit 27 (`GD_FLG_HAVE_CONSOLE` is `0x8000000`) and one store to `x18 + 64`, the offset of
 `flags` in `struct global_data`. The next store puts the address of the local `boardf`, which is
-on the stack, at `x18 + 40`. None of this would work if `x18` did not already point at `gd`; that
+on the stack, at `x18 + 40`. None of this would work if `x18` did not already point at `gd`. That
 is why `_main` sets it with `mov x18, x0` "outside any C code", before the first C function runs.
 
 When U-Boot is built with Clang or with LTO, `gd` is instead an inline function that reads `x18`
@@ -213,7 +213,7 @@ These cover almost every line of `start.S`, `crt0_64.S` and `relocate_64.S`:
 | [`wfi`](uboot:arch/arm/cpu/armv8/start.S#L75) | `wfi` and `wfe` wait, in low power, for an interrupt or an event |
 
 The flags are four bits in the CPU's state: N (negative), Z (zero), C (carry) and V (overflow).
-`cmp` sets them and `b.<cond>` reads them; `cbz` and `tbnz` test a register directly and leave the
+`cmp` sets them and `b.<cond>` reads them. `cbz` and `tbnz` test a register directly and leave the
 flags alone.
 
 Memory operands come in three forms. `[x18, #64]` is the address `x18 + 64`, and `x18` does not
@@ -296,12 +296,12 @@ pie_fixup:
 `_TEXT_BASE` is a 64-bit word near the start of the image that holds `CONFIG_TEXT_BASE`
 ([start.S](uboot:arch/arm/cpu/armv8/start.S#L36-L38)). `x9` ends up as the difference between
 where U-Boot runs and where it was linked, and when that is zero there is nothing to fix. On
-`qemu_arm64` both are 0, as GDB shows below. Relocation, post 3.5, is built on exactly this
+`qemu_arm64` both are 0, as GDB shows below. Relocation, post 3.6, is built on exactly this
 difference.
 
 ## Calls and the stack
 
-`bl` puts the address of the next instruction in `x30` and branches; `ret` branches to `x30`.
+`bl` puts the address of the next instruction in `x30` and branches. `ret` branches to `x30`.
 There is only one `x30`, so a function that calls another must save its own return address first.
 Once there is a stack, the usual way is a pair store at the start and a pair load at the end, as in
 [`relocate_code`](uboot:arch/arm/lib/relocate_64.S#L22-L96):
@@ -314,7 +314,7 @@ Once there is a stack, the usual way is a pair store at the start and a pair loa
 	ret
 ```
 
-C functions compiled by GCC do the same; `board_init_f()` starts with
+C functions compiled by GCC do the same. `board_init_f()` starts with
 `stp x29, x30, [sp, #-80]!`. The stack grows down, and `sp` must stay a multiple of 16 whenever it
 is used to access memory: the AAPCS64 requires it, and the CPU can be set to fault otherwise. That
 is the reason for `bic sp, x0, #0xf` in `_main`.
@@ -325,7 +325,7 @@ return address in `x29` instead: `mov x29, lr` on entry, `mov lr, x29` before `r
 uses `x29` in turn.
 
 GDB shows all of this. Start QEMU with `-s -S` and attach GDB as in
-[post 1.2](/understanding-uboot/intro/lab-setup/#gdb-on-qemu); lines starting with `+` are the
+[post 1.2](/understanding-uboot/intro/lab-setup/#gdb-on-qemu). Lines starting with `+` are the
 commands. Stop at `apply_core_errata`, step over the `mov`, and look at `x29` and `x30`:
 
 ```
@@ -372,7 +372,7 @@ returned the start of the area it set aside, `gd` begins there, and the stack gr
 same address. `x30` points just after the `bl` in `_main`, and that is how GDB found the caller frame
 `_main () at crt0_64.S:98` in post 1.2's backtrace. `x29` is not a frame pointer yet: `0xf0` is
 left over from `lowlevel_init`, which kept its return address there. That is one reason why
-backtraces in the earliest code cannot be trusted; post 1.6 has more.
+backtraces in the earliest code cannot be trusted. Post 1.5 has more.
 
 Post 1.2 also explained why `_main` ends with `b board_init_r` and not `bl`: it never expects to
 come back, so it does not need a return address.
@@ -388,7 +388,7 @@ CPU comes out of reset at the highest level it implements. Code moves to a lower
 `eret` instruction, and the only way back up is an exception: an interrupt, a fault, or a
 deliberate call to the level above (`svc`, `hvc`, `smc`).
 
-<figure class="figure"><svg viewBox="0 0 700 272" role="img" aria-label="AArch64 exception levels and where U-Boot runs"><defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><path d="M24,254 L24,14" class="ln" marker-end="url(#ah5)"/><path d="M56,14 L56,254" class="ln" marker-end="url(#ah5)"/><text x="14" y="134" transform="rotate(-90 14 134)" text-anchor="middle" class="ts">exception</text><text x="70" y="134" transform="rotate(90 70 134)" text-anchor="middle" class="ts mono">eret</text><rect x="84" y="10" width="604" height="56" rx="6" class="mem"/><text x="100" y="43" class="tb">EL3</text><text x="146" y="43" class="t">secure monitor (TF-A BL31)</text><rect x="400" y="16" width="280" height="44" rx="6" class="ub"/><text x="412" y="35" class="t">U-Boot as the first firmware</text><text x="412" y="52" class="ts mono">QEMU: -machine virt,secure=on</text><rect x="84" y="74" width="604" height="56" rx="6" class="mem"/><text x="100" y="107" class="tb">EL2</text><text x="146" y="107" class="t">hypervisor</text><rect x="400" y="80" width="280" height="44" rx="6" class="ub"/><text x="412" y="99" class="t">U-Boot after TF-A (BL33)</text><text x="412" y="116" class="ts mono">QEMU: -machine virt,virtualization=on</text><rect x="84" y="138" width="604" height="56" rx="6" class="mem"/><text x="100" y="171" class="tb">EL1</text><text x="146" y="171" class="t">OS kernel</text><rect x="400" y="144" width="280" height="44" rx="6" class="ub"/><text x="412" y="163" class="t">U-Boot in this handbook's lab</text><text x="412" y="180" class="ts mono">QEMU: -machine virt</text><rect x="84" y="202" width="604" height="56" rx="6" class="mem"/><text x="100" y="235" class="tb">EL0</text><text x="146" y="235" class="t">applications</text></svg><figcaption>A higher EL has more privilege. Code moves up only by taking an exception and comes back down with <code>eret</code>. The blue boxes are where U-Boot starts, depending on what ran before it; the QEMU options give each case in the lab.</figcaption></figure>
+<figure class="figure"><svg viewBox="0 0 700 272" role="img" aria-label="AArch64 exception levels and where U-Boot runs"><defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><path d="M24,254 L24,14" class="ln" marker-end="url(#ah5)"/><path d="M56,14 L56,254" class="ln" marker-end="url(#ah5)"/><text x="14" y="134" transform="rotate(-90 14 134)" text-anchor="middle" class="ts">exception</text><text x="70" y="134" transform="rotate(90 70 134)" text-anchor="middle" class="ts mono">eret</text><rect x="84" y="10" width="604" height="56" rx="6" class="mem"/><text x="100" y="43" class="tb">EL3</text><text x="146" y="43" class="t">secure monitor (TF-A BL31)</text><rect x="400" y="16" width="280" height="44" rx="6" class="ub"/><text x="412" y="35" class="t">U-Boot as the first firmware</text><text x="412" y="52" class="ts mono">QEMU: -machine virt,secure=on</text><rect x="84" y="74" width="604" height="56" rx="6" class="mem"/><text x="100" y="107" class="tb">EL2</text><text x="146" y="107" class="t">hypervisor</text><rect x="400" y="80" width="280" height="44" rx="6" class="ub"/><text x="412" y="99" class="t">U-Boot after TF-A (BL33)</text><text x="412" y="116" class="ts mono">QEMU: -machine virt,virtualization=on</text><rect x="84" y="138" width="604" height="56" rx="6" class="mem"/><text x="100" y="171" class="tb">EL1</text><text x="146" y="171" class="t">OS kernel</text><rect x="400" y="144" width="280" height="44" rx="6" class="ub"/><text x="412" y="163" class="t">U-Boot in this handbook's lab</text><text x="412" y="180" class="ts mono">QEMU: -machine virt</text><rect x="84" y="202" width="604" height="56" rx="6" class="mem"/><text x="100" y="235" class="tb">EL0</text><text x="146" y="235" class="t">applications</text></svg><figcaption>A higher EL has more privilege. Code moves up only by taking an exception and comes back down with <code>eret</code>. The blue boxes are where U-Boot starts, depending on what ran before it. The QEMU options give each case in the lab.</figcaption></figure>
 
 U-Boot does not need any particular level. Its arm64 notes say it "can run at any exception level
 it is entered in", and recommend EL3 when U-Boot does the job of the first firmware (setting up
@@ -397,7 +397,7 @@ the case when TF-A runs first ([`doc/arch/arm64.rst`](uboot:doc/arch/arm64.rst#L
 starts at whatever level the previous stage leaves it in.
 
 In the lab, that is up to QEMU. GDB's `cpsr` register shows the CPU's current state (PSTATE, the
-processor state; the name `cpsr`, Current Program Status Register, comes from 32-bit Arm), and GDB decodes the level from it. Restart QEMU and GDB, and look at
+processor state. The name `cpsr`, Current Program Status Register, comes from 32-bit Arm), and GDB decodes the level from it. Restart QEMU and GDB, and look at
 the first instruction:
 
 ```
@@ -532,9 +532,9 @@ Three of these registers come back in Part 3.
 jumps to an entry in that table: there is one entry for each kind of exception (synchronous, such
 as a fault or an undefined instruction, IRQ, FIQ, SError) and for where it came from
 ([exceptions.S](uboot:arch/arm/cpu/armv8/exceptions.S#L13-L37)). U-Boot's handlers print the
-registers and then panic, which on this build resets the board; that is the "Synchronous Abort"
+registers and then panic, which on this build resets the board. That is the "Synchronous Abort"
 report you get when U-Boot crashes ([`do_sync()`](uboot:arch/arm/lib/interrupts_64.c#L195-L206)),
-and post 1.6 reads one. After relocation the table has moved, and `c_runtime_cpu_setup` points
+and post 1.5 reads one. After relocation the table has moved, and `c_runtime_cpu_setup` points
 `VBAR` at the copy. Stopped at `main_loop()`, `VBAR_EL1` is `0x7f491800`: `0x2800` plus the
 `reloc off` of `0x7f48f000` from post 1.2.
 
@@ -547,9 +547,9 @@ line reads `[ SP EL=1 F I D BTYPE=0 C Z ]`: `A` is gone, while IRQ and FIQ are s
 The comment in `start.S` says the CPU starts with all three off
 ([start.S](uboot:arch/arm/cpu/armv8/start.S#L116-L119)), and `relocate_code` tests bits 2 and 12
 before it flushes caches ([relocate_64.S](uboot:arch/arm/lib/relocate_64.S#L87-L88)). In GDB,
-`p/x $SCTLR_EL1 & 0x1005` is `0x0` at `_start` and still `0x0` at `relocate_code`; at `main_loop`
+`p/x $SCTLR_EL1 & 0x1005` is `0x0` at `_start` and still `0x0` at `relocate_code`. At `main_loop`
 it is `0x1005`. Somewhere after relocation U-Boot turns on the MMU and both caches, and
-post 3.8 shows where and how.
+post 3.9 shows where and how.
 
 The `isb` that follows several `msr` writes in `start.S` is there because a write to a system
 register does not necessarily affect the instructions right after it, which the CPU may already
@@ -557,14 +557,14 @@ have fetched. `isb` makes it fetch them again, after the write has taken effect.
 
 ## What this post leaves out
 
-The MMU and caches are post 3.8. Floating point and SIMD registers play no part: U-Boot's C code is
+The MMU and caches are post 3.9. Floating point and SIMD registers play no part: U-Boot's C code is
 compiled with `-mgeneral-regs-only` ([arch/arm/config.mk](uboot:arch/arm/config.mk#L28-L30)), so
 the compiler never uses them. Exception handling beyond the vector table, and 32-bit Arm, come up
 where they are needed. For the architecture itself, the reference is the
 [Arm Architecture Reference Manual](https://developer.arm.com/documentation/ddi0487/latest), which
-runs to thousands of pages; Arm's shorter "Learn the architecture" guides on the
+runs to thousands of pages. Arm's shorter "Learn the architecture" guides on the
 [A64 instruction set](https://developer.arm.com/documentation/102374/latest) and the
 [exception model](https://developer.arm.com/documentation/102412/latest) are a better start.
 
-Post 1.6 adds the rest of the debugging toolkit for code like this, which runs before there is a
+Post 1.5 adds the rest of the debugging toolkit for code like this, which runs before there is a
 console: stepping through assembly in GDB, QEMU's own logs, and the debug UART.

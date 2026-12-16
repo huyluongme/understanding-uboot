@@ -2,10 +2,10 @@
 draft: true
 title: "Debug toolkit: GDB, QEMU and the debug UART"
 description: Reading a crash report, finding the callers in GDB, stepping through start-up assembly, printing before the console, and QEMU's exception log.
-post: "1.6"
+post: "1.5"
 uboot_version: v2026.10
 sidebar:
-  order: 6
+  order: 5
 ---
 
 Boot `qemu_arm64` as in [post 1.2](/understanding-uboot/intro/lab-setup/), stop at the prompt, and
@@ -34,14 +34,14 @@ U-Boot 2026.10 (Dec 06 2026 - 16:47:36 +0700)
 
 Then U-Boot boots again from the start. A bad pointer anywhere in U-Boot on arm64 ends the same
 way. This post reads the report, finds the line and the callers behind it, and then goes to the harder case
-that [post 1.5](/understanding-uboot/intro/armv8-primer/) pointed at: code that runs before there is a
+that [post 3.2](/understanding-uboot/boot-flow/armv7-primer/) pointed at: code that runs before there is a
 console, where U-Boot may not be able to print a report at all.
 
 ## Reading the report
 
 The load failed, so the CPU took a synchronous exception: one caused by the instruction itself,
 as opposed to an interrupt. It jumped to the entry for that kind of exception in the vector table
-that `VBAR_EL1` points at (post 1.5). The entry
+that `VBAR_EL1` points at (post 3.2). The entry
 ([exceptions.S](uboot:arch/arm/cpu/armv8/exceptions.S#L143-L147)) pushes `x0`–`x30` and three
 system registers onto the stack, in the layout of a `struct pt_regs`
 ([`_exception_entry`](uboot:arch/arm/cpu/armv8/exceptions.S#L48-L63) and
@@ -128,7 +128,7 @@ of the fault `hexdump_line()` had already called other functions. The address it
 is on the stack.
 
 Where on the stack is a matter of convention. A function compiled by GCC that calls other
-functions starts with `stp x29, x30, [sp, #-N]!` and `mov x29, sp`, as post 1.5 showed for
+functions starts with `stp x29, x30, [sp, #-N]!` and `mov x29, sp`, as post 3.2 showed for
 `board_init_f()`. After that, `x29` points at a 16-byte frame record: the caller's `x29`, then the
 function's own return address. Each record points to the one before it, so the records form a
 linked list through the stack, and the report gives its head: `x29` is `0x7e32dbb0`.
@@ -198,7 +198,7 @@ address from post 1.2: `_main` reaches `board_init_r()` with `b`, so the record 
 had from the last `bl`. The record after it is at `0xf0`, and what the loop read there is not a
 return address but two instructions from flash, `aa1e03fd` (`mov x29, x30`) and `d5380000`
 (`mrs x0, midr_el1`), the start of `apply_core_errata` at `0xf8`. `0xf0` is the value
-`lowlevel_init` left in `x29`, which post 1.5 found when GDB stopped at `board_init_f()`.
+`lowlevel_init` left in `x29`, which post 3.2 found when GDB stopped at `board_init_f()`.
 [`_main`](uboot:arch/arm/lib/crt0_64.S#L67-L178) never writes `x29`, so the first C functions save
 that leftover as their caller's frame. The list has no end marker; anything that walks it has to
 stop on its own, as the counter in the loop does.
@@ -225,7 +225,7 @@ save_boot_params () at ../arch/arm/cpu/armv8/start.S:390
 => 0x174 <save_boot_params>:	adrp	x9, 0x137000 <_u_boot_list_2_ut_lib_2_lib_test_alist_get+8>
 ```
 
-The name after `0x137000` means nothing. `adrp` yields the address of a 4 KiB page (post 1.5), and
+The name after `0x137000` means nothing. `adrp` yields the address of a 4 KiB page (post 3.2), and
 GDB names any address after the nearest symbol below it. `x/6i $pc` disassembles ahead without
 running anything, and `layout asm` (or `layout split`, with the source above) shows the code in a
 window that follows `pc`.
@@ -276,7 +276,7 @@ pie_fixup_done () at ../arch/arm/cpu/armv8/start.S:175
 `objdump` prints the same bytes as `.word 0x00000000`, because the ELF has mapping symbols that
 mark where data starts and code resumes (`readelf -s` lists `$d` at `0x8` and `$x` at `0x28`).
 GDB's `x/i` ignores them. A `udf` in the middle of a function in GDB is most likely a literal pool
-or a data word, like the ones post 1.5 showed after `_main`.
+or a data word, like the ones post 3.2 showed after `_main`.
 
 Once in C, GDB has unwind information and `bt` works, including through functions that `-Os`
 inlined. A breakpoint on `initf_dm` in the default build:
@@ -447,7 +447,7 @@ Taking exception 4 [Data Abort] on CPU 0
 
 The first exception is ours. `ELR 0x311b8` is the new line in `board_init_f()`, and the fault
 status is `0x10`, an external abort (`ESR_ELx_FSC_EXTABT`), not a translation fault: before
-relocation the MMU is off (post 1.5's `SCTLR_EL1`), so nothing translates the address, the read
+relocation the MMU is off (post 3.2's `SCTLR_EL1`), so nothing translates the address, the read
 goes out to the bus, and nothing there answers. The CPU goes to the vector table in flash,
 `0x2800 + 0x200`.
 
@@ -491,7 +491,7 @@ The first thing `do_sync()` does is
 keeps a copy of the `gd` pointer in a static variable, `efi_gd`, because a UEFI program that U-Boot
 runs may use `x18` for itself; if `efi_gd` is not NULL, the function puts it back into `x18`. Here
 it holds `0x403`, so `gd` becomes `0x403`. The `printf()` on the next line reaches `puts()`, which
-reads `gd->flags` at `x18 + 64` (the offset from post 1.5), that is from `0x443`. That is an 8-byte
+reads `gd->flags` at `x18 + 64` (the offset from post 3.2), that is from `0x443`. That is an 8-byte
 load from an address that is not a multiple of 8. With the MMU off, the CPU treats every data
 access as an access to device memory, and an unaligned access to device memory always faults. The
 fault enters `do_sync()` again, which sets `x18` to `0x403` again, and so on, each time a little
@@ -500,8 +500,8 @@ further down the stack: the second `pt_regs` is `0x640` bytes below the first.
 `efi_gd` should be NULL this early. [`efi_save_gd()`](uboot:lib/efi_loader/efi_boottime.c#L136-L150)
 sets it only after relocation, and its comment says so. But before relocation the BSS, where
 zero-initialised statics such as `efi_gd` live, has not been cleared yet (`_main` clears it just
-before `board_init_r()`, the loop post 1.5 read). On this build the BSS addresses also overlap
-`.rela.dyn`, the table of fixups that relocation applies to the image (posts 2.3 and 3.5): in
+before `board_init_r()`, the loop post 3.2 read). On this build the BSS addresses also overlap
+`.rela.dyn`, the table of fixups that relocation applies to the image (posts 2.3 and 3.6): in
 `build-dbg/System.map`, `__bss_start` and `__rel_dyn_start` are both `0x140680`, and `efi_gd` is at
 `0x14b4e8`. The eight bytes at that address in `u-boot.bin` are part of a fixup entry, and their
 value is `0x403`, which is 1027, the type number of `R_AARCH64_RELATIVE` fixups, the same number
@@ -539,6 +539,6 @@ on the serial line, the debug UART is usually the first thing to get working.
 
 For more on GDB with U-Boot, including a JTAG (the chip's hardware debug port, named after the Joint Test
 Action Group) debugger on real hardware through OpenOCD (Open On-Chip Debugger), see
-[`doc/develop/gdb.rst`](uboot:doc/develop/gdb.rst). Post 1.7 has two exercises that use this post
+[`doc/develop/gdb.rst`](uboot:doc/develop/gdb.rst). Post 1.6 has two exercises that use this post
 and the ones before it; Part 2 then starts on the build system, beginning with Kconfig and the
 options used here.

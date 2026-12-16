@@ -228,7 +228,7 @@ lại theo cách đó.
 
 SPL chạy từ SRAM, mọi thứ sau nó chạy từ DRAM. SPL nạp U-Boot vào đúng địa chỉ U-Boot được build
 cho, `0x4a000000`. Sau đó U-Boot tự chuyển mình lên đỉnh DRAM
-([`memory.rst`](uboot:doc/develop/memory.rst#L18-L24)). Bước này gọi là relocation, Mục 3.5 sẽ
+([`memory.rst`](uboot:doc/develop/memory.rst#L18-L24)). Bước này gọi là relocation, Mục 3.6 sẽ
 giải thích. Kernel, device tree và initramfs (một root filesystem nhỏ nạp vào RAM) nằm ở phần thấp
 của DRAM.
 

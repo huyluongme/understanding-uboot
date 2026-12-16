@@ -51,7 +51,7 @@ board](uboot:board/emulation/qemu-arm/qemu-arm.c#L120-L153) chỉ cần đọc d
 tree này. Dung lượng là 1 GiB vì lệnh QEMU có `-m 1G`.
 
 Sau đó U-Boot tự copy mình lên gần đỉnh RAM, bước relocation ở Mục 1.1. Bước này không in gì, và
-mọi dòng sau nó đều do bản copy trong RAM in ra. Mục 3.5 giải thích cách copy.
+mọi dòng sau nó đều do bản copy trong RAM in ra. Mục 3.6 giải thích cách copy.
 
 `using memory ... for malloc()` cho biết vùng heap, phần bộ nhớ U-Boot cấp phát dần trong lúc chạy.
 Heap kết thúc ở `0x7f6c6000`, chỗ bản copy của U-Boot bắt đầu. Phần lớn các board không in dòng
@@ -365,7 +365,7 @@ và `md.l` ghép các byte lại thành con số ban đầu.
 
 Giá trị ghi vào RAM vẫn còn, còn flash thì không đổi. Muốn ghi flash phải gửi lệnh cho chip flash,
 như `saveenv` đã làm ở trên. Một lần ghi thường không đổi được nội dung của nó. Bốn word ở
-`0x00000000` là bốn lệnh đầu tiên CPU chạy sau reset, và Mục 1.5 sẽ đọc chúng.
+`0x00000000` là bốn lệnh đầu tiên CPU chạy sau reset, và Mục 3.2 sẽ đọc chúng.
 
 `flinfo` cho thấy hai bank flash theo từng sector (đã cắt bớt):
 

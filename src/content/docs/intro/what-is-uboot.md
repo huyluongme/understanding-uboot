@@ -229,7 +229,7 @@ bootloader is brought back.
 SPL runs from SRAM, and everything after it runs from DRAM. SPL loads U-Boot at the address it was
 built for, `0x4a000000`. U-Boot then moves itself to the top of DRAM
 ([`memory.rst`](uboot:doc/develop/memory.rst#L18-L24)), a step called relocation that
-Section 3.5 explains. The kernel, the device tree and the initramfs, a small root filesystem
+Section 3.6 explains. The kernel, the device tree and the initramfs, a small root filesystem
 loaded into RAM, go low in DRAM.
 
 ## Other ways to boot

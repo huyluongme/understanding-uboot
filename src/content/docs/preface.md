@@ -41,18 +41,17 @@ that QEMU emulates.
 
 The book has ten chapters and an appendix:
 
-1. Getting started: how a board boots and where U-Boot sits, the
-   lab, the boot log, the source tree, enough ARM assembly to read the start-up code, and
-   debugging.
+1. Getting started: how a board boots and where U-Boot sits, the lab, the boot log, the source
+   tree, and debugging.
 2. Build system: how a board configuration turns into a binary, and where everything ends up in
    memory.
-3. Boot flow: U-Boot's code from the first instruction after reset to the command prompt. This
-   chapter is the core of the book.
+3. Boot flow: enough ARM assembly to read the start-up code, then U-Boot's code from the first
+   instruction after reset to the command prompt. This chapter is the core of the book.
 4. Device tree & Driver Model: how U-Boot describes hardware and binds drivers to it.
 5. How the code is organised: the layers of the source tree, how generic code reaches the code of
    one board, and the rules U-Boot code is written by.
-6. Writing code: a command, a driver, a uclass and a driver on a bus, each with a test, then a fix
-   to existing code.
+6. Writing code: a command, a driver, a uclass and a driver on a bus, each with a test, the clocks,
+   resets and GPIOs a driver asks for, then a fix to existing code.
 7. Booting an OS: where images come from, how a kernel is started, and how to change the way a
    board boots.
 8. SPL: the SPL (Secondary Program Loader), the small first stage that some chips need, and how it

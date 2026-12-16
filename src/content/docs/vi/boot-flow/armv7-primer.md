@@ -2,10 +2,10 @@
 draft: true
 title: ARMv8 tối thiểu để đọc U-Boot
 description: Các thanh ghi, exception level, lệnh và thanh ghi hệ thống của AArch64 mà code khởi động của U-Boot dùng tới, chạy thử trên qemu_arm64.
-post: "1.5"
+post: "3.2"
 uboot_version: v2026.10
 sidebar:
-  order: 5
+  order: 2
 ---
 
 [Bài 1.3](/understanding-uboot/vi/intro/first-boot/) đọc hai word trong flash ở `0x100` và nói rằng đó
@@ -56,7 +56,7 @@ trên `qemu_arm64`.
 ## Thanh ghi
 
 AArch64 có 31 thanh ghi đa dụng, từ `x0` tới `x30`, mỗi thanh ghi rộng 64 bit. Cũng các thanh ghi
-đó có thể dùng ở dạng 32-bit, `w0` tới `w30`, là nửa thấp của chúng; ghi vào một thanh ghi `w` sẽ
+đó có thể dùng ở dạng 32-bit, `w0` tới `w30`, là nửa thấp của chúng. Ghi vào một thanh ghi `w` sẽ
 xóa 32 bit cao. Còn hai cái tên nữa dùng chung mã của thanh ghi số 31, và tùy lệnh mà nó mang nghĩa
 nào: `sp`, stack pointer, và `xzr` (hay `wzr`), luôn đọc ra 0 và bỏ qua mọi giá trị ghi vào. Program
 counter `pc` không phải thanh ghi đa dụng: các lệnh nhảy thay đổi nó, còn code chỉ đọc được nó gián
@@ -70,9 +70,9 @@ Với phần cứng, `x0` tới `x29` như nhau, còn `x30` đặc biệt chỉ 
 
 | Thanh ghi | Vai trò |
 |---|---|
-| `x0`–`x7` | Tham số, theo thứ tự; `x0` còn mang giá trị trả về |
+| `x0`–`x7` | Tham số, theo thứ tự. `x0` còn mang giá trị trả về |
 | `x8` | Địa chỉ mà hàm phải ghi giá trị trả về lớn vào |
-| `x9`–`x15` | Thanh ghi tạm; hàm được gọi có thể ghi đè |
+| `x9`–`x15` | Thanh ghi tạm. Hàm được gọi có thể ghi đè |
 | `x16`, `x17` | Thanh ghi tạm mà linker được dùng trong đoạn code nó chèn giữa lời gọi và hàm đích |
 | `x18` | Platform register, dành cho platform tự dùng |
 | `x19`–`x28` | Callee-saved: hàm nào dùng thì phải khôi phục trước khi return |
@@ -97,14 +97,14 @@ Với phần cứng, `x0` tới `x29` như nhau, còn `x30` đặc biệt chỉ 
 ```
 
 [`board_init_f_alloc_reserve(top)`](uboot:common/init/board_init.c#L81-L93) nhận địa chỉ stack ban
-đầu trong `x0` và trả về, cũng trong `x0`, một địa chỉ thấp hơn; khoảng giữa hai địa chỉ giờ chứa
+đầu trong `x0` và trả về, cũng trong `x0`, một địa chỉ thấp hơn. Khoảng giữa hai địa chỉ giờ chứa
 `gd` và vùng early `malloc()`. Địa chỉ trả về trở thành stack pointer. Sau đó `board_init_f(0)` nhận
-tham số duy nhất của nó trong `x0`. Bài 3.3 xem kỹ vùng được giữ lại đó chứa gì và vì sao.
+tham số duy nhất của nó trong `x0`. Bài 3.4 xem kỹ vùng được giữ lại đó chứa gì và vì sao.
 
 ### x18 giữ gd
 
 Platform register chính là thanh ghi U-Boot giữ cho riêng mình. Ở bài 1.2 ta in `$x18` trong GDB để
-tìm `gd`, cấu trúc global data; đây là lý do cách đó dùng được. Toàn bộ code C của U-Boot cho arm64
+tìm `gd`, cấu trúc global data. Đây là lý do cách đó dùng được. Toàn bộ code C của U-Boot cho arm64
 được biên dịch với `-ffixed-x18` ([arch/arm/config.mk](uboot:arch/arm/config.mk#L6-L10)), tức là bảo
 GCC không bao giờ dùng `x18` vào việc của nó, còn `gd` được khai báo là một biến nằm luôn trong thanh
 ghi đó ([global_data.h](uboot:arch/arm/include/asm/global_data.h#L135-L136)):
@@ -136,7 +136,7 @@ thành một lần truy cập tại một offset tính từ `x18`. Mấy dòng �
 `boot_flags` được truyền vào trong `x0`. Compiler đã gộp hai phép gán thành một lệnh `and` xóa bit 27
 (`GD_FLG_HAVE_CONSOLE` là `0x8000000`) và một lệnh store vào `x18 + 64`, offset của `flags` trong
 `struct global_data`. Lệnh store tiếp theo ghi địa chỉ của biến cục bộ `boardf`, nằm trên stack, vào
-`x18 + 40`. Không cái nào chạy đúng được nếu `x18` chưa trỏ tới `gd`; đó là lý do `_main` gán nó bằng
+`x18 + 40`. Không cái nào chạy đúng được nếu `x18` chưa trỏ tới `gd`. Đó là lý do `_main` gán nó bằng
 `mov x18, x0` "outside any C code", trước khi hàm C đầu tiên chạy.
 
 Khi U-Boot được build bằng Clang hoặc bật LTO, `gd` lại là một hàm inline đọc `x18` bằng một lệnh
@@ -213,10 +213,10 @@ Những lệnh này phủ gần hết các dòng của `start.S`, `crt0_64.S` v�
 | [`wfi`](uboot:arch/arm/cpu/armv8/start.S#L75) | `wfi` và `wfe` chờ, ở chế độ tiết kiệm điện, cho tới khi có interrupt hoặc event |
 
 Cờ điều kiện là bốn bit trong trạng thái của CPU: N (âm), Z (bằng 0), C (nhớ) và V (tràn). `cmp`
-đặt cờ, `b.<cond>` đọc cờ; `cbz` và `tbnz` kiểm tra thẳng thanh ghi và không đụng tới cờ.
+đặt cờ, `b.<cond>` đọc cờ. `cbz` và `tbnz` kiểm tra thẳng thanh ghi và không đụng tới cờ.
 
 Toán hạng bộ nhớ có ba dạng. `[x18, #64]` là địa chỉ `x18 + 64`, và `x18` giữ nguyên. `[x0], #8`
-dùng `x0` rồi cộng thêm 8 vào nó; vòng lặp xóa BSS (section chứa các biến
+dùng `x0` rồi cộng thêm 8 vào nó. Vòng lặp xóa BSS (section chứa các biến
 toàn cục có giá trị đầu bằng 0) đi qua bộ nhớ theo cách này
 ([crt0_64.S](uboot:arch/arm/lib/crt0_64.S#L165-L168)):
 
@@ -293,11 +293,11 @@ pie_fixup:
 `_TEXT_BASE` là một word 64-bit gần đầu image, chứa `CONFIG_TEXT_BASE`
 ([start.S](uboot:arch/arm/cpu/armv8/start.S#L36-L38)). Cuối cùng `x9` là độ chênh giữa nơi U-Boot
 đang chạy và nơi nó được link, và khi độ chênh bằng 0 thì không có gì phải sửa. Trên `qemu_arm64` cả
-hai đều là 0, như GDB cho thấy ở dưới. Relocation, bài 3.5, được xây đúng trên độ chênh này.
+hai đều là 0, như GDB cho thấy ở dưới. Relocation, bài 3.6, được xây đúng trên độ chênh này.
 
 ## Gọi hàm và stack
 
-`bl` ghi địa chỉ của lệnh kế tiếp vào `x30` rồi nhảy; `ret` nhảy tới `x30`. Chỉ có một `x30`, nên hàm
+`bl` ghi địa chỉ của lệnh kế tiếp vào `x30` rồi nhảy. `ret` nhảy tới `x30`. Chỉ có một `x30`, nên hàm
 nào gọi hàm khác thì phải cất địa chỉ trả về của chính nó trước. Khi đã có stack, cách thường dùng là
 store một cặp thanh ghi ở đầu hàm và load lại cặp đó ở cuối, như trong
 [`relocate_code`](uboot:arch/arm/lib/relocate_64.S#L22-L96):
@@ -310,7 +310,7 @@ store một cặp thanh ghi ở đầu hàm và load lại cặp đó ở cuối
 	ret
 ```
 
-Hàm C do GCC biên dịch cũng làm vậy; `board_init_f()` mở đầu bằng `stp x29, x30, [sp, #-80]!`. Stack
+Hàm C do GCC biên dịch cũng làm vậy. `board_init_f()` mở đầu bằng `stp x29, x30, [sp, #-80]!`. Stack
 mọc xuống dưới, và `sp` phải luôn là bội số của 16 mỗi khi được dùng để truy cập bộ nhớ: AAPCS64 yêu
 cầu như vậy, và CPU có thể được cấu hình để báo lỗi nếu không. Đó là lý do có `bic sp, x0, #0xf`
 trong `_main`.
@@ -321,7 +321,7 @@ trong `x29` thay vì trên stack: `mov x29, lr` khi vào hàm, `mov lr, x29` tr�
 hàm nào khác cũng dùng `x29` theo kiểu này.
 
 GDB cho thấy tất cả những điều trên. Chạy QEMU với `-s -S` và gắn GDB vào như ở
-[bài 1.2](/understanding-uboot/vi/intro/lab-setup/#gdb-trên-qemu); các dòng bắt đầu bằng `+` là lệnh gõ
+[bài 1.2](/understanding-uboot/vi/intro/lab-setup/#gdb-trên-qemu). Các dòng bắt đầu bằng `+` là lệnh gõ
 vào. Dừng ở `apply_core_errata`, bước qua lệnh `mov`, rồi xem `x29` và `x30`:
 
 ```
@@ -367,7 +367,7 @@ bắt đầu của vùng nó giữ lại, `gd` bắt đầu ở đó, và stack 
 sau lệnh `bl` trong `_main`, và GDB dựa vào nó để tìm ra frame gọi `_main () at crt0_64.S:98` trong
 backtrace ở bài 1.2. `x29` chưa phải frame pointer: `0xf0` là giá trị còn sót lại từ `lowlevel_init`,
 hàm đã cất địa chỉ trả về của nó ở đó. Đó là một lý do khiến backtrace ở đoạn code sớm nhất không
-đáng tin; bài 1.6 nói thêm.
+đáng tin. Bài 1.5 nói thêm.
 
 Bài 1.2 cũng đã giải thích vì sao `_main` kết thúc bằng `b board_init_r` chứ không phải `bl`: nó không
 bao giờ định quay lại, nên không cần địa chỉ trả về.
@@ -382,7 +382,7 @@ riêng của những thanh ghi điều khiển quan trọng nhất. CPU ra khỏ
 Code xuống level thấp hơn bằng lệnh `eret`, và cách duy nhất để đi lên lại là một exception: một
 interrupt, một lỗi, hoặc một lời gọi chủ động lên level trên (`svc`, `hvc`, `smc`).
 
-<figure class="figure"><svg viewBox="0 0 700 272" role="img" aria-label="Các exception level của AArch64 và nơi U-Boot chạy"><defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><path d="M24,254 L24,14" class="ln" marker-end="url(#ah5)"/><path d="M56,14 L56,254" class="ln" marker-end="url(#ah5)"/><text x="14" y="134" transform="rotate(-90 14 134)" text-anchor="middle" class="ts">exception</text><text x="70" y="134" transform="rotate(90 70 134)" text-anchor="middle" class="ts mono">eret</text><rect x="84" y="10" width="604" height="56" rx="6" class="mem"/><text x="100" y="43" class="tb">EL3</text><text x="146" y="43" class="t">secure monitor (TF-A BL31)</text><rect x="400" y="16" width="280" height="44" rx="6" class="ub"/><text x="412" y="35" class="t">U-Boot là firmware đầu tiên</text><text x="412" y="52" class="ts mono">QEMU: -machine virt,secure=on</text><rect x="84" y="74" width="604" height="56" rx="6" class="mem"/><text x="100" y="107" class="tb">EL2</text><text x="146" y="107" class="t">hypervisor</text><rect x="400" y="80" width="280" height="44" rx="6" class="ub"/><text x="412" y="99" class="t">U-Boot chạy sau TF-A (BL33)</text><text x="412" y="116" class="ts mono">QEMU: -machine virt,virtualization=on</text><rect x="84" y="138" width="604" height="56" rx="6" class="mem"/><text x="100" y="171" class="tb">EL1</text><text x="146" y="171" class="t">kernel của OS</text><rect x="400" y="144" width="280" height="44" rx="6" class="ub"/><text x="412" y="163" class="t">U-Boot trong lab của handbook</text><text x="412" y="180" class="ts mono">QEMU: -machine virt</text><rect x="84" y="202" width="604" height="56" rx="6" class="mem"/><text x="100" y="235" class="tb">EL0</text><text x="146" y="235" class="t">ứng dụng</text></svg><figcaption>EL càng cao thì càng nhiều quyền. Code chỉ đi lên bằng cách nhận một exception và đi xuống bằng <code>eret</code>. Các ô màu xanh là nơi U-Boot bắt đầu chạy, tùy vào thứ chạy trước nó; option QEMU cho từng trường hợp trong lab.</figcaption></figure>
+<figure class="figure"><svg viewBox="0 0 700 272" role="img" aria-label="Các exception level của AArch64 và nơi U-Boot chạy"><defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><path d="M24,254 L24,14" class="ln" marker-end="url(#ah5)"/><path d="M56,14 L56,254" class="ln" marker-end="url(#ah5)"/><text x="14" y="134" transform="rotate(-90 14 134)" text-anchor="middle" class="ts">exception</text><text x="70" y="134" transform="rotate(90 70 134)" text-anchor="middle" class="ts mono">eret</text><rect x="84" y="10" width="604" height="56" rx="6" class="mem"/><text x="100" y="43" class="tb">EL3</text><text x="146" y="43" class="t">secure monitor (TF-A BL31)</text><rect x="400" y="16" width="280" height="44" rx="6" class="ub"/><text x="412" y="35" class="t">U-Boot là firmware đầu tiên</text><text x="412" y="52" class="ts mono">QEMU: -machine virt,secure=on</text><rect x="84" y="74" width="604" height="56" rx="6" class="mem"/><text x="100" y="107" class="tb">EL2</text><text x="146" y="107" class="t">hypervisor</text><rect x="400" y="80" width="280" height="44" rx="6" class="ub"/><text x="412" y="99" class="t">U-Boot chạy sau TF-A (BL33)</text><text x="412" y="116" class="ts mono">QEMU: -machine virt,virtualization=on</text><rect x="84" y="138" width="604" height="56" rx="6" class="mem"/><text x="100" y="171" class="tb">EL1</text><text x="146" y="171" class="t">kernel của OS</text><rect x="400" y="144" width="280" height="44" rx="6" class="ub"/><text x="412" y="163" class="t">U-Boot trong lab của handbook</text><text x="412" y="180" class="ts mono">QEMU: -machine virt</text><rect x="84" y="202" width="604" height="56" rx="6" class="mem"/><text x="100" y="235" class="tb">EL0</text><text x="146" y="235" class="t">ứng dụng</text></svg><figcaption>EL càng cao thì càng nhiều quyền. Code chỉ đi lên bằng cách nhận một exception và đi xuống bằng <code>eret</code>. Các ô màu xanh là nơi U-Boot bắt đầu chạy, tùy vào thứ chạy trước nó. Option QEMU cho từng trường hợp trong lab.</figcaption></figure>
 
 U-Boot không đòi một level cụ thể nào. Ghi chú về arm64 của nó nói nó "can run at any exception level
 it is entered in", khuyên dùng EL3 khi U-Boot làm công việc của firmware đầu tiên (khởi tạo phần
@@ -391,7 +391,7 @@ TF-A chạy trước ([`doc/arch/arm64.rst`](uboot:doc/arch/arm64.rst#L16-L22)).
 nào thì nó bắt đầu ở level đó.
 
 Trong lab, việc đó do QEMU quyết định. Thanh ghi `cpsr` trong GDB hiện trạng thái hiện tại của CPU
-(PSTATE, processor state; cái tên `cpsr`, Current Program Status Register, lấy từ Arm 32-bit), và GDB giải mã level từ đó. Khởi động lại QEMU và GDB, rồi nhìn
+(PSTATE, processor state. Cái tên `cpsr`, Current Program Status Register, lấy từ Arm 32-bit), và GDB giải mã level từ đó. Khởi động lại QEMU và GDB, rồi nhìn
 lệnh đầu tiên:
 
 ```
@@ -441,7 +441,7 @@ phải ghi vào bản thuộc về level mình đang đứng. `switch_el` đầu
 ([dòng 120-138](uboot:arch/arm/cpu/armv8/start.S#L120-L138)) đặt địa chỉ bảng vector và bật dấu phẩy
 động, hoặc trong thanh ghi của EL3, hoặc EL2, hoặc EL1. Level còn quan trọng một lần nữa ở cuối cùng.
 Trước khi nhảy vào một kernel Linux 64-bit, `boot_jump_linux()` gọi `armv8_switch_to_el2()`
-([bootm.c](uboot:arch/arm/lib/bootm.c#L257-L296)); hàm này hạ từ EL3 xuống EL2 bằng `eret`, còn nếu
+([bootm.c](uboot:arch/arm/lib/bootm.c#L257-L296)). Hàm này hạ từ EL3 xuống EL2 bằng `eret`, còn nếu
 không thì nhảy thẳng vào kernel ([transition.S](uboot:arch/arm/cpu/armv8/transition.S#L19-L40)).
 Trong lab, kernel sẽ bắt đầu ở EL1. Phần 7 quay lại chuyện này.
 
@@ -516,7 +516,7 @@ $3 = 0xd07
 `lsr` 4 bit rồi `and` với `0xfff` tách đúng các bit đó ra, được `0xd07`, mà
 [`macro.h`](uboot:arch/arm/include/asm/macro.h#L96-L105) gọi là "Cortex-A57 MPCore processor". Đây
 chính là hai lệnh mà bài 1.3 tìm thấy ở `0x100`. Phép so sánh với `0xd03` (Cortex-A53) không khớp,
-phép so sánh với `0xd07` khớp, và lệnh nhảy đi tới `apply_a57_core_errata`; trong bản build này hàm
+phép so sánh với `0xd07` khớp, và lệnh nhảy đi tới `apply_a57_core_errata`. Trong bản build này hàm
 đó chỉ là một lệnh nhảy quay về, vì không option `CONFIG_ARM_ERRATA_*` nào được bật.
 
 Ba thanh ghi trong số này còn gặp lại ở Phần 3.
@@ -525,8 +525,8 @@ Ba thanh ghi trong số này còn gặp lại ở Phần 3.
 bảng đó: mỗi loại exception (synchronous, như lỗi truy cập hay lệnh không hợp lệ, IRQ, FIQ, SError)
 và mỗi nguồn gốc của nó có một mục riêng
 ([exceptions.S](uboot:arch/arm/cpu/armv8/exceptions.S#L13-L37)). Các handler của U-Boot in ra thanh
-ghi rồi panic, và trên bản build này panic sẽ reset board; đó là báo cáo "Synchronous Abort" bạn gặp
-khi U-Boot crash ([`do_sync()`](uboot:arch/arm/lib/interrupts_64.c#L195-L206)), và bài 1.6 sẽ đọc
+ghi rồi panic, và trên bản build này panic sẽ reset board. Đó là báo cáo "Synchronous Abort" bạn gặp
+khi U-Boot crash ([`do_sync()`](uboot:arch/arm/lib/interrupts_64.c#L195-L206)), và bài 1.5 sẽ đọc
 một báo cáo như vậy. Sau relocation bảng này đã dời chỗ, và `c_runtime_cpu_setup` trỏ `VBAR` sang
 bản copy. Dừng ở `main_loop()`, `VBAR_EL1` là `0x7f491800`: `0x2800` cộng `reloc off` `0x7f48f000`
 ở bài 1.2.
@@ -540,8 +540,8 @@ thành `[ SP EL=1 F I D BTYPE=0 C Z ]`: `A` đã mất, còn IRQ và FIQ vẫn b
 `start.S` nói CPU khởi động với cả ba đều tắt
 ([start.S](uboot:arch/arm/cpu/armv8/start.S#L116-L119)), và `relocate_code` kiểm tra bit 2 và bit 12
 trước khi flush cache ([relocate_64.S](uboot:arch/arm/lib/relocate_64.S#L87-L88)). Trong GDB,
-`p/x $SCTLR_EL1 & 0x1005` là `0x0` ở `_start` và vẫn là `0x0` ở `relocate_code`; tới `main_loop` thì
-thành `0x1005`. Ở đâu đó sau relocation, U-Boot bật MMU và cả hai cache, và bài 3.8 chỉ ra ở đâu
+`p/x $SCTLR_EL1 & 0x1005` là `0x0` ở `_start` và vẫn là `0x0` ở `relocate_code`. Tới `main_loop` thì
+thành `0x1005`. Ở đâu đó sau relocation, U-Boot bật MMU và cả hai cache, và bài 3.9 chỉ ra ở đâu
 và bằng cách nào.
 
 Lệnh `isb` đứng sau một số lệnh `msr` trong `start.S` vì một lần ghi thanh ghi hệ thống chưa chắc đã
@@ -550,15 +550,15 @@ chúng, sau khi lần ghi đã có hiệu lực.
 
 ## Bài này bỏ qua những gì
 
-MMU và cache để dành cho bài 3.8. Thanh ghi dấu phẩy động và SIMD không đóng vai trò gì: code C của
+MMU và cache để dành cho bài 3.9. Thanh ghi dấu phẩy động và SIMD không đóng vai trò gì: code C của
 U-Boot được biên dịch với `-mgeneral-regs-only`
 ([arch/arm/config.mk](uboot:arch/arm/config.mk#L28-L30)), nên compiler không bao giờ dùng tới chúng.
 Phần xử lý exception ngoài bảng vector, và Arm 32-bit, sẽ được nói tới ở chỗ cần. Về bản thân kiến
 trúc, tài liệu tham chiếu là
 [Arm Architecture Reference Manual](https://developer.arm.com/documentation/ddi0487/latest), dài hàng
-nghìn trang; các hướng dẫn ngắn hơn trong loạt "Learn the architecture" của Arm, về
+nghìn trang. Các hướng dẫn ngắn hơn trong loạt "Learn the architecture" của Arm, về
 [tập lệnh A64](https://developer.arm.com/documentation/102374/latest) và
 [exception model](https://developer.arm.com/documentation/102412/latest), là chỗ khởi đầu tốt hơn.
 
-Bài 1.6 bổ sung phần còn lại của bộ công cụ debug cho loại code chạy khi chưa có console này: bước
+Bài 1.5 bổ sung phần còn lại của bộ công cụ debug cho loại code chạy khi chưa có console này: bước
 từng lệnh assembly trong GDB, log của chính QEMU, và debug UART.

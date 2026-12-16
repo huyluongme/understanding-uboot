@@ -11,9 +11,10 @@ U-Boot mô tả phần cứng bằng device tree và gắn driver vào đó bằ
 
 ## Trong chương này
 
-- 4.1 Device tree trong U-Boot
-- 4.2 Driver Model: udevice, driver, uclass
-- 4.3 Bind và probe: trước và sau relocation, ofnode và live tree
-- 4.4 Bài tập
+- 4.1 Đọc một device tree
+- 4.2 Device tree trong U-Boot
+- 4.3 Driver Model: udevice, driver, uclass
+- 4.4 Bind và probe: trước và sau relocation, ofnode và live tree
+- 4.5 Bài tập
 
 Các mục sẽ xuất hiện ở đây khi được viết xong.

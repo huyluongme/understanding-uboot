@@ -2,24 +2,24 @@
 draft: true
 title: Exercises
 description: Two tasks on qemu_arm64 that use what Part 1 taught, with answers.
-post: "1.7"
+post: "1.6"
 uboot_version: v2026.10
 sidebar:
-  order: 7
+  order: 6
 ---
 
-Two tasks on `qemu_arm64`. Each one uses several posts of Part 1, so do them after post 1.6. Try
+Two tasks on `qemu_arm64`. Each one uses several posts of Part 1, so do them after post 1.5. Try
 each task before opening its answer.
 
 ## A write that crashes
 
-At the prompt, write to the address post 1.6 read from:
+At the prompt, write to the address post 1.5 read from:
 
 ```
 => mw.l 0x5000000000 0
 ```
 
-Before looking at the report in detail, predict how `esr` differs from the one in post 1.6 and
+Before looking at the report in detail, predict how `esr` differs from the one in post 1.5 and
 why. Then find the function and the source line that faulted, and the instruction, and check it
 against the `Code:` line.
 

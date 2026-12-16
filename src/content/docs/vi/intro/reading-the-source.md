@@ -68,7 +68,7 @@ CONFIG_DEFAULT_DEVICE_TREE="sun8i-h3-orangepi-pc"
 ```
 
 - `SYS_ARCH` và `SYS_CPU` chọn `arch/arm/` và `arch/arm/cpu/armv7/`, code cho mọi CPU Armv7. Những
-  lệnh đầu tiên U-Boot chạy nằm trong `arch/arm/cpu/armv7/start.S`, file mà Mục 1.5 sẽ đọc.
+  lệnh đầu tiên U-Boot chạy nằm trong `arch/arm/cpu/armv7/start.S`, file mà Mục 3.2 sẽ đọc.
 - `SYS_SOC` là `sunxi`, tên U-Boot dùng cho các chip Allwinner. Đi kèm với nó là
   `arch/arm/mach-sunxi/`, code chung cho mọi SoC Allwinner, ví dụ phần clock và DRAM controller
   ([`arch/arm/Makefile`](uboot:arch/arm/Makefile#L89)).
@@ -215,7 +215,7 @@ static const struct udevice_id pl01x_serial_id[] ={
 
 Device tree mà QEMU đưa cho U-Boot mô tả một UART ở `0x9000000` và ghi loại của nó là `arm,pl011`.
 Khi đọc tới mục đó, driver model tìm driver nào có cùng chuỗi trong danh sách của mình, và tìm ra
-`serial_pl01x`. Mục 4.1 và 4.3 nói về device tree và cách ghép này.
+`serial_pl01x`. Chương 4 nói về device tree và cách ghép này.
 
 ## Bản nào được build
 

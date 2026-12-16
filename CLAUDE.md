@@ -135,7 +135,7 @@ Host packages for building U-Boot are listed in `u-boot/doc/build/gcc.rst` and n
    it: commands (the install command from the docs), their output, a `grep` of `.config` for the
    values the text names, `bdinfo`. Show **source code** (C, device tree, assembly, Makefile) only
    when the point needs it **and** the reader can read it by then: C after the source tree is
-   introduced (1.4), assembly after 1.5, device tree syntax after Chapter 4 introduces it, so 1.1-1.3
+   introduced (1.4), assembly after 3.2, device tree syntax after Chapter 4 introduces it, so 1.1-1.3
    show no source code. Otherwise say in one sentence what the code does and link to it. Before 1.4 the link text is plain
    words ("the board code", "the flash driver"), not a function name the reader has not met. Keep
    excerpts short (mark cuts with `...`), with the `uboot:` link next to them. Device tree
@@ -234,7 +234,7 @@ meet something the handbook has not introduced yet.
   order, and "What you can do after this chapter" in plain words. See `intro/index.md`. No figure
   of the path through the sections (dropped 2026-12-13: the sidebar and the opening paragraphs
   already give the order). Add one only if the path branches.
-- Each part ends with an `exercises.md` post (the last post number of the part, e.g. 1.7): a few
+- Each part ends with an `exercises.md` post (the last post number of the part, e.g. 1.6): a few
   tasks on the lab that use several posts, each answer from a real run inside `<details>`.
 - A post written ahead of order gets `draft: true` (dev server only) until its part is reached.
 

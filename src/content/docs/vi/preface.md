@@ -40,17 +40,17 @@ board mà QEMU giả lập.
 
 Sách có mười chương và một phụ lục:
 
-1. Nhập môn: một board khởi động thế nào và U-Boot nằm ở đâu,
-   lab, boot log, cây mã nguồn, đủ assembly ARM để đọc code khởi động, và cách debug.
+1. Nhập môn: một board khởi động thế nào và U-Boot nằm ở đâu, lab, boot log, cây mã nguồn, và
+   cách debug.
 2. Hệ thống build: một cấu hình board trở thành file binary ra sao, và mọi thứ nằm ở đâu trong bộ
    nhớ.
-3. Quy trình boot: code của U-Boot từ lệnh đầu tiên sau reset tới dấu nhắc lệnh. Đây là chương
-   trọng tâm của sách.
+3. Quy trình boot: đủ assembly ARM để đọc code khởi động, rồi code của U-Boot từ lệnh đầu tiên
+   sau reset tới dấu nhắc lệnh. Đây là chương trọng tâm của sách.
 4. Device tree và Driver Model: U-Boot mô tả phần cứng và gắn driver vào nó thế nào.
 5. Code được tổ chức thế nào: các lớp của cây mã nguồn, cách code chung gọi tới code của một board,
    và các quy tắc viết code của U-Boot.
-6. Viết code: một command, một driver, một uclass và một driver trên bus, mỗi thứ kèm test, rồi sửa
-   một lỗi trong code có sẵn.
+6. Viết code: một command, một driver, một uclass và một driver trên bus, mỗi thứ kèm test, các
+   clock, reset và GPIO mà driver cần, rồi sửa một lỗi trong code có sẵn.
 7. Boot hệ điều hành: image đến từ đâu, kernel được khởi động thế nào, và cách thay đổi cách một
    board boot.
 8. SPL: SPL (Secondary Program Loader), tầng khởi động nhỏ đầu tiên mà một số chip cần, và cách nó

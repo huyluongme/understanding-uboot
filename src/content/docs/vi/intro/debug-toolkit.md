@@ -2,10 +2,10 @@
 draft: true
 title: "Bộ công cụ debug: GDB, QEMU và debug UART"
 description: Đọc báo cáo crash, tìm hàm gọi bằng GDB, chạy từng lệnh trong code khởi động, in ra trước khi có console, và log exception của QEMU.
-post: "1.6"
+post: "1.5"
 uboot_version: v2026.10
 sidebar:
-  order: 6
+  order: 5
 ---
 
 Boot `qemu_arm64` như ở [bài 1.2](/understanding-uboot/vi/intro/lab-setup/), dừng ở prompt, rồi đọc
@@ -34,14 +34,14 @@ U-Boot 2026.10 (Dec 06 2026 - 16:47:36 +0700)
 
 Sau đó U-Boot boot lại từ đầu. Trên arm64, một con trỏ hỏng ở bất kỳ đâu trong U-Boot cũng kết thúc
 y như vậy. Bài này đọc báo cáo đó, tìm ra dòng code gây lỗi và các hàm đã gọi tới nó, rồi chuyển
-sang trường hợp khó hơn mà [bài 1.5](/understanding-uboot/vi/intro/armv8-primer/) đã nhắc: code chạy
+sang trường hợp khó hơn mà [bài 3.2](/understanding-uboot/vi/boot-flow/armv7-primer/) đã nhắc: code chạy
 trước khi có console, lúc U-Boot có khi không in nổi một báo cáo nào.
 
 ## Đọc báo cáo
 
 Lệnh load thất bại, nên CPU nhận một synchronous exception: exception do chính lệnh đang chạy gây
 ra, khác với interrupt. CPU nhảy tới entry dành cho loại exception đó trong bảng vector mà
-`VBAR_EL1` trỏ tới (bài 1.5). Entry này
+`VBAR_EL1` trỏ tới (bài 3.2). Entry này
 ([exceptions.S](uboot:arch/arm/cpu/armv8/exceptions.S#L143-L147)) đẩy `x0`–`x30` và ba thanh ghi
 hệ thống lên stack, theo bố cục của một `struct pt_regs`
 ([`_exception_entry`](uboot:arch/arm/cpu/armv8/exceptions.S#L48-L63) và
@@ -126,7 +126,7 @@ Bốn word này khớp với phần cuối dòng `Code:`, vậy là đúng file 
 `hexdump_line()` đã gọi những hàm khác rồi. Địa chỉ nó sẽ quay về nằm trên stack.
 
 Nằm chỗ nào trên stack thì do quy ước. Một hàm do GCC biên dịch mà có gọi hàm khác sẽ mở đầu bằng
-`stp x29, x30, [sp, #-N]!` và `mov x29, sp`, như bài 1.5 đã thấy ở `board_init_f()`. Sau hai lệnh
+`stp x29, x30, [sp, #-N]!` và `mov x29, sp`, như bài 3.2 đã thấy ở `board_init_f()`. Sau hai lệnh
 đó, `x29` trỏ tới một frame record 16 byte: `x29` của hàm gọi, rồi tới địa chỉ trả về của chính hàm
 này. Mỗi record trỏ về record trước nó, nên các record tạo thành một danh sách liên kết chạy dọc
 stack, và báo cáo cho ta đầu danh sách: `x29` là `0x7e32dbb0`.
@@ -195,7 +195,7 @@ về cũ đã gặp ở bài 1.2: `_main` tới `board_init_r()` bằng `b`, nê
 lại từ lệnh `bl` cuối cùng. Record kế tiếp nằm ở `0xf0`, và thứ vòng lặp đọc được ở đó không phải
 địa chỉ trả về mà là hai lệnh trong flash, `aa1e03fd` (`mov x29, x30`) và `d5380000`
 (`mrs x0, midr_el1`), phần đầu của `apply_core_errata` ở `0xf8`. `0xf0` là giá trị mà
-`lowlevel_init` để lại trong `x29`, đúng cái bài 1.5 thấy khi GDB dừng ở `board_init_f()`.
+`lowlevel_init` để lại trong `x29`, đúng cái bài 3.2 thấy khi GDB dừng ở `board_init_f()`.
 [`_main`](uboot:arch/arm/lib/crt0_64.S#L67-L178) không bao giờ ghi vào `x29`, nên các hàm C đầu
 tiên lưu giá trị sót lại đó làm frame của hàm gọi. Danh sách không có dấu kết thúc; thứ gì lần theo
 nó cũng phải tự biết dừng, như biến đếm trong vòng lặp trên.
@@ -222,7 +222,7 @@ save_boot_params () at ../arch/arm/cpu/armv8/start.S:390
 => 0x174 <save_boot_params>:	adrp	x9, 0x137000 <_u_boot_list_2_ut_lib_2_lib_test_alist_get+8>
 ```
 
-Cái tên sau `0x137000` không có nghĩa gì. `adrp` cho ra địa chỉ của một trang 4 KiB (bài 1.5), và
+Cái tên sau `0x137000` không có nghĩa gì. `adrp` cho ra địa chỉ của một trang 4 KiB (bài 3.2), và
 GDB gọi tên mọi địa chỉ theo symbol gần nhất bên dưới nó. `x/6i $pc` disassemble trước vài lệnh mà
 không chạy gì, còn `layout asm` (hoặc `layout split`, có thêm mã nguồn ở trên) hiện code trong một
 cửa sổ chạy theo `pc`.
@@ -273,7 +273,7 @@ pie_fixup_done () at ../arch/arm/cpu/armv8/start.S:175
 `objdump` in cùng những byte đó thành `.word 0x00000000`, vì file ELF có mapping symbol đánh dấu chỗ
 bắt đầu dữ liệu và chỗ code tiếp tục (`readelf -s` liệt kê `$d` ở `0x8` và `$x` ở `0x28`). `x/i` của
 GDB bỏ qua chúng. Gặp một lệnh `udf` giữa một hàm trong GDB thì nhiều khả năng đó là literal pool
-hoặc một word dữ liệu, giống những word bài 1.5 đã thấy sau `_main`.
+hoặc một word dữ liệu, giống những word bài 3.2 đã thấy sau `_main`.
 
 Sang tới code C thì GDB có thông tin unwind và `bt` chạy được, kể cả qua những hàm đã bị `-Os`
 inline. Đặt breakpoint ở `initf_dm` trong bản build mặc định:
@@ -441,7 +441,7 @@ Taking exception 4 [Data Abort] on CPU 0
 
 Exception đầu tiên là của chúng ta. `ELR 0x311b8` là dòng mới thêm trong `board_init_f()`, và mã
 trạng thái lỗi là `0x10`, một external abort (`ESR_ELx_FSC_EXTABT`), không phải translation fault:
-trước relocation MMU còn tắt (`SCTLR_EL1` ở bài 1.5), nên không có gì dịch địa chỉ cả, lần đọc đi
+trước relocation MMU còn tắt (`SCTLR_EL1` ở bài 3.2), nên không có gì dịch địa chỉ cả, lần đọc đi
 thẳng ra bus, và ở đó không có gì trả lời. CPU nhảy tới bảng vector trong flash, `0x2800 + 0x200`.
 
 Exception thứ hai, và mọi exception sau đó, là handler tự hỏng. Mã `0x21` là alignment fault, ở địa
@@ -483,7 +483,7 @@ Việc đầu tiên `do_sync()` làm là gọi
 giữ một bản sao con trỏ `gd` trong biến static `efi_gd`, vì một chương trình UEFI do U-Boot
 chạy có thể dùng `x18` cho việc riêng của nó; nếu `efi_gd` khác NULL, hàm này đặt nó trở lại vào
 `x18`. Ở đây nó chứa `0x403`, nên `gd` thành `0x403`. Lệnh `printf()` ở dòng kế tiếp đi tới `puts()`,
-hàm này đọc `gd->flags` ở `x18 + 64` (offset đã gặp ở bài 1.5), tức là từ `0x443`. Đó là một lần
+hàm này đọc `gd->flags` ở `x18 + 64` (offset đã gặp ở bài 3.2), tức là từ `0x443`. Đó là một lần
 load 8 byte từ một địa chỉ không chia hết cho 8. Khi MMU tắt, CPU coi mọi truy cập dữ liệu là truy
 cập device memory, và truy cập không căn chỉnh (unaligned) vào device memory luôn bị lỗi. Lỗi đó lại
 đi vào `do_sync()`, hàm lại đặt `x18` thành `0x403`, cứ thế mãi, mỗi lần lại lún sâu thêm xuống
@@ -493,8 +493,8 @@ Lúc này `efi_gd` lẽ ra phải là NULL.
 [`efi_save_gd()`](uboot:lib/efi_loader/efi_boottime.c#L136-L150) chỉ gán nó sau relocation, và
 comment của hàm cũng nói vậy. Nhưng trước relocation, BSS, nơi chứa các biến static được khởi tạo
 bằng 0 như `efi_gd`, còn chưa được xóa (`_main` xóa nó ngay trước `board_init_r()`, chính vòng lặp
-bài 1.5 đã đọc). Trên bản build này, địa chỉ của BSS còn trùng với `.rela.dyn`, bảng các chỗ cần sửa
-mà relocation áp lên image (bài 2.3 và 3.5): trong `build-dbg/System.map`, `__bss_start` và
+bài 3.2 đã đọc). Trên bản build này, địa chỉ của BSS còn trùng với `.rela.dyn`, bảng các chỗ cần sửa
+mà relocation áp lên image (bài 2.3 và 3.6): trong `build-dbg/System.map`, `__bss_start` và
 `__rel_dyn_start` đều là `0x140680`, còn `efi_gd` ở `0x14b4e8`. Tám byte ở địa chỉ đó trong
 `u-boot.bin` thuộc về một mục trong bảng, và giá trị của chúng là `0x403`, tức 1027, mã loại của các
 mục `R_AARCH64_RELATIVE`, đúng con số mà `start.S` đem ra so sánh
@@ -532,5 +532,5 @@ toàn, debug UART thường là thứ đầu tiên cần làm cho chạy đượ
 
 Muốn biết thêm về GDB với U-Boot, kể cả debug qua JTAG (cổng debug phần cứng của
 chip, tên lấy từ Joint Test Action Group) trên phần cứng thật bằng OpenOCD (Open On-Chip Debugger), xem
-[`doc/develop/gdb.rst`](uboot:doc/develop/gdb.rst). Bài 1.7 có hai bài tập dùng bài này và các bài
+[`doc/develop/gdb.rst`](uboot:doc/develop/gdb.rst). Bài 1.6 có hai bài tập dùng bài này và các bài
 trước; sau đó Phần 2 bắt đầu với build system, mở đầu bằng Kconfig và những option đã dùng ở đây.

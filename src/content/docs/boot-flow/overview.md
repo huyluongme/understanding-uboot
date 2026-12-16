@@ -79,7 +79,7 @@ so the board simply puts the initial stack at `0x40200000`
 `gd` is how the early phase gets around the missing globals. It is a single structure,
 `struct global_data`, and on arm64 its address is kept in register `x18` ([`doc/develop/global_data.rst`](uboot:doc/develop/global_data.rst#L13-L20)). Anything
 `board_init_f()` learns and needs to pass on, such as the RAM size, the baud rate, the device
-tree address or the relocation address, goes into `gd`. Post 3.3 looks at it and at the early
+tree address or the relocation address, goes into `gd`. Post 3.4 looks at it and at the early
 `malloc()` in detail.
 
 `board_init_f()` itself is short: it sets up `gd->flags` and calls
@@ -100,7 +100,7 @@ With the RAM size known, the second half of the list
 a slice off the top and moves a pointer down: page tables, the frame buffer, the U-Boot image
 itself ([`reserve_uboot()`](uboot:common/board_f.c#L494-L522)), the `malloc()` heap, the board
 info, the new `gd`, a copy of the device tree, and finally the stack. Nothing is copied yet; this
-is arithmetic on addresses stored in `gd`. Post 3.4 walks through it.
+is arithmetic on addresses stored in `gd`. Post 3.5 walks through it.
 
 ## Relocation
 
@@ -120,7 +120,7 @@ stored at that place. That second step is what makes the copy usable. Code that 
 through PC-relative instructions works at any address, but pointers stored in memory, such as
 function pointers in a driver's operations table or the address of a string in an initialised
 array, hold link-time addresses. The linker records where each such pointer is, and
-`relocate_code` uses that list to fix them. Post 3.5 covers the details.
+`relocate_code` uses that list to fix them. Post 3.6 covers the details.
 
 `_main` sets the link register before the call so that `relocate_code` "returns" into the new
 copy rather than the old one. The comment puts it as "we'll return 'here' but relocated"
@@ -171,7 +171,7 @@ as in the early phase, and longer on features: the full `malloc()` heap (the boo
 `using memory 0x7e44f000-0x7f48f000 for malloc()`), storage, the environment, the console as a
 device, the network. Its last entry is
 [`run_main_loop()`](uboot:common/board_r.c#L570-L586), which calls `main_loop()` in an endless
-loop: autoboot, then the command line. Posts 3.6 and 3.7 cover this half.
+loop: autoboot, then the command line. Posts 3.7 and 3.8 cover this half.
 
 ## The same names elsewhere
 

@@ -365,7 +365,7 @@ $ gdb-multiarch build-qemu_arm/u-boot
 The CPU is stopped at address 0, where U-Boot starts. The function name on the last line is
 wrong, and the note below explains why.
 
-Set a breakpoint on `board_init_f()`, the function that starts setting up the board (Section 3.4
+Set a breakpoint on `board_init_f()`, the function that starts setting up the board (Section 3.5
 covers it), and let the CPU run:
 
 ```
@@ -409,7 +409,7 @@ Breakpoint 1 at 0x2b150: file ../common/board_r.c, line 100.
 GDB does not stop, and U-Boot runs on to the prompt in the QEMU terminal. The address `0x2b150`
 comes from the ELF file and is where `board_init_r()` sits in flash. By the time the function runs,
 U-Boot has moved to its copy in RAM, `reloc off` bytes higher (`0x7f6c6000`, the number `bdinfo`
-printed above). The CPU never reaches `0x2b150`, so the breakpoint never hits. Section 1.6 shows
+printed above). The CPU never reaches `0x2b150`, so the breakpoint never hits. Section 1.5 shows
 how to tell GDB the new addresses.
 
 :::tip[Key points]

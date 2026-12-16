@@ -2,10 +2,10 @@
 draft: true
 title: Bài tập
 description: Hai bài tập trên qemu_arm64 dùng những gì Phần 1 đã dạy, kèm đáp án.
-post: "1.7"
+post: "1.6"
 uboot_version: v2026.10
 sidebar:
-  order: 7
+  order: 6
 ---
 
 Hai bài tập trên `qemu_arm64`. Mỗi bài dùng kiến thức của vài bài trong Phần 1, nên hãy làm sau bài
@@ -13,13 +13,13 @@ Hai bài tập trên `qemu_arm64`. Mỗi bài dùng kiến thức của vài bà
 
 ## Một lệnh ghi gây crash
 
-Ở prompt, ghi vào chính địa chỉ mà bài 1.6 đã đọc:
+Ở prompt, ghi vào chính địa chỉ mà bài 1.5 đã đọc:
 
 ```
 => mw.l 0x5000000000 0
 ```
 
-Trước khi xem kỹ báo cáo, hãy đoán `esr` sẽ khác với ở bài 1.6 thế nào và vì sao. Sau đó tìm hàm,
+Trước khi xem kỹ báo cáo, hãy đoán `esr` sẽ khác với ở bài 1.5 thế nào và vì sao. Sau đó tìm hàm,
 dòng code và lệnh gây lỗi, rồi đối chiếu với dòng `Code:`.
 
 <details>
@@ -77,7 +77,7 @@ $2 = 0x0
 ```
 
 Đây là một trong các init call mà `board_init_f()` chạy, và đã được inline vào hàm đó giống
-`initf_dm()` ở bài 1.6. U-Boot chưa relocate: `pc` là một địa chỉ link trong flash, breakpoint vẫn
+`initf_dm()` ở bài 1.5. U-Boot chưa relocate: `pc` là một địa chỉ link trong flash, breakpoint vẫn
 trúng dù chưa nạp symbol ở offset nào, và `GD_FLG_RELOC` (bit 0) chưa được bật.
 
 </details>

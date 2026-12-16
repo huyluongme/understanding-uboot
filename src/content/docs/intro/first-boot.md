@@ -52,7 +52,7 @@ QEMU puts a device tree at the start of RAM, and the
 is 1 GiB because the QEMU command has `-m 1G`.
 
 U-Boot then copies itself near the top of RAM, the relocation from Section 1.1. That step prints
-nothing, and every later line comes from the copy in RAM. Section 3.5 explains how the copy works.
+nothing, and every later line comes from the copy in RAM. Section 3.6 explains how the copy works.
 
 `using memory ... for malloc()` gives the range of the heap, the memory U-Boot hands out as it
 runs. It ends at `0x7f6c6000`, where U-Boot's copy starts. Most boards do not print this line.
@@ -369,7 +369,7 @@ are little-endian, and `md.l` puts them back together into the number that was w
 
 The value written to RAM is there, and the flash is unchanged. Flash is written by sending commands
 to the flash chip, the way `saveenv` did above, and a plain write does not change it. The four words
-at `0x00000000` are the first four instructions the CPU runs after reset. Section 1.5 reads them.
+at `0x00000000` are the first four instructions the CPU runs after reset. Section 3.2 reads them.
 
 `flinfo` shows the two flash banks, sector by sector (trimmed):
 

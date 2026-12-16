@@ -10,30 +10,52 @@ numbers. Decision entries dated before 2026-12-10 below keep the old 0-based num
 
 *Understanding U-Boot* by Huy D. Luong is live at https://huyluongme.github.io/understanding-uboot/
 (once this session's work is pushed) with the title page, the Preface, the Chapter 1 overview, 1.1
-1.2, 1.3 and 1.4 (EN and VI). The ten-chapter plan is in the roadmap. 1.5-1.7 are still `draft: true` in the
+1.2, 1.3 and 1.4 (EN and VI). The ten-chapter plan is in the roadmap. 1.5-1.6 are still `draft: true` in the
 older style and are rewritten one per session, every other chapter is hidden. Lab (`u-boot/` at
 v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), Vale
 (`npm run check`) and the PDF prototype (`npm run book`) are set up.
 
 ## Next
 
-1. [A] 1.5 "Just enough Armv7" (tier A, xhigh, rename the old `armv8-primer.md`), then 1.6 and
-   1.7, one section per session. 1.6 must cover reloading GDB symbols after relocation
+1. Owner rereads every published page (title page, Preface, Chapter 1 overview, 1.1-1.4, EN
+   and VI). Fix whatever the owner reports first. If nothing needs fixing, go on to item 2.
+2. [B] 1.5 Debug toolkit, then 1.6 Exercises, one section per session. 1.5 must cover reloading GDB symbols after relocation
    (`add-symbol-file u-boot -o <reloc off>`, `delete` old breakpoints): 1.2 points there and shows
    the `board_init_r` breakpoint that never hits (`.claude/lab/lab-setup-gdb-reloc.txt`). Then the
    Chapter 1 index if anything changed.
-2. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
+3. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
    "chapter/section" wording in CLAUDE.md, the glossary and `.claude/commands/`.
-3. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
-4. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
+4. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
+5. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
    (needs `gcc-arm-linux-gnueabi` and `gcc-arm-none-eabi` installed to check in the lab).
 
 ## Waiting on the owner
 
-- Nothing.
+- A reread of all published pages (EN and VI). Next step depends on what the owner finds.
 
 
 ## Decisions
+
+- 2026-12-16: **Roadmap review** (owner agreed to all but upstream patches). 3.1 and 3.2 swapped:
+  3.1 is the big picture (`boot-flow/overview.md`), 3.2 the Armv7 primer, right before 3.3 uses
+  it (all "Section 3.1" references to the primer are now 3.2, CLAUDE.md "assembly after 3.2").
+  Old 4.1 split into 4.1 "Reading a device tree" and 4.2 "Device tree in U-Boot", DM sections are
+  4.3/4.4, exercises 4.5 (1.4 now says "Chapter 4" instead of section numbers). New 6.5 "What a
+  driver asks for: clocks, resets, GPIOs, regulators" (sandbox), fixing-a-bug 6.6, exercises 6.7.
+  Roadmap notes the boundaries 3.8/5.2 and 2.3/5.2/6.2. Sending patches upstream is not covered
+  (owner has not done it). 46 sections, six appendix pages.
+
+- 2026-12-16: **Armv7 primer moved from 1.5 to 3.1** (owner). Chapter 2 needs no assembly, so the
+  reader now learns it right before Chapter 3 uses it, and Chapter 1 is run, read, find, debug.
+  Chapter 1: 1.5 Debug toolkit, 1.6 Exercises. Chapter 3: 3.1 Armv7 primer, old 3.1-3.9 became
+  3.2-3.10. Files: `intro/armv8-primer.md` -> `boot-flow/armv7-primer.md` (EN+VI, old ARMv8 draft,
+  still to rewrite), figure script -> `armv7-primer.py`, frontmatter of debug-toolkit, exercises,
+  overview renumbered. Every "Section/Mục/post/bài N.N" reference was renumbered on all pages
+  (published: 1.1 -> 3.6, 1.2 -> 3.5 and 1.5, 1.3 -> 3.6 and 3.1, 1.4 -> 3.1, Chapter 1 opener ->
+  1.6). Chapter 1 opener and the Preface's chapter list no longer promise assembly in Chapter 1,
+  Chapter 3's list starts with the primer. CLAUDE.md: "assembly after 3.1", exercises "e.g. 1.6".
+  The Preface's numbering example (3.6.2) is unchanged. 1.5 explains `pc`/`lr` in one sentence for
+  crash reports, stepping through start-up assembly goes to 3.3.
 
 - 2026-12-16: **1.4 approved and published** (owner). `draft: true` dropped (EN+VI), roadmap
   done/done, "Section 1.4"/"Mục 1.4" in 1.3 is a link now, and 1.4 links back to 1.3.

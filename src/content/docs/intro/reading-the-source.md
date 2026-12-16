@@ -69,7 +69,7 @@ CONFIG_DEFAULT_DEVICE_TREE="sun8i-h3-orangepi-pc"
 ```
 
 - `SYS_ARCH` and `SYS_CPU` select `arch/arm/` and `arch/arm/cpu/armv7/`, the code for every Armv7
-  CPU. The first instructions U-Boot runs are in `arch/arm/cpu/armv7/start.S`, which Section 1.5
+  CPU. The first instructions U-Boot runs are in `arch/arm/cpu/armv7/start.S`, which Section 3.2
   reads.
 - `SYS_SOC` is `sunxi`, the name U-Boot uses for Allwinner chips, and with it comes
   `arch/arm/mach-sunxi/`, the code shared by all Allwinner SoCs, such as their clocks and DRAM
@@ -216,7 +216,7 @@ static const struct udevice_id pl01x_serial_id[] ={
 
 The device tree that QEMU hands to U-Boot describes a UART at `0x9000000` and gives its type as
 `arm,pl011`. When the driver model reads that entry, it looks for a driver whose list holds the
-same string and finds `serial_pl01x`. Sections 4.1 and 4.3 cover device trees and this matching.
+same string and finds `serial_pl01x`. Chapter 4 covers device trees and this matching.
 
 ## Which copy is yours
 

@@ -1,4 +1,4 @@
-# Generates the inline SVG figure for post 3.1 (boot-flow/overview). Usage: overview.py <en|vi>
+# Generates the inline SVG figure for post 3.2 (boot-flow/overview). Usage: overview.py <en|vi>
 # Values: qemu_arm64 at v2026.10, -m 1G, read from gd with GDB at relocate_code
 # (.claude/lab/overview-gdb.txt) and from bdinfo (.claude/lab/qemu-bdinfo.txt).
 import sys
