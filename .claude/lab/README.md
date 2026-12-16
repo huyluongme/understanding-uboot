@@ -139,3 +139,17 @@ Facts noted for later posts (verified in this run):
 - 1.3 endianness (2026-12-14): `md.b 0x40000000 8` gives `d0 0d fe ed 00 10 00 00`, `md.l 0x40000000 2` gives `edfe0dd0 00001000`.
 - `mw.l 0x42000000 0x12345678` then `md.b 0x42000000 4` gives `78 56 34 12` (CPU writes little-endian). libfdt reads with fdt32_to_cpu = be32_to_cpu (include/linux/libfdt_env.h:22).
 - orangepi_pc on QEMU (2026-12-14): `saveenv` gives "Saving Environment to FAT... Unable to use mmc 0:0... Failed (1)" (sd.img has no partitions), `flinfo` is "Unknown command". Boot log: preboot `usb start` finds 8 buses (usb@1c1a000 ... usb@1c1d400), 0 storage devices. bootcmd is `run distro_bootcmd` (not bootflow).
+
+- Section 1.4 (2026-12-16). `reading-source-qemu.txt`: `help md`, `md.l 0x40000000 4` then an empty
+  line (md repeats from 0x40000010), `dm tree` (serial_pl01x row). Source facts at v2026.10:
+  `git grep -n "Warning - bad CRC" -- '*.c'` finds nothing, `"using default environment"` finds
+  env/common.c:393 (env_set_default) and tools/env/fw_env.c; `'"memory display"'` -> cmd/mem.c:1317;
+  `U_BOOT_DRIVER(serial_pl01x)` -> drivers/serial/serial_pl01x.c:416, of_match list at :371-375.
+  `git grep "^int dram_init(void)" -- '*.c' | wc -l` = 330 (246 board/, 83 arch/, 1 drivers/,
+  324 files). drivers/serial/ has 55 .c; qemu_arm builds serial-uclass + serial_pl01x, orangepi_pc
+  serial-uclass + ns16550. u-boot.map: dram_init at 0x00002ad8 size 0x20 (qemu-arm.o) and
+  0x4a002818 size 0x36 (board/sunxi/board.o). .config set options: 529 (qemu_arm), 563
+  (orangepi_pc), defconfigs 72 and 16 lines. 178 defconfigs with ARCH_SUNXI=y. Compile database
+  for qemu_arm (`gen_compile_commands.py -d build-qemu_arm -o <scratch>`): 522 entries, 500 C,
+  22 .S; the tree has 6851 .c files. doc/usage/cmd/ has 121 pages. HELP_Q is ", .q" only when
+  __LP64__ (include/compiler.h:149-153).

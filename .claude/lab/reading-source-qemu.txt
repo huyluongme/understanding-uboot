@@ -1,0 +1,87 @@
+
+
+U-Boot 2026.10 (Dec 13 2026 - 21:38:29 +0700)
+
+DRAM:  1 GiB
+using memory 0x7e686000-0x7f6c6000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...*** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+[?25h
+[2KHit any key to stop autoboot: 2[2KHit any key to stop autoboot: 0
+=> help md
+md - memory display
+
+Usage:
+md [.b, .w, .l] address [# of objects]
+=> md.l 0x40000000 4
+40000000: edfe0dd0 00001000 40000000 841b0000  ...........@....
+=> 
+40000010: 30000000 11000000 10000000 00000000  ...0............
+=> dm tree
+ Class     Seq    Probed  Driver                Name
+-----------------------------------------------------------
+ root          0  [ + ]   root_driver           root_driver
+ rsa_mod_ex    0  [   ]   mod_exp_sw            |-- mod_exp_sw
+ firmware      0  [   ]   psci                  |-- psci
+ sysreset      0  [   ]   psci-sysreset         |   `-- psci-sysreset
+ simple_bus    0  [   ]   simple_bus            |-- platform-bus@c000000
+ qfw           0  [ + ]   qfw_mmio              |-- fw-cfg@9020000
+ bootdev       0  [   ]   qfw_bootdev           |   `-- fw-cfg@9020000.bootdev
+ virtio        0  [   ]   virtio-mmio           |-- virtio_mmio@a000000
+ virtio        1  [   ]   virtio-mmio           |-- virtio_mmio@a000200
+ virtio        2  [   ]   virtio-mmio           |-- virtio_mmio@a000400
+ virtio        3  [   ]   virtio-mmio           |-- virtio_mmio@a000600
+ virtio        4  [   ]   virtio-mmio           |-- virtio_mmio@a000800
+ virtio        5  [   ]   virtio-mmio           |-- virtio_mmio@a000a00
+ virtio        6  [   ]   virtio-mmio           |-- virtio_mmio@a000c00
+ virtio        7  [   ]   virtio-mmio           |-- virtio_mmio@a000e00
+ virtio        8  [   ]   virtio-mmio           |-- virtio_mmio@a001000
+ virtio        9  [   ]   virtio-mmio           |-- virtio_mmio@a001200
+ virtio       10  [   ]   virtio-mmio           |-- virtio_mmio@a001400
+ virtio       11  [   ]   virtio-mmio           |-- virtio_mmio@a001600
+ virtio       12  [   ]   virtio-mmio           |-- virtio_mmio@a001800
+ virtio       13  [   ]   virtio-mmio           |-- virtio_mmio@a001a00
+ virtio       14  [   ]   virtio-mmio           |-- virtio_mmio@a001c00
+ virtio       15  [   ]   virtio-mmio           |-- virtio_mmio@a001e00
+ virtio       16  [   ]   virtio-mmio           |-- virtio_mmio@a002000
+ virtio       17  [   ]   virtio-mmio           |-- virtio_mmio@a002200
+ virtio       18  [   ]   virtio-mmio           |-- virtio_mmio@a002400
+ virtio       19  [   ]   virtio-mmio           |-- virtio_mmio@a002600
+ virtio       20  [   ]   virtio-mmio           |-- virtio_mmio@a002800
+ virtio       21  [   ]   virtio-mmio           |-- virtio_mmio@a002a00
+ virtio       22  [   ]   virtio-mmio           |-- virtio_mmio@a002c00
+ virtio       23  [   ]   virtio-mmio           |-- virtio_mmio@a002e00
+ virtio       24  [   ]   virtio-mmio           |-- virtio_mmio@a003000
+ virtio       25  [   ]   virtio-mmio           |-- virtio_mmio@a003200
+ virtio       26  [   ]   virtio-mmio           |-- virtio_mmio@a003400
+ virtio       27  [   ]   virtio-mmio           |-- virtio_mmio@a003600
+ virtio       28  [   ]   virtio-mmio           |-- virtio_mmio@a003800
+ virtio       29  [   ]   virtio-mmio           |-- virtio_mmio@a003a00
+ virtio       30  [   ]   virtio-mmio           |-- virtio_mmio@a003c00
+ virtio       31  [   ]   virtio-mmio           |-- virtio_mmio@a003e00
+ pci           0  [ + ]   pci_generic_ecam      |-- pcie@10000000
+ pci_generi    0  [   ]   pci_generic_drv       |   |-- pci_0:0.0
+ virtio       32  [ + ]   virtio-pci.l          |   `-- virtio-pci.l#0
+ ethernet      0  [ + ]   virtio-net            |       `-- virtio-net#32
+ bootdev       1  [   ]   eth_bootdev           |           `-- virtio-net#32.bootdev
+ rtc           0  [   ]   rtc-pl031             |-- pl031@9010000
+ serial        0  [ + ]   serial_pl01x          |-- pl011@9000000
+ mtd           0  [ + ]   cfi_flash             |-- flash@0
+ bootstd       0  [   ]   bootstd_drv           |-- bootstd
+ bootmeth      0  [   ]   bootmeth_extlinux     |   |-- extlinux
+ bootmeth      1  [   ]   bootmeth_script       |   |-- script
+ bootmeth      2  [   ]   bootmeth_efi_mgr      |   |-- efi_mgr
+ bootmeth      3  [   ]   bootmeth_efi          |   |-- efi
+ bootmeth      4  [   ]   bootmeth_qfw          |   |-- qfw
+ bootmeth      5  [   ]   bootmeth_pxe          |   |-- pxe
+ bootmeth      6  [   ]   vbe_simple            |   `-- vbe_simple
+ efi           0  [   ]   EFI block driver      `-- efi
+=> QEMU: Terminated
+

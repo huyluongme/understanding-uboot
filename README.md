@@ -1,7 +1,7 @@
 # Understanding U-Boot
 
 A book on how U-Boot's code works and how to write and change it, in English and Vietnamese,
-by Huy D. Luong (Lương Đức Huy).
+by Huy D. Luong (Lương Đức Huy). Co-written with Claude, an AI model by Anthropic.
 
 Read it at **https://huyluongme.github.io/understanding-uboot/**
 

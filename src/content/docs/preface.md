@@ -99,7 +99,7 @@ but line numbers and addresses will differ.
 
 ## Feedback
 
-If you find a mistake, please open an issue on
+I co-wrote this book with Claude, an AI model by Anthropic. If you find a mistake, please open an issue on
 [GitHub](https://github.com/huyluongme/understanding-uboot).
 
 <p class="preface-signature">Huy D. Luong<br>December 2026</p>

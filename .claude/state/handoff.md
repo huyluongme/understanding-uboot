@@ -1,6 +1,6 @@
 # Handoff
 
-_Last updated: 2026-12-14 (1.3 approved and published, EN+VI)_
+_Last updated: 2026-12-16 (1.4 rewritten, EN+VI draft, waiting for the owner's review)_
 
 **Numbering changed on 2026-12-10:** parts and posts now count from 1 (old Part 0 = Part 1, old
 post 0.1 = 1.1, old 2.6 = 3.6, …). The roadmap, all pages, CLAUDE.md and the commands use the new
@@ -17,23 +17,53 @@ v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), V
 
 ## Next
 
-1. [B] Then 1.4-1.7 the same way, one section per session. 1.5 becomes "Just enough Armv7" and is
+1. [B] Owner reviews 1.4 (EN+VI, `draft: true`). On approval: drop `draft: true`, roadmap
+   done/done, turn "Section 1.4"/"Mục 1.4" in 1.3 into a link.
+2. [B] Then 1.5-1.7 the same way, one section per session. 1.5 becomes "Just enough Armv7" and is
    tier [A] (xhigh). 1.6 must cover reloading GDB symbols after relocation
    (`add-symbol-file u-boot -o <reloc off>`, `delete` old breakpoints): 1.2 points there and shows
    the `board_init_r` breakpoint that never hits (`.claude/lab/lab-setup-gdb-reloc.txt`). Then the
    Chapter 1 index if anything changed.
-2. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
+3. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
    "chapter/section" wording in CLAUDE.md, the glossary and `.claude/commands/`.
-3. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
-4. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
+4. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
+5. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
    (needs `gcc-arm-linux-gnueabi` and `gcc-arm-none-eabi` installed to check in the lab).
 
 ## Waiting on the owner
 
-- Nothing.
+- Review of 1.4 (EN+VI) on the dev server: `npm run dev`, /understanding-uboot/intro/reading-the-source/.
 
 
 ## Decisions
+
+- 2026-12-16: **AI disclosure** (owner): Claude is not named as author, the byline stays Huy D.
+  Luong. One sentence says the book was co-written with Claude: on the copyright block of the
+  title page ("Co-written with Claude, an AI model by Anthropic." / "Viết chung với Claude, một mô
+  hình AI của Anthropic."), at the start of the Preface's Feedback section ("I co-wrote this book
+  with Claude, ..." / "Tôi viết cuốn sách này chung với Claude, ...") and in README.md. Kept short
+  on purpose (owner): no section on the process.
+
+- 2026-12-16: **Legacy (pre-driver-model) code** (owner asked whether the book should handle it,
+  since vendor trees still use it). Decided: no parallel "old U-Boot" track. Legacy that is still
+  in mainline v2026.10 is taught where it shows up, from the lab: SPL without DM on `orangepi_pc`
+  (Chapter 8, 403/545 SPL defconfigs lack `SPL_DM`), `distro_bootcmd` next to standard boot (7.5),
+  how drivers worked before DM and how to tell which kind a build uses (4.2). New appendix A.6
+  "Reading an older or vendor U-Boot": old-to-new table and dating a vendor tree with
+  `git log`/`git blame` on mainline, no vendor tree followed. Notes are in the roadmap under
+  Chapters 4, 7 and 8. 1.4 is unchanged.
+
+- 2026-12-16: **1.4 rewritten** on `qemu_arm` and `orangepi_pc` (was qemu_arm64), EN and VI,
+  `draft: true`, prose about 1,700 words (EN), Vale clean. First section allowed to show C: the
+  `env_set_default()` printf, `U_BOOT_CMD(md, ...)`, the start of `U_BOOT_DRIVER(serial_pl01x)` and
+  its `pl01x_serial_id` table. No device tree syntax (the old `fdt print` block and the
+  orangepi-pc.dts excerpt were dropped, one sentence each instead). Sections: the top level, what
+  one board uses (defconfig -> `.config` grep -> directories), finding the code behind a log line /
+  a command / a device (`git grep`, with the bad CRC line as the format-string example), which copy
+  your build uses (`dram_init` x330, `.o` files, `u-boot.map`, compile database), the docs in
+  `doc/`. Four figures in `.claude/figures/reading-the-source.py` (top, board, find, which).
+  Lab capture `reading-source-qemu.txt` (md repeats on an empty line). Forward references as
+  plain text: 1.5, 2.1, 2.2, 4.1, 4.3, 5.1, 5.2, 6.1, 9.1, Chapter 4.
 
 - 2026-12-14: **1.3 approved and published** (owner). `draft: true` dropped (EN+VI), roadmap
   done/done, "Section 1.3"/"Mục 1.3" in 1.1 and 1.2 are links now.

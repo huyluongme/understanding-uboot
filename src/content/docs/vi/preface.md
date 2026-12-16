@@ -97,7 +97,7 @@ chỉ sẽ khác.
 
 ## Góp ý
 
-Nếu bạn thấy lỗi, hãy mở một issue trên
+Tôi viết cuốn sách này chung với Claude, một mô hình AI của Anthropic. Nếu bạn thấy lỗi, hãy mở một issue trên
 [GitHub](https://github.com/huyluongme/understanding-uboot).
 
 <p class="preface-signature">Lương Đức Huy<br>Tháng 12 năm 2026</p>

@@ -30,7 +30,7 @@ parts. Every section must serve that flow. Topics outside it wait in the backlog
 | 1.1 | what-is-uboot | What U-Boot is and where it sits | - | B | done | done |
 | 1.2 | lab-setup | Setting up the lab: sandbox and QEMU | S V O | B | done | done |
 | 1.3 | first-boot | First boot: reading the log and trying commands | V | B | done | done |
-| 1.4 | reading-the-source | Finding your way around the source | - | B | rewrite | rewrite |
+| 1.4 | reading-the-source | Finding your way around the source | V | B | draft | draft |
 | 1.5 | armv7-primer | Just enough Armv7 to read U-Boot (old page: `armv8-primer.md`, rename it) | V | A | rewrite | rewrite |
 | 1.6 | debug-toolkit | Debug toolkit: GDB, QEMU and the debug UART | V | B | rewrite | rewrite |
 | 1.7 | exercises | Exercises | V | B | rewrite | rewrite |
@@ -70,6 +70,11 @@ session, one section per session. `rewrite` = the old page exists but must be re
 | 4.3 | dm-binding | Binding and probing: before and after relocation, ofnode and the live tree | S | B | todo | todo |
 | 4.4 | exercises | Exercises | S | B | todo | todo |
 
+Legacy code (owner, 2026-12-16): 4.2 adds a short part on how drivers worked before the driver
+model and how to tell which kind a build uses (`CONFIG_DM_*` and `CONFIG_SPL_DM` in `.config`,
+which `.o` files are built, as in 1.4). Facts: `doc/develop/driver-model/migration.rst` still lists
+subsystems as "In progress" past their deadlines, and 166 defconfigs use legacy I2C at v2026.10.
+
 ## Chapter 5: How the code is organised (`code/`)
 
 | ID | Slug | Title | Lab | Tier | EN | VI |
@@ -103,6 +108,10 @@ session, one section per session. `rewrite` = the old page exists but must be re
 | 7.5 | bootstd | Standard boot: bootdev, bootmeth, bootflow | S V | B | todo | todo |
 | 7.6 | exercises | Exercises | V | B | todo | todo |
 
+Legacy code (owner, 2026-12-16): 7.5 also covers `distro_bootcmd`, the older script-based boot
+that `orangepi_pc` still uses (`bootcmd` is `run distro_bootcmd`), next to standard boot. 7.2
+already covers the legacy image format.
+
 ## Chapter 8: SPL (`spl/`)
 
 | ID | Slug | Title | Lab | Tier | EN | VI |
@@ -111,6 +120,12 @@ session, one section per session. `rewrite` = the old page exists but must be re
 | 8.2 | spl-flow | What SPL does at runtime | S O | B | todo | todo |
 | 8.3 | sunxi-dram | Case study: Allwinner H3, from BootROM to DRAM | O | A | todo | todo |
 | 8.4 | exercises | Exercises | O | B | todo | todo |
+
+Legacy code (owner, 2026-12-16): SPL without the driver model is a main topic, not a side note.
+403 of the 545 defconfigs with SPL do not set `CONFIG_SPL_DM`, and `orangepi_pc` is one of them:
+its SPL builds the legacy serial driver (`spl/drivers/serial/serial_ns16550.o`, `serial.o`) and
+legacy I2C (`CONFIG_SPL_SYS_I2C_LEGACY`, `mvtwsi.o`, `i2c_core.o`), which prints
+`Failed to set core voltage!` (seen in 1.1 and 1.2). 8.2 explains it, 8.3 uses it.
 
 ## Chapter 9: Porting a board (`porting/`)
 
@@ -139,6 +154,7 @@ session, one section per session. `rewrite` = the old page exists but must be re
 | A.3 | gd-fields | global_data fields | - | B | todo | todo |
 | A.4 | gdb-recipes | GDB recipes | V | C | todo | todo |
 | A.5 | arm64-tfa | 64-bit Arm and TF-A: BL31, U-Boot as BL33, PSCI from TF-A, OpenSBI in one line. Points to U-Boot's docs (`doc/develop/spl.rst`, `doc/usage/spl_boot.rst`, `doc/board/allwinner/sunxi.rst`, `doc/board/emulation/qemu-arm.rst` "Building (secure)", `doc/usage/fit/multi_spl.rst`). Old 8.4. | - | B | todo | todo |
+| A.6 | older-uboot | Reading an older or vendor U-Boot: legacy drivers vs the driver model, a table from old to new (`#define CONFIG_` in `include/configs/*.h` → Kconfig, pinmux in `board_init()` → device tree, legacy drivers → `U_BOOT_DRIVER`, `distro_bootcmd` → standard boot, legacy image → FIT), and using `git log`/`git blame` on mainline to date a vendor tree. Built only from mainline history, no vendor tree is followed (cannot be checked). Owner, 2026-12-16. | - | B | todo | todo |
 
 ## PDF edition
 
