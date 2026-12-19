@@ -1,0 +1,9 @@
+# -d int log of the same crash (the rest are PSCI calls of the reset)
+Taking exception 4 [Data Abort] on CPU 0
+...from EL1 to EL1
+...with ESR 0x25/0x96000010
+...with DFSR 0x210 DFAR 0x80000000
+Exception return from AArch32 abt to svc PC 0x7f6c61a0
+Taking exception 11 [Hypervisor Call] on CPU 0
+...from EL1 to EL2
+...with ESR 0x12/0x4a000000

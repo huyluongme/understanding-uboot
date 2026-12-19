@@ -1,0 +1,17 @@
+# qemu_arm: md.l 0x80000000 1 at the prompt, captured 2026-12-19 (qemu-arm-run.py)
+=> md.l 0x80000000 1
+data abort
+pc : [<7f75b8b4>]	   lr : [<7f75b830>]
+reloc pc : [<000958b4>]	   lr : [<00095830>]
+sp : 7e564d88  ip : 00000030	 fp : 7e564d90
+r10: 00000000  r9 : 7e685e80	 r8 : 80000000
+r7 : 00000001  r6 : 00000004	 r5 : 7e564e11  r4 : 00000004
+r3 : 7e564e08  r2 : 00000008	 r1 : fffffffe  r0 : 00000009
+Flags: nZCv  IRQs off  FIQs off  Mode SVC_32
+Code: e59d0000 e28dd050 e8bd8df0 e3560004 (05983000) 
+Resetting CPU ...
+
+resetting ...
+
+
+U-Boot 2026.10 (Dec 13 2026 - 21:38:29 +0700)

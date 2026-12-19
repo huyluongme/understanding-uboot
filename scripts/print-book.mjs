@@ -67,9 +67,16 @@ function readPage(html, key, bookKeys, base) {
 	// Web-only parts: heading anchor icons, aside icons.
 	content.querySelectorAll('.sl-anchor-link, .starlight-aside__icon').forEach((e) => e.remove());
 
-	// Code blocks: Expressive Code's line divs become one plain <pre>.
+	// Code blocks: Expressive Code's line divs become one plain <pre>, with the line numbers of a
+	// numbered block and the +/- of a diff (CSS draws those on the site) as text.
 	content.querySelectorAll('.expressive-code').forEach((ec) => {
-		const lines = [...ec.querySelectorAll('.ec-line')].map((l) => l.textContent.replace(/\n$/, ''));
+		const diff = ec.querySelector('.ec-line.ins, .ec-line.del');
+		const lines = [...ec.querySelectorAll('.ec-line')].map((l) => {
+			const sign = l.classList.contains('ins') ? '+ ' : l.classList.contains('del') ? '- ' : '  ';
+			const text = (diff ? sign : '') + (l.querySelector('.code') ?? l).textContent.replace(/\n$/, '');
+			const number = l.querySelector('.gutter .ln')?.textContent.trim();
+			return number ? `${number.padStart(4)}  ${text}` : text;
+		});
 		const pre = doc.createElement('pre');
 		pre.className = lines.length <= 30 ? 'code keep' : 'code';
 		const code = doc.createElement('code');

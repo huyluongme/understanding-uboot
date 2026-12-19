@@ -31,11 +31,10 @@ parts. Every section must serve that flow. Topics outside it wait in the backlog
 | 1.2 | lab-setup | Setting up the lab: sandbox and QEMU | S V O | B | done | done |
 | 1.3 | first-boot | First boot: reading the log and trying commands | V | B | done | done |
 | 1.4 | reading-the-source | Finding your way around the source | V | B | done | done |
-| 1.5 | debug-toolkit | Debug toolkit: GDB, QEMU and the debug UART | V | B | rewrite | rewrite |
+| 1.5 | debug-toolkit | Debug toolkit: GDB, QEMU and the debug UART | V | B | done | done |
 | 1.6 | exercises | Exercises | V | B | rewrite | rewrite |
 
-1.1-1.4 are published. 1.5 and 1.6 are still `draft: true` in the older style (written for
-qemu_arm64) and are rewritten one per session. `rewrite` = the old page exists but must be redone.
+1.1-1.5 are published. 1.6 is still `draft: true` in the older style (written for qemu_arm64) and is rewritten next. `rewrite` = the old page exists but must be redone.
 The Armv7 primer moved to 3.2 (owner, 2026-12-16), right before 3.3 uses it: 1.5 explains `pc` and `lr` in a sentence where
 a crash report needs them, and stepping through start-up assembly moves to 3.3.
 

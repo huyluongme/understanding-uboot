@@ -1,6 +1,6 @@
 ---
 title: Tìm đường trong mã nguồn
-description: Cây mã nguồn U-Boot được sắp xếp thế nào, bản build của một board dùng phần nào, và cách tìm code đằng sau một dòng log, một command hay một device.
+description: Cây mã nguồn U-Boot được sắp xếp thế nào, bản build của một board dùng phần nào, và cách tìm code đằng sau một dòng log, một command hoặc một device.
 post: "1.4"
 uboot_version: v2026.10
 sidebar:
@@ -9,7 +9,7 @@ sidebar:
 
 [Mục 1.3](/understanding-uboot/vi/intro/first-boot/) đã đọc boot log và dẫn link tới code đằng sau một số dòng trong đó. Mục này cho thấy cây
 mã nguồn được sắp xếp thế nào, bản build của một board dùng những phần nào, và cách tự tìm code
-đằng sau một dòng log, một command hay một device. Bạn cần thư mục `u-boot/` và các bản build từ
+đằng sau một dòng log, một command hoặc một device. Bạn cần thư mục `u-boot/` và các bản build từ
 [Mục 1.2](/understanding-uboot/vi/intro/lab-setup/). Mọi lệnh trong mục này đều chạy từ `u-boot/`.
 
 ## Cấp trên cùng
@@ -79,7 +79,7 @@ CONFIG_DEFAULT_DEVICE_TREE="sun8i-h3-orangepi-pc"
 [`config.mk`](uboot:config.mk#L22-L59) đổi các giá trị này thành đường dẫn, và
 [`Makefile`](uboot:Makefile#L1124) ở cấp trên cùng thêm thư mục của board vào bản build. Chạy cùng
 lệnh `grep` đó trên `build-qemu_arm/.config`, bạn lại thấy `armv7`, cùng với vendor `emulation`,
-board `qemu-arm`, và không có `SYS_SOC`. Máy `virt` của QEMU không có SoC nào với clock hay DRAM
+board `qemu-arm`, và không có `SYS_SOC`. Máy `virt` của QEMU không có SoC nào với clock hoặc DRAM
 controller cần thiết lập.
 
 Orange Pi PC không có vendor, và `board/sunxi/` không phải thư mục riêng của nó. `ARCH_SUNXI` đặt
@@ -135,7 +135,7 @@ void env_set_default(const char *s, int flags)
 
 `printf()` dựng dòng log từ một format string. `%s` được thay bằng chuỗi trong `s`, do hàm gọi
 truyền vào, ở đây là `"bad CRC"`. Chuỗi này còn bị tách làm hai, nên cả dòng không xuất hiện ở đâu
-trong mã nguồn. Khi tìm không ra, hãy bỏ những gì có thể đến từ `%s`, `%d` hay `%x` (tên, số, địa
+trong mã nguồn. Khi tìm không ra, hãy bỏ những gì có thể đến từ `%s`, `%d` hoặc `%x` (tên, số, địa
 chỉ) và tìm một đoạn cố định ngắn hơn. Nếu không có `-- '*.c'`, lệnh tìm này còn liệt kê cả README
 của các board và các trang tài liệu có trích dòng log đó.
 
@@ -317,7 +317,7 @@ và tài liệu của v2026.10.
 - Các setting `CONFIG_SYS_*` trong `.config` chỉ ra các thư mục mà bản build dùng, còn
   `CONFIG_DEFAULT_DEVICE_TREE` chỉ ra device tree của nó.
 - `git grep` tìm ra code đằng sau một dòng log (tìm một đoạn cố định của dòng), một command (dòng
-  help của nó) hay một device (`U_BOOT_DRIVER` với tên lấy từ `dm tree`).
+  help của nó) hoặc một device (`U_BOOT_DRIVER` với tên lấy từ `dm tree`).
 - Khi một tên có nhiều định nghĩa, các file `.o` trong thư mục build và `u-boot.map` cho biết bản
   build của bạn dùng bản nào.
 :::

@@ -1,544 +1,386 @@
 ---
-draft: true
 title: "Debug toolkit: GDB, QEMU and the debug UART"
-description: Reading a crash report, finding the callers in GDB, stepping through start-up assembly, printing before the console, and QEMU's exception log.
+description: Reading a crash report, finding the line of code and the callers behind it, and what to do when U-Boot crashes without printing anything.
 post: "1.5"
 uboot_version: v2026.10
 sidebar:
   order: 5
 ---
 
-Boot `qemu_arm64` as in [post 1.2](/understanding-uboot/intro/lab-setup/), stop at the prompt, and
-read four bytes from an address where nothing is mapped:
+[Section 1.4](/understanding-uboot/intro/reading-the-source/) found the code behind what U-Boot
+prints. This section makes U-Boot crash and finds the code behind the crash. It does so twice: once at
+the prompt, where U-Boot prints a report, and once so early in the boot that no report appears. You
+need the `qemu_arm` build and the GDB commands from
+[Section 1.2](/understanding-uboot/intro/lab-setup/#attaching-gdb), and every command runs from
+`u-boot/`.
+
+## A crash at the prompt
+
+With `-m 1G`, the RAM of `qemu_arm` ends at `0x7fffffff`, and there is nothing at the next address,
+`0x80000000`. Start `qemu_arm`, stop at the prompt and read from there:
 
 ```
-=> md.l 0x5000000000 1
-"Synchronous Abort" handler, esr 0x96000005, far 0x5000000000
-elr: 00000000000a5618 lr : 00000000000a5568 (reloc)
-elr: 000000007f534618 lr : 000000007f534568
-x0 : 000000000000000b x1 : 0000000000000000
-x2 : 00000000fffffffc x3 : 0000000000000020
-...
-x24: 0000000000000000 x25: 000000007e32dc18
-x26: 0000005000000000 x27: 000000007e32dc7b
-x28: 0000000000000008 x29: 000000007e32dbb0
-
-Code: 17ffffc9 710012bf 93407f04 54000181 (b9400343) 
+=> md.l 0x80000000 1
+data abort
+pc : [<7f75b8b4>]	   lr : [<7f75b830>]
+reloc pc : [<000958b4>]	   lr : [<00095830>]
+sp : 7e564d88  ip : 00000030	 fp : 7e564d90
+r10: 00000000  r9 : 7e685e80	 r8 : 80000000
+r7 : 00000001  r6 : 00000004	 r5 : 7e564e11  r4 : 00000004
+r3 : 7e564e08  r2 : 00000008	 r1 : fffffffe  r0 : 00000009
+Flags: nZCv  IRQs off  FIQs off  Mode SVC_32
+Code: e59d0000 e28dd050 e8bd8df0 e3560004 (05983000)
 Resetting CPU ...
 
 resetting ...
 
 
-U-Boot 2026.10 (Dec 06 2026 - 16:47:36 +0700)
+U-Boot 2026.10 (Dec 13 2026 - 21:38:29 +0700)
 ```
 
-Then U-Boot boots again from the start. A bad pointer anywhere in U-Boot on arm64 ends the same
-way. This post reads the report, finds the line and the callers behind it, and then goes to the harder case
-that [post 3.2](/understanding-uboot/boot-flow/armv7-primer/) pointed at: code that runs before there is a
-console, where U-Boot may not be able to print a report at all.
+The CPU could not read the address. It dropped what it was doing and jumped to a function in U-Boot
+that handles this error, [`do_data_abort()`](uboot:arch/arm/lib/interrupts.c#L198-L206). That function
+printed the report and reset the board. In a real bug, the bad address usually comes from a wrong
+pointer.
 
-## Reading the report
+Start with these parts of the report:
 
-The load failed, so the CPU took a synchronous exception: one caused by the instruction itself,
-as opposed to an interrupt. It jumped to the entry for that kind of exception in the vector table
-that `VBAR_EL1` points at (post 3.2). The entry
-([exceptions.S](uboot:arch/arm/cpu/armv8/exceptions.S#L143-L147)) pushes `x0`–`x30` and three
-system registers onto the stack, in the layout of a `struct pt_regs`
-([`_exception_entry`](uboot:arch/arm/cpu/armv8/exceptions.S#L48-L63) and
-[`_save_el_regs`](uboot:arch/arm/cpu/armv8/exceptions.S#L75-L93)), and calls
-[`do_sync()`](uboot:arch/arm/lib/interrupts_64.c#L195-L207) with a pointer to it. `do_sync()`
-prints the first line, [`show_regs()`](uboot:arch/arm/lib/interrupts_64.c#L84-L99) the rest, and
-`panic()` ends it. `qemu_arm64` does not set `CONFIG_PANIC_HANG`, so `panic()` resets the board
-instead of hanging ([panic.c](uboot:lib/panic.c#L21-L30)).
-
-**`esr 0x96000005`** is `ESR_EL1`, the Exception Syndrome Register, where the CPU records why it
-took the exception. Bits [31:26] are the exception class: `0x96000005 >> 26` is `0x25`, which
-[esr.h](uboot:arch/arm/include/asm/esr.h#L43-L48) names `ESR_ELx_EC_DABT_CUR`, a data abort (a load
-or store failed) taken at the level the code was already running at. For a data abort the low six
-bits are the fault status code. `0x05` is `ESR_ELx_FSC_FAULT` (`0x04`, a translation fault) with
-the level, 1, in the low two bits ([esr.h](uboot:arch/arm/include/asm/esr.h#L106-L115)): the MMU's
-translation tables have no entry for the address. Bit 6, the "write, not read" bit, is 0, so the
-access was a read. Other codes you will meet are `0x0c`–`0x0f` (permission fault), `0x10` (external
-abort) and `0x21` (alignment fault); two of them come up later in this post.
-
-**`far 0x5000000000`** is `FAR_EL1`, the address the access tried to reach.
-[`dump_far()`](uboot:arch/arm/lib/interrupts_64.c#L39-L71) prints it only for the exception classes
-where it means something, and only at EL1 or EL2.
-
-**`elr`** is `ELR_EL1`, the address of the instruction that faulted, and **`lr`** is `x30`. The
-second line has the addresses as they were at run time. The first, marked `(reloc)`, has
-`gd->reloc_off` subtracted, and `show_regs()` prints it only once U-Boot has relocated
-(`GD_FLG_RELOC`). `0x7f534618 - 0x7f48f000` is `0xa5618`, the link address: the one the ELF file
-and `System.map` use, so that is the one to look up. A crash before relocation prints only one
-line, and on `qemu_arm64` its addresses are already link addresses, because U-Boot is linked at 0
-and runs at 0.
-
-**`x0`–`x29`** are the general-purpose registers at the moment of the fault. `x30` is the `lr`
-above, and `sp` is not printed. `x26` holds `0x5000000000`, the address `md` was reading.
-
-**`Code:`** is five instruction words, from `elr - 16` up to the one that faulted, which is in
-parentheses ([`dump_instr()`](uboot:arch/arm/lib/interrupts_64.c#L73-L82)). It lets you check that
-the ELF you are about to look things up in is the build that crashed: the same address in the
-disassembly has to show the same words.
+- `data abort` is the kind of error: the CPU could not read or write an address. `prefetch abort`
+  means it could not fetch the next instruction, for example after a call through a bad function
+  pointer.
+- `pc` (program counter) is the address of the instruction that failed.
+- `lr` (link register) is the return address of the last function call the code made.
+- `reloc pc`, and the `lr` on the same line, are those two addresses minus `reloc off`, the distance
+  between U-Boot in flash and its copy in RAM. `bdinfo` printed it in Section 1.2.
+- `r0` to `r10` are the numbers the CPU was working with. The bad address is often one of them. Here
+  it is in `r8`.
 
 ## From an address to a line
 
-The ELF in the build directory has the symbols and the line table. GDB can read them without a
-target:
+[Figure 1.5-1](#fig-lookup) goes from the address in the report to the line of code that failed.
+
+<figure class="figure" id="fig-lookup" data-fig="lookup"><svg viewBox="0 0 770 76" role="img" aria-label="From the address in the report to a line of code"><defs><marker id="ah-lookup" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="0" y="12" width="190" height="52" rx="4" class="mem"/><text x="95" y="34" text-anchor="middle" class="ts mono">0x7f75b8b4</text><text x="95" y="52" text-anchor="middle" class="ts">pc, in the copy in RAM</text><rect x="290" y="12" width="190" height="52" rx="4" class="mem"/><text x="385" y="34" text-anchor="middle" class="ts mono">0x000958b4</text><text x="385" y="52" text-anchor="middle" class="ts">reloc pc, in the ELF file</text><rect x="570" y="12" width="200" height="52" rx="4" class="ub"/><text x="670" y="34" text-anchor="middle" class="ts mono">display_options.c:187</text><text x="670" y="52" text-anchor="middle" class="ts mono">hexdump_line()</text><path d="M190,38 L288,38" class="ln" marker-end="url(#ah-lookup)"/><path d="M480,38 L568,38" class="ln" marker-end="url(#ah-lookup)"/><text x="239" y="30" text-anchor="middle" class="ts">minus</text><text x="239" y="55" text-anchor="middle" class="ts">reloc off</text><text x="524" y="30" text-anchor="middle" class="ts">addr2line</text></svg><figcaption><span class="fig-num">Figure 1.5-1.</span> From the address in the report to a line of code.</figcaption></figure>
+
+The ELF file `build-qemu_arm/u-boot` knows which source line every address in U-Boot comes from. Its
+addresses start at `TEXT_BASE`, which is 0 here, and `reloc pc` is one of them. Look it up with
+`addr2line`, which was installed along with the cross compiler:
 
 ```
-$ gdb-multiarch -q -batch -ex 'info line *0xa5618' -ex 'list *0xa5618' build-qemu_arm64/u-boot
-Line 187 of "../lib/display_options.c" starts at address 0xa5618 <hexdump_line+288> and ends at 0xa5624 <hexdump_line+300>.
-0xa5618 is in hexdump_line (../lib/display_options.c:187).
-182			thislinelen = count;
-183	
-184		/* Copy from memory into linebuf and print hex values */
-185		for (i = 0; i < thislinelen; i++) {
-186			if (width == 4)
-187				x = lb.ui[i] = *(volatile uint32_t *)data;
-188			else if (MEM_SUPPORT_64BIT_DATA && width == 8)
-189				x = lb.uq[i] = *(volatile ulong *)data;
-190			else if (width == 2)
-191				x = lb.us[i] = *(volatile uint16_t *)data;
+$ arm-linux-gnueabihf-addr2line -f -e build-qemu_arm/u-boot 0x958b4
+hexdump_line
+.../u-boot/build-qemu_arm/../lib/display_options.c:187
 ```
 
-`aarch64-linux-gnu-addr2line -f -e build-qemu_arm64/u-boot 0xa5618` prints the same function and
-line; with `-i` it also lists the functions that the code at the address was inlined into, which
-at `-Os` is often more than one. `objdump` shows the instruction:
+`-f` adds the name of the function. This is the code at that line
+([`display_options.c`](uboot:lib/display_options.c#L184-L187)):
 
-```
-$ aarch64-linux-gnu-objdump -d --start-address=0xa560c --stop-address=0xa561c build-qemu_arm64/u-boot
-...
-   a560c:	710012bf 	cmp	w21, #0x4
-   a5610:	93407f04 	sxtw	x4, w24
-   a5614:	54000181 	b.ne	a5644 <hexdump_line+0x14c>  // b.any
-   a5618:	b9400343 	ldr	w3, [x26]
+```c showLineNumbers startLineNumber=184
+	/* Copy from memory into linebuf and print hex values */
+	for (i = 0; i < thislinelen; i++) {
+		if (width == 4)
+			x = lb.ui[i] = *(volatile uint32_t *)data;
 ```
 
-The four words match the end of the `Code:` line, so this is the right ELF. `ldr w3, [x26]` loads
-32 bits from the address in `x26`, which the report showed to be `0x5000000000`. `md.l` prints
-32-bit words, and [`hexdump_line()`](uboot:lib/display_options.c#L185-L187) reads them one at a
-time, with `width == 4`.
+`md.l` prints 32-bit numbers, four bytes each. Line 187 reads one of them through the pointer `data`,
+and that read failed.
 
-## Who called it
+Use the ELF file from the same build as the `u-boot.bin` that crashed. Any change to the code moves
+the addresses after it, and `addr2line` then prints a wrong line without a warning.
 
-`lr` does not answer that. `0xa5568` is also in `hexdump_line()`, right after its call to
-`sprintf()` on line 178. `x30` holds the return address of the most recent `bl`, and by the time
-of the fault `hexdump_line()` had already called other functions. The address it will return to
-is on the stack.
+## GDB after relocation
 
-Where on the stack is a matter of convention. A function compiled by GCC that calls other
-functions starts with `stp x29, x30, [sp, #-N]!` and `mov x29, sp`, as post 3.2 showed for
-`board_init_f()`. After that, `x29` points at a 16-byte frame record: the caller's `x29`, then the
-function's own return address. Each record points to the one before it, so the records form a
-linked list through the stack, and the report gives its head: `x29` is `0x7e32dbb0`.
+`hexdump_line()` only prints what it is given, so the next question is who called it. GDB can tell,
+once it knows where U-Boot runs. In Section 1.2 it did not, and a breakpoint on `board_init_r()` never
+hit. [Figure 1.5-2](#fig-symbols) shows why, and how to fix it.
 
-By the time you read the report the board has reset and the stack is gone, so walk the list in
-GDB, stopped in `do_sync()` before it prints anything. Start QEMU with `-s` but without `-S`, let
-U-Boot boot to the prompt, then attach GDB and load the symbols at the relocation offset, as in
-[post 1.2](/understanding-uboot/intro/lab-setup/#gdb-on-qemu). Attaching stops the CPU; `continue` lets
-it run again:
+<figure class="figure" id="fig-symbols" data-fig="symbols"><svg viewBox="0 0 770 260" role="img" aria-label="GDB's address for board_init_r() before and after the reload"><defs><marker id="ah-symbols" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="0" y="4" width="375" height="250" rx="4" class="note"/><text x="187.5" y="24" text-anchor="middle" class="tb">addresses from the ELF file</text><rect x="12" y="100" width="130" height="74" rx="4" class="mem"/><text x="77" y="120" text-anchor="middle" class="tb">GDB</text><text x="77" y="140" text-anchor="middle" class="ts">breakpoint at</text><text x="77" y="158" text-anchor="middle" class="ts mono">0x2b150</text><rect x="200" y="38" width="163" height="100" rx="4" class="mem"/><text x="210" y="56" class="ts">RAM, U-Boot's copy</text><rect x="210" y="62" width="143" height="66" rx="4" class="run"/><text x="281.5" y="80" text-anchor="middle" class="ts mono">board_init_r()</text><text x="281.5" y="98" text-anchor="middle" class="ts mono">0x7f6f1150</text><text x="281.5" y="117" text-anchor="middle" class="ta">running</text><rect x="200" y="152" width="163" height="90" rx="4" class="mem"/><text x="210" y="170" class="ts">flash, u-boot.bin</text><rect x="210" y="176" width="143" height="56" rx="4" class="ub"/><text x="281.5" y="198" text-anchor="middle" class="ts mono">board_init_r()</text><text x="281.5" y="217" text-anchor="middle" class="ts mono">0x2b150</text><path d="M142,150 L172,150 L172,204 L208,204" class="ln" marker-end="url(#ah-symbols)"/><text x="77" y="196" text-anchor="middle" class="tb">never hits</text><rect x="395" y="4" width="375" height="250" rx="4" class="note"/><text x="582.5" y="24" text-anchor="middle" class="tb">addresses plus reloc off</text><rect x="407" y="100" width="130" height="74" rx="4" class="mem"/><text x="472" y="120" text-anchor="middle" class="tb">GDB</text><text x="472" y="140" text-anchor="middle" class="ts">breakpoint at</text><text x="472" y="158" text-anchor="middle" class="ts mono">0x7f6f1150</text><rect x="595" y="38" width="163" height="100" rx="4" class="mem"/><text x="605" y="56" class="ts">RAM, U-Boot's copy</text><rect x="605" y="62" width="143" height="66" rx="4" class="run"/><text x="676.5" y="80" text-anchor="middle" class="ts mono">board_init_r()</text><text x="676.5" y="98" text-anchor="middle" class="ts mono">0x7f6f1150</text><text x="676.5" y="117" text-anchor="middle" class="ta">running</text><rect x="595" y="152" width="163" height="90" rx="4" class="mem"/><text x="605" y="170" class="ts">flash, u-boot.bin</text><rect x="605" y="176" width="143" height="56" rx="4" class="ub"/><text x="676.5" y="198" text-anchor="middle" class="ts mono">board_init_r()</text><text x="676.5" y="217" text-anchor="middle" class="ts mono">0x2b150</text><path d="M537,124 L567,124 L567,95 L603,95" class="ln" marker-end="url(#ah-symbols)"/><text x="472" y="196" text-anchor="middle" class="tb">hits</text></svg><figcaption><span class="fig-num">Figure 1.5-2.</span> GDB's address for board_init_r() before and after the reload.</figcaption></figure>
+
+GDB takes its addresses from the ELF file, and those are the addresses in flash. After relocation the
+CPU runs the copy in RAM. So make GDB forget the flash addresses, then load the ELF file again with
+`reloc off` added to each one. Start QEMU with `-s -S` and GDB as in Section 1.2, then type:
 
 ```
 (gdb) target remote :1234
+...
 (gdb) symbol-file
-(gdb) add-symbol-file build-qemu_arm64/u-boot -o 0x7f48f000
-(gdb) break do_sync
+Discard symbol table from `.../build-qemu_arm/u-boot'? (y or n) y
+No symbol file now.
+(gdb) add-symbol-file build-qemu_arm/u-boot -o 0x7f6c6000
+add symbol table from file "build-qemu_arm/u-boot" with all sections offset by 0x7f6c6000
+(y or n) y
+...
+(gdb) break board_init_r
+Breakpoint 1 at 0x7f6f1150: file ../common/board_r.c, line 100.
+(gdb) continue
+
+Breakpoint 1, board_init_r (...) at ../common/board_r.c:100
+100		gd->flags |= GD_FLG_RELOC | GD_FLG_FULL_MALLOC_INIT;
+```
+
+- `symbol-file` without a file name drops the addresses GDB has.
+- `add-symbol-file` loads the ELF file, and `-o` (offset) gives the number to add to every address.
+  The breakpoint is now at `0x2b150 + 0x7f6c6000 = 0x7f6f1150`, and U-Boot stops there.
+
+Take the offset from the `reloc off` line of `bdinfo`. It depends on the size of the RAM and the size
+of U-Boot, so read it again after you change `-m` or rebuild. GDB disables the breakpoints you set
+before the reload, so set them after it.
+
+## Who called the function
+
+The `lr` in the report does not name the caller. `0x95830` is inside `hexdump_line()` too, because the
+last call that function made was to `sprintf()`, a few lines before the crash. The callers are on the
+stack, and GDB can read the stack if it stops U-Boot before the reset.
+
+Start QEMU with `-s` but without `-S`, so that U-Boot boots to the prompt. Start GDB, connect, and load
+the symbols as above. Then set a breakpoint on
+[`bad_mode()`](uboot:arch/arm/lib/interrupts.c#L53-L57), which runs after the report is printed and
+resets the board:
+
+```
+(gdb) break bad_mode
+Breakpoint 1 at 0x7f6c8418: file ../arch/arm/lib/interrupts.c, line 55.
 (gdb) continue
 ```
 
-Type the `md.l` command in QEMU's window, and GDB stops:
+Type `md.l 0x80000000 1` in the QEMU terminal again. The report appears and GDB stops. The CPU is now
+in the code that handles the error, so set `pc`, `lr` and `sp` (the stack pointer) back to the values
+in the report, from its `pc :` and `sp :` lines. Then `bt` starts from the code that crashed (the
+arguments are cut here):
 
 ```
-Breakpoint 1, do_sync (pt_regs=0x7e32daa0) at ../arch/arm/lib/interrupts_64.c:200
-200		efi_restore_gd();
+(gdb) set $pc = 0x7f75b8b4
+(gdb) set $sp = 0x7e564d88
+(gdb) set $lr = 0x7f75b830
 (gdb) bt
-#0  do_sync (pt_regs=0x7e32daa0) at ../arch/arm/lib/interrupts_64.c:200
-#1  0x000000007f491a0c in _restore_regs () at ../arch/arm/cpu/armv8/exceptions.S:146
-Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+#0  0x7f75b8b4 in hexdump_line (...) at ../lib/display_options.c:187
+#1  0x7f75b9f0 in print_buffer (...) at ../lib/display_options.c:228
+#2  0x7f6e2058 in do_mem_md (...) at ../cmd/mem.c:107
+#3  0x7f6fa5a4 in cmd_call (...) at ../common/command.c:586
+...
+#11 0x7f6ed770 in main_loop () at ../common/main.c:86
+...
+#14 board_init_r (...) at ../common/board_r.c:806
+#15 0x7f6c7d84 in _main () at ../arch/arm/lib/crt0.S:179
 ```
 
-GDB stops at the vector entry. The entry is assembly without unwind information, and the
-registers of the code that was interrupted are in `pt_regs`, where GDB does not look. (The entry
-has no symbol of its own, so GDB names it after the nearest label before it, `_restore_regs`; the
-line, 146, is right: it is the `bl do_sync`.) The frame records are still in memory, though. A
-short loop in GDB's command language follows them from the saved `x29`:
+Read it from the bottom up. `board_init_r()` started `main_loop()`, the command line, which ran
+`do_mem_md()`, the function behind `md` that Section 1.4 found. `do_mem_md()` called `print_buffer()`,
+and `print_buffer()` called `hexdump_line()`, where U-Boot crashed.
+
+It crashed because the pointer `data` on line 187 held `0x80000000`, where there is no RAM. What is left
+to find is where that number came from. `hexdump_line()` and `print_buffer()` only got the pointer from
+their callers, so look at `do_mem_md()`, line `#2` of the list. `frame 2` takes GDB to that function, and
+`print` shows the values of its variables:
 
 ```
-(gdb) set $f = pt_regs->regs[29]
-(gdb) set $n = 0
-(gdb) while $f != 0 && $n < 20
- >printf "%#lx: ", *(long *)($f + 8)
- >info symbol *(long *)($f + 8)
- >set $f = *(long *)$f
- >set $n = $n + 1
- >end
-0x7f534778: print_buffer + 184 in section .text_rest
-0x7f4af2e4: do_mem_md + 100 in section .text_rest
-0x7f4ca498: cmd_process + 320 in section .text_rest
-0x7f4bf7a4: run_list_real + 1776 in section .text_rest
-0x7f4bf92c: parse_stream_outer + 328 in section .text_rest
-0x7f4bfe70: parse_file_outer + 52 in section .text_rest
-0x7f4c9914: cli_loop + 32 in section .text_rest
-0x7f4bcb9c: main_loop + 92 in section .text_rest
-0x7f4c0ae4: board_init_r + 892 in section .text_rest
-0x7f492320: _main + 104 in section .text_rest
-0xd5380000aa1e03fd: No symbol matches *(long *)($f + 8).
-Cannot access memory at address 0x94000c71d50041c7
+(gdb) frame 2
+#2  0x7f6e2058 in do_mem_md (...) at ../cmd/mem.c:107
+107		print_buffer(addr, buf, size, length, DISP_LINE_LEN / size);
+(gdb) print buf
+$1 = (const void *) 0x80000000
+(gdb) print argv[1]
+$2 = 0x7e6b9c38 "0x80000000"
 ```
 
-(`$f` and not `$fp`, because GDB already uses `$fp` for the frame pointer of the selected frame.)
-Read from the bottom up, this is the whole path: `board_init_r()` called `main_loop()`, the command
-line parsed `md.l`, [`do_mem_md()`](uboot:cmd/mem.c#L107) called `print_buffer()`, which called
-`hexdump_line()`. Subtract `0x7f48f000` from any of these addresses to look it up as in the
-previous section.
+- `buf` is the pointer `do_mem_md()` passed to `print_buffer()`. It was already `0x80000000`, so
+  `print_buffer()` and `hexdump_line()` did not spoil it.
+- `argv` holds the words of the command you typed at the prompt. `argv[0]` is `md.l`, and `argv[1]` is
+  the address to read. `do_mem_md()` turns `argv[1]` into a number, and that number becomes `buf`
+  ([`cmd/mem.c`](uboot:cmd/mem.c#L93-L107)).
 
-The last two lines show why early backtraces cannot be trusted. `_main + 104` is the stale return
-address from post 1.2: `_main` reaches `board_init_r()` with `b`, so the record holds what `x30`
-had from the last `bl`. The record after it is at `0xf0`, and what the loop read there is not a
-return address but two instructions from flash, `aa1e03fd` (`mov x29, x30`) and `d5380000`
-(`mrs x0, midr_el1`), the start of `apply_core_errata` at `0xf8`. `0xf0` is the value
-`lowlevel_init` left in `x29`, which post 3.2 found when GDB stopped at `board_init_f()`.
-[`_main`](uboot:arch/arm/lib/crt0_64.S#L67-L178) never writes `x29`, so the first C functions save
-that leftover as their caller's frame. The list has no end marker; anything that walks it has to
-stop on its own, as the counter in the loop does.
+So `0x80000000` came from the `md.l 0x80000000 1` you typed, and U-Boot's code has no bug here. You trace
+a real bug the same way: go up from the function that crashed, one caller at a time, and print the
+pointer, until you see where the wrong value started.
 
-## Stepping through start-up assembly
+Quit QEMU when you are done and start it again. U-Boot cannot carry on after you changed `pc`, `sp` and
+`lr`.
 
-Before `_main` there is no stack, and in `start.S` GDB has less to work with. `stepi` (`si`) runs
-one instruction, `stepi 5` five, and `display/i $pc` prints the next instruction at every stop.
-From the reset vector, in a new session:
+Starting QEMU with `-s` alone also helps when U-Boot hangs. Connect GDB, load the symbols and type
+`bt` to see where U-Boot is stuck. If you try it at the prompt, the list shows `fgetc()`, waiting for a
+key.
 
-```
-+target remote :1234
-_start () at ../arch/arm/cpu/armv8/start.S:31
-31		b	reset
-+display/i $pc
-+stepi
-57		b	save_boot_params
-1: x/i $pc
-=> 0x28 <reset>:	b	0x174 <save_boot_params>
-+stepi
-save_boot_params () at ../arch/arm/cpu/armv8/start.S:390
-390		adrp	x9, saved_args
-1: x/i $pc
-=> 0x174 <save_boot_params>:	adrp	x9, 0x137000 <_u_boot_list_2_ut_lib_2_lib_test_alist_get+8>
-```
+## Printing from the code
 
-The name after `0x137000` means nothing. `adrp` yields the address of a 4 KiB page (post 3.2), and
-GDB names any address after the nearest symbol below it. `x/6i $pc` disassembles ahead without
-running anything, and `layout asm` (or `layout split`, with the source above) shows the code in a
-window that follows `pc`.
+A `printf()` is often quicker than a debugger, and it works on a board where you cannot connect one.
 
-Three things work differently here than in C code.
+### Messages already in the code
 
-`bt` gives up at once. Stopped at `lowlevel_init`:
-
-```
-+bt
-#0  lowlevel_init () at ../arch/arm/cpu/armv8/start.S:302
-Backtrace stopped: not enough registers or memory available to unwind further
-```
-
-`start.o` has no unwind information (`readelf -S` shows no `.eh_frame` in it, while `board_f.o`
-has one), and these functions keep their return address in `x29` rather than on a stack.
-
-`nexti` (`ni`) does not step over a call. It is meant to run a `bl` and stop at the instruction
-after it. GDB recognizes a call by comparing frames, and here it cannot work out frames, so it
-steps into the function:
-
-```
-Breakpoint 1, pie_fixup_done () at ../arch/arm/cpu/armv8/start.S:165
-165		bl	apply_core_errata
-+nexti
-apply_core_errata () at ../arch/arm/cpu/armv8/start.S:214
-214		mov	x29, lr			/* Save LR */
-+p/x $x30
-$2 = 0xec
-+advance *0xec
-pie_fixup_done () at ../arch/arm/cpu/armv8/start.S:175
-175		bl	lowlevel_init
-```
-
-`advance *ADDR` runs until `ADDR` and stops there, and `x30` holds the address to give it.
-
-`x/i` decodes data as if it were code. `_TEXT_BASE` is a 64-bit word in `start.S` that holds
-`CONFIG_TEXT_BASE`, which is 0 here:
-
-```
-+x/2i &_TEXT_BASE
-   0x8 <_TEXT_BASE>:	udf	#0
-   0xc <_TEXT_BASE+4>:	udf	#0
-+x/gx &_TEXT_BASE
-0x8 <_TEXT_BASE>:	0x0000000000000000
-```
-
-`objdump` prints the same bytes as `.word 0x00000000`, because the ELF has mapping symbols that
-mark where data starts and code resumes (`readelf -s` lists `$d` at `0x8` and `$x` at `0x28`).
-GDB's `x/i` ignores them. A `udf` in the middle of a function in GDB is most likely a literal pool
-or a data word, like the ones post 3.2 showed after `_main`.
-
-Once in C, GDB has unwind information and `bt` works, including through functions that `-Os`
-inlined. A breakpoint on `initf_dm` in the default build:
-
-```
-#0  initf_dm () at ../common/board_f.c:861
-#1  initcall_run_f () at ../common/board_f.c:945
-#2  board_init_f (boot_flags=<optimized out>) at ../common/board_f.c:1081
-#3  0x00000000000032e0 in _main () at ../arch/arm/lib/crt0_64.S:98
-```
-
-`pc` is `0x31288`, which is inside `board_init_f()`: `initf_dm()` and `initcall_run_f()` were
-inlined into it, so the three top frames are the same code, and GDB rebuilds the inlined calls
-from the debug information.
-
-## Printing before the console: the debug UART
-
-The serial driver is a device in U-Boot's driver model (post 1.3's `dm tree`), probed by
-`serial_init()`, one of the init calls in `board_init_f()`. `console_init_f()` and
-`display_options()`, which prints the banner, come right after it
-([board_f.c](uboot:common/board_f.c#L961-L963)). Before that, `printf()` has no driver to print
-through.
-
-What it does instead is in `putc()` and `puts()`
-([console.c](uboot:common/console.c#L733-L737)):
-
-```c
-	/* if we don't have a console yet, use the debug UART */
-	if (IS_ENABLED(CONFIG_DEBUG_UART) && !(gd->flags & GD_FLG_SERIAL_READY)) {
-		printch(c);
-		return;
-	}
-```
-
-`serial_init()` sets `GD_FLG_SERIAL_READY` once it has found the console device
-([serial-uclass.c](uboot:drivers/serial/serial-uclass.c#L203-L205)). Until then, output goes to the
-debug UART: a handful of functions declared in
-[`include/debug_uart.h`](uboot:include/debug_uart.h#L51-L112) (`debug_uart_init()`, `printch()`,
-`printascii()`, `printhex2()` to `printhex8()`, `printdec()`) that write straight to the UART's
-registers, at an address fixed in Kconfig. No driver model, no device tree, no `malloc()`. A serial
-driver that supports it defines two functions, `_debug_uart_init()` and `_debug_uart_putc()`, and
-the `DEBUG_UART_FUNCS` macro builds the rest on top of them. For the PL011 that is about thirty
-lines ([serial_pl01x.c](uboot:drivers/serial/serial_pl01x.c#L434-L463)).
-
-`qemu_arm64_defconfig` turns it on, pointed at the PL011 that post 1.4 found in the device tree at
-`0x9000000` ([defconfig](uboot:configs/qemu_arm64_defconfig#L11-L16) and
-[lines 66-67](uboot:configs/qemu_arm64_defconfig#L66-L67)). (The board's document,
-[`qemu-arm.rst`](uboot:doc/board/emulation/qemu-arm.rst#L274-L282), lists `PL010`; the defconfig
-uses `PL011`.) `_main` calls `debug_uart_init()` as soon as `gd` exists, before `board_init_f()`
-([crt0_64.S](uboot:arch/arm/lib/crt0_64.S#L93-L95)), so on this board a plain `printf()` works
-from the first line of `board_init_f()`.
-
-To see it, make a second build directory with one more option, `CONFIG_DEBUG_UART_ANNOUNCE`, which
-prints a marker when the debug UART starts ([debug_uart.h](uboot:include/debug_uart.h#L114-L118)).
-`scripts/config` edits a `.config` from the command line; Kconfig itself is post 2.1. From
-`u-boot/`:
+U-Boot's code is full of `debug()` calls, which print nothing in a normal build. The line
+`#define LOG_DEBUG` at the very top of a file, above its `#include` lines, turns on the ones in that
+file ([`logging.rst`](uboot:doc/develop/logging.rst#L59-L70)). Add it as line 1 of `common/board_f.c`,
+the file with `board_init_f()`, and build into a new directory so that `build-qemu_arm/` stays as it
+is:
 
 ```sh
-make O=build-dbg CROSS_COMPILE=aarch64-linux-gnu- qemu_arm64_defconfig
-scripts/config --file build-dbg/.config -e DEBUG_UART_ANNOUNCE
-make O=build-dbg CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+make O=build-debug CROSS_COMPILE=arm-linux-gnueabihf- qemu_arm_defconfig
+make O=build-debug CROSS_COMPILE=arm-linux-gnueabihf- -j$(nproc)
+qemu-system-arm -machine virt -m 1G -nographic -bios build-debug/u-boot.bin
 ```
 
-Then add one line to `board_init_f()` in `common/board_f.c`:
+```
+U-Boot 2026.10-dirty (Dec 19 2026 - 13:33:48 +0700)
+
+U-Boot code: 00000000 -> 0011B688  BSS: -> 0012A30C
+DRAM:  Monitor len: 0012a30c
+Ram top: 80000000
+...
+Reserving 1192k for U-Boot at: 7f6c5000
+Reserving 16640k for malloc() at: 7e685000
+...
+Relocation Offset is: 7f6c5000
+...
+```
+
+`-dirty` in the version means the source has changes that are not committed. The new lines show U-Boot
+planning where its copy and its heap go in RAM. `Relocation Offset` is the number `add-symbol-file`
+needs, and here you get it even if U-Boot crashes before you can type `bdinfo`. It differs from the
+`0x7f6c6000` above because the messages make U-Boot bigger.
+
+### Your own messages
+
+Take the line out again with `git checkout common/board_f.c`. Then add a `printf()` at the start of
+`board_init_f()`, in the same file:
 
 ```diff
  	gd->flags &= ~GD_FLG_HAVE_CONSOLE;
  	gd->boardf = &boardf;
  
-+	printf("board_init_f: gd at %p\n", gd);
++	printf("board_init_f: before the console\n");
 +
  	initcall_run_f();
 ```
 
-Build with `make O=build-dbg CROSS_COMPILE=aarch64-linux-gnu- -j$(nproc)` and start QEMU with
-`-bios build-dbg/u-boot.bin`:
+Build `build-debug` and run it again:
 
 ```
-
-<debug_uart>
-board_init_f: gd at 00000000401fddf0
+board_init_f: before the console
 
 
-U-Boot 2026.10-dirty (Dec 06 2026 - 22:21:49 +0700)
-
-DRAM:  1 GiB
+U-Boot 2026.10-dirty (Dec 19 2026 - 13:33:09 +0700)
 ```
 
-Both lines come out before the banner. (`-dirty` means the source tree has changes that are not
-committed.)
+The line comes out above the banner, before the serial driver has started. Here is how `puts()` prints
+at that point ([`console.c`](uboot:common/console.c#L774-L777)):
 
-Now turn the debug UART off (`scripts/config --file build-dbg/.config -d DEBUG_UART`, then
-`olddefconfig` and build again). The `printf()` line still shows up, in the same place. That is a
-second mechanism: `qemu_arm64` also has a pre-console buffer, because `ARCH_QEMU` implies
-`PRE_CONSOLE_BUFFER` ([arch/arm/Kconfig](uboot:arch/arm/Kconfig#L1114)). Without a debug UART,
-`putc()` stores characters in RAM at `CONFIG_PRE_CON_BUF_ADDR`, `0x40100000` on this board
-([Kconfig](uboot:board/emulation/qemu-arm/Kconfig#L17-L19)), and `console_init_f()` prints them
-once the serial driver is up ([console.c](uboot:common/console.c#L1034-L1043)).
-
-The difference shows when U-Boot does not get that far. Add a read from the unmapped address right
-after the `printf()`:
-
-```diff
- 	printf("board_init_f: gd at %p\n", gd);
-+	(void)*(volatile u32 *)0x5000000000UL;
+```c
+	if (IS_ENABLED(CONFIG_DEBUG_UART) && !(gd->flags & GD_FLG_SERIAL_READY)) {
+		printascii(s);
+		return;
+	}
 ```
 
-With the debug UART, the output is the `<debug_uart>` marker and the `printf()` line, and then
-nothing. Without it, there is no output at all: the line is still in the buffer when U-Boot stops.
+Until the serial driver is ready, the text goes to the debug UART. This is a handful of small functions
+that write characters straight to the UART's registers, without the driver model or a device tree. The
+address of the registers is a setting:
 
-In both cases, the "Synchronous Abort" report is missing. The exception handler is the same code
-as at the prompt, and `printf()` works this early, as the line before shows. Something else is
-going on, and U-Boot cannot say what.
+```
+$ grep -E '^CONFIG_DEBUG_UART(_BASE|_PL011)?=' build-debug/.config
+CONFIG_DEBUG_UART_BASE=0x9000000
+CONFIG_DEBUG_UART=y
+CONFIG_DEBUG_UART_PL011=y
+```
 
-## When nothing prints: QEMU's view
+`0x9000000` is the address in `pl011@9000000`, the serial port that `dm tree` listed in Section 1.3.
+The Orange Pi PC's build leaves the debug UART off. There, early text waits in a buffer in RAM
+(`CONFIG_PRE_CONSOLE_BUFFER`) until the serial driver starts, and it is lost if U-Boot crashes first.
+The comment at the top of [`debug_uart.h`](uboot:include/debug_uart.h#L11-L33) lists the settings that
+turn the debug UART on for a board.
 
-QEMU sees every exception it delivers to the CPU, and `-d int` logs them. Add `-D` to send the log
-to a file instead of the terminal:
+## When no report appears
+
+Now crash U-Boot before the banner. Add a read from the empty address right after the `printf()`, and
+build again:
+
+```diff showLineNumbers startLineNumber=1081
++	printf("board_init_f: before the console\n");
++	*(volatile u32 *)0x80000000;
++
+ 	initcall_run_f();
+```
+
+This time the `printf()` line is all you see. There is no report and no reset. QEMU can log what
+happened: with `-d int` it records every exception, the CPU's word for an event that interrupts the
+running code, such as a data abort. `-D` names the log file:
 
 ```sh
-qemu-system-aarch64 -machine virt -cpu cortex-a57 -m 1G -nographic \
-    -bios build-qemu_arm64/u-boot.bin -d int -D qemu.log
+qemu-system-arm -machine virt -m 1G -nographic -bios build-debug/u-boot.bin \
+    -d int -D qemu.log
 ```
 
-For the crash at the prompt, the log has the same story as U-Boot's report, in QEMU's words:
+Quit QEMU after a second with Ctrl-A, then X, because the log grows by tens of megabytes a second. It
+starts like this:
 
 ```
+$ head -8 qemu.log
 Taking exception 4 [Data Abort] on CPU 0
 ...from EL1 to EL1
-...with ESR 0x25/0x96000005
-...with FAR 0x5000000000
-...with SPSR 0x600002c5
-...with ELR 0x7f534618
-...to EL1 PC 0x7f491a00 PSTATE 0x3c5
-Taking exception 11 [Hypervisor Call] on CPU 0
-...from EL1 to EL2
-...with ESR 0x16/0x5a000000
-...handled as PSCI call
-```
-
-The class (`0x25`), `ESR`, `FAR` and `ELR` are the values in the report. `PC 0x7f491a00` is where
-the CPU went: the relocated vector table at `0x7f491800` plus `0x200`, the entry for a synchronous
-exception at the current level. The `hvc` calls after it are U-Boot resetting the machine on its
-way out of `panic()`: they go to PSCI, the firmware interface for power and reset, which QEMU
-handles itself on this machine.
-
-Run the early-crash build with `-d int`. The log grows by more than a million lines a second, and
-this is how it starts:
-
-```
+...with ESR 0x25/0x9600003f
+...with DFSR 0x8 DFAR 0x80000000
 Taking exception 4 [Data Abort] on CPU 0
 ...from EL1 to EL1
-...with ESR 0x25/0x96000010
-...with FAR 0x5000000000
-...with SPSR 0x2c5
-...with ELR 0x311b8
-...to EL1 PC 0x2a00 PSTATE 0x3c5
-Taking exception 4 [Data Abort] on CPU 0
-...from EL1 to EL1
-...with ESR 0x25/0x96000021
-...with FAR 0x443
-...with SPSR 0x200003c5
-...with ELR 0x37594
-...to EL1 PC 0x2a00 PSTATE 0x3c5
-Taking exception 4 [Data Abort] on CPU 0
-...from EL1 to EL1
+...with ESR 0x25/0x9600007f
+...with DFSR 0x801 DFAR 0xbadc0de
 ```
 
-The first exception is ours. `ELR 0x311b8` is the new line in `board_init_f()`, and the fault
-status is `0x10`, an external abort (`ESR_ELx_FSC_EXTABT`), not a translation fault: before
-relocation the MMU is off (post 3.2's `SCTLR_EL1`), so nothing translates the address, the read
-goes out to the bus, and nothing there answers. The CPU goes to the vector table in flash,
-`0x2800 + 0x200`.
+`DFAR` (Data Fault Address Register) is the address the CPU could not access. The first data abort is
+the read you added. The second one, with `0xbadc0de`, repeats until you quit. It comes from the code
+that handles the first one. Before that code prints the report, it saves two registers in memory. The
+function [`interrupt_init()`](uboot:arch/arm/lib/interrupts.c#L32-L42) fills in the address to save them
+at, late in the boot. Until then U-Boot has only the placeholder
+[`0x0badc0de`](uboot:arch/arm/lib/vectors.S#L171-L178) there, so the save fails and causes the next
+data abort.
 
-The second exception, and every one after it, is the handler failing. Fault status `0x21` is an
-alignment fault, at the address `0x443`, from `ELR 0x37594`. GDB with `build-dbg/u-boot` shows
-where that is and why:
-
-```
-+break do_sync
-Breakpoint 1 at 0x375c: file ../arch/arm/lib/interrupts_64.c, line 200.
-+continue
-
-Breakpoint 1, do_sync (pt_regs=0x401fdc90) at ../arch/arm/lib/interrupts_64.c:200
-200		efi_restore_gd();
-+p/x pt_regs->esr
-$1 = 0x96000010
-+info line *pt_regs->elr
-Line 1082 of "../common/board_f.c" starts at address 0x311b8 <board_init_f+56> and ends at 0x311bc <board_init_f+60>.
-+p efi_gd
-$2 = (gd_t *) 0x403 <fdt_next_region+1027>
-+p/x $x18
-$3 = 0x401fddf0
-+next
-201		printf("\"Synchronous Abort\" handler, esr 0x%08lx", pt_regs->esr);
-+p/x $x18
-$4 = 0x403
-+continue
-
-Breakpoint 1, do_sync (pt_regs=0x401fd650) at ../arch/arm/lib/interrupts_64.c:200
-200		efi_restore_gd();
-+p/x pt_regs->esr
-$5 = 0x96000021
-+info line *pt_regs->elr
-Line 110 of "../common/console.c" starts at address 0x37594 <puts+20> and ends at 0x3759c <puts+28>.
-+x/i pt_regs->elr
-   0x37594 <puts+20>:	ldr	x1, [x18, #64]
-```
-
-The first thing `do_sync()` does is
-[`efi_restore_gd()`](uboot:lib/efi_loader/efi_boottime.c#L159-L167). U-Boot's UEFI support
-keeps a copy of the `gd` pointer in a static variable, `efi_gd`, because a UEFI program that U-Boot
-runs may use `x18` for itself; if `efi_gd` is not NULL, the function puts it back into `x18`. Here
-it holds `0x403`, so `gd` becomes `0x403`. The `printf()` on the next line reaches `puts()`, which
-reads `gd->flags` at `x18 + 64` (the offset from post 3.2), that is from `0x443`. That is an 8-byte
-load from an address that is not a multiple of 8. With the MMU off, the CPU treats every data
-access as an access to device memory, and an unaligned access to device memory always faults. The
-fault enters `do_sync()` again, which sets `x18` to `0x403` again, and so on, each time a little
-further down the stack: the second `pt_regs` is `0x640` bytes below the first.
-
-`efi_gd` should be NULL this early. [`efi_save_gd()`](uboot:lib/efi_loader/efi_boottime.c#L136-L150)
-sets it only after relocation, and its comment says so. But before relocation the BSS, where
-zero-initialised statics such as `efi_gd` live, has not been cleared yet (`_main` clears it just
-before `board_init_r()`, the loop post 3.2 read). On this build the BSS addresses also overlap
-`.rela.dyn`, the table of fixups that relocation applies to the image (posts 2.3 and 3.6): in
-`build-dbg/System.map`, `__bss_start` and `__rel_dyn_start` are both `0x140680`, and `efi_gd` is at
-`0x14b4e8`. The eight bytes at that address in `u-boot.bin` are part of a fixup entry, and their
-value is `0x403`, which is 1027, the type number of `R_AARCH64_RELATIVE` fixups, the same number
-`start.S` compares against ([start.S](uboot:arch/arm/cpu/armv8/start.S#L95)). On this build, U-Boot's
-exception handler cannot report a fault that happens before relocation.
-
-QEMU's monitor gives a third view, without GDB. With `-nographic`, Ctrl-A C switches the terminal
-between the serial console and the monitor. `info registers` during the loop shows `PC` at `0x2a00`,
-`X18` at `0x403`, and `SP` at `0x40000000`: the nested exceptions have pushed the stack almost
-2 MiB down from where it started, to the bottom of RAM. `info mtree -f` lists what is at each
-address, which answers the question behind the first exception:
+GDB finds the line. U-Boot has not relocated yet, so the addresses in the ELF file are right, and
+nothing needs reloading. Start QEMU with `build-debug/u-boot.bin` and `-s -S`, and stop at
+`data_abort`, where the handling of a data abort begins:
 
 ```
-  0000000000000000-0000000003ffffff (prio 0, romd): virt.flash0
-  0000000004000000-0000000007ffffff (prio 0, romd): virt.flash1
+$ gdb-multiarch build-debug/u-boot
 ...
-  0000000009000000-0000000009000fff (prio 0, i/o): pl011
+(gdb) target remote :1234
 ...
-  0000000040000000-000000007fffffff (prio 0, ram): mach-virt.ram
-  0000004010000000-000000401fffffff (prio 0, i/o): pcie-mmcfg-mmio
-  0000008000000000-000000ffffffffff (prio 0, i/o): gpex_mmio_window @0000008000000000
+(gdb) break data_abort
+Breakpoint 1 at 0x180: file ../arch/arm/lib/vectors.S, line 312.
+(gdb) continue
+
+Breakpoint 1, data_abort () at ../arch/arm/lib/vectors.S:312
+312		get_bad_stack
+(gdb) info line *($lr - 8)
+Line 1082 of "../common/board_f.c" starts at address 0x2ab54 <board_init_f+40> and ends at 0x2ab58 <board_init_f+44>.
 ```
 
-Nothing is at `0x5000000000`.
+On a data abort, the CPU puts the address of the failed instruction plus 8 into `lr`, so `$lr - 8` is
+the instruction itself. Line 1082 of `common/board_f.c` is the read you added. Remove it with
+`git checkout common/board_f.c`.
 
-`-d` takes other items too; `qemu-system-aarch64 -d help` lists them. `in_asm` logs each block of
-guest code the first time QEMU translates it, `exec` and `cpu` trace every block as it runs (add
-`nochain` for a complete trace, and `-dfilter` to limit it to an address range, since the logs get
-very large), `guest_errors` reports things the guest does that the hardware would not accept, such as
-accessing a register that does not exist, and `unimp` reports features QEMU does not implement.
+## Which tool when
 
-Remove the two lines from `board_f.c` before going on (`git checkout common/board_f.c`). The
-`printf()` in `board_init_f()` is worth keeping in mind, though: on a board where nothing appears
-on the serial line, the debug UART is usually the first thing to get working.
+[Figure 1.5-3](#fig-when) puts the tools on the boot of `qemu_arm`, from reset to the prompt.
 
-For more on GDB with U-Boot, including a JTAG (the chip's hardware debug port, named after the Joint Test
-Action Group) debugger on real hardware through OpenOCD (Open On-Chip Debugger), see
-[`doc/develop/gdb.rst`](uboot:doc/develop/gdb.rst). Post 1.6 has two exercises that use this post
-and the ones before it; Part 2 then starts on the build system, beginning with Kconfig and the
-options used here.
+<figure class="figure" id="fig-when" data-fig="when"><svg viewBox="0 0 770 300" role="img" aria-label="What works at which point of the boot"><defs><marker id="ah-when" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="118" y="31" class="ts">reset</text><path d="M118,44 L118,290" class="ln dash"/><text x="212" y="16" text-anchor="middle" class="ts">debug UART</text><text x="212" y="31" text-anchor="middle" class="ts">starts</text><path d="M212,44 L212,290" class="ln dash"/><text x="322" y="16" text-anchor="middle" class="ts">serial driver</text><text x="322" y="31" text-anchor="middle" class="ts">starts</text><path d="M322,44 L322,290" class="ln dash"/><text x="440" y="31" text-anchor="middle" class="ts">relocation</text><path d="M440,44 L440,290" class="ln dash"/><text x="590" y="31" text-anchor="middle" class="ts">interrupt_init()</text><path d="M590,44 L590,290" class="ln dash"/><text x="716" y="31" text-anchor="middle" class="ts">prompt</text><path d="M716,44 L716,290" class="ln dash"/><path d="M118,44 L768,44" class="ln" marker-end="url(#ah-when)"/><circle cx="118" cy="44" r="4" class="step"/><circle cx="212" cy="44" r="4" class="step"/><circle cx="322" cy="44" r="4" class="step"/><circle cx="440" cy="44" r="4" class="step"/><circle cx="590" cy="44" r="4" class="step"/><circle cx="716" cy="44" r="4" class="step"/><text x="0" y="82" class="t">boot log</text><text x="0" y="129" class="t">printf()</text><text x="0" y="176" class="t">crash report</text><text x="0" y="223" class="t">GDB</text><text x="0" y="270" class="t">QEMU -d int</text><rect x="322" y="60" width="118" height="34" rx="4" class="cover"/><rect x="322" y="60" width="118" height="34" rx="4" class="mem"/><text x="381" y="81" text-anchor="middle" class="ts">banner, DRAM:</text><rect x="440" y="60" width="150" height="34" rx="4" class="cover"/><rect x="440" y="60" width="150" height="34" rx="4" class="mem"/><text x="515" y="81" text-anchor="middle" class="ts">using memory ... Err:</text><rect x="590" y="60" width="126" height="34" rx="4" class="cover"/><rect x="590" y="60" width="126" height="34" rx="4" class="mem"/><text x="653" y="81" text-anchor="middle" class="ts">No USB, Net:</text><rect x="716" y="60" width="52" height="34" rx="4" class="cover"/><rect x="716" y="60" width="52" height="34" rx="4" class="mem"/><text x="742" y="81" text-anchor="middle" class="ts">=&gt;</text><rect x="212" y="107" width="110" height="34" rx="4" class="cover"/><rect x="212" y="107" width="110" height="34" rx="4" class="ub"/><text x="267" y="128" text-anchor="middle" class="ts">debug UART</text><rect x="322" y="107" width="446" height="34" rx="4" class="cover"/><rect x="322" y="107" width="446" height="34" rx="4" class="ub"/><text x="545" y="128" text-anchor="middle" class="ts">serial driver</text><rect x="118" y="154" width="472" height="34" rx="4" class="cover"/><rect x="118" y="154" width="472" height="34" rx="4" class="note"/><text x="354" y="175" text-anchor="middle" class="ts">no report, U-Boot goes silent</text><rect x="590" y="154" width="178" height="34" rx="4" class="cover"/><rect x="590" y="154" width="178" height="34" rx="4" class="ub"/><text x="679" y="175" text-anchor="middle" class="ts">report on the screen</text><rect x="118" y="201" width="322" height="34" rx="4" class="cover"/><rect x="118" y="201" width="322" height="34" rx="4" class="ub"/><text x="279" y="222" text-anchor="middle" class="ts">addresses from the ELF file</text><rect x="440" y="201" width="328" height="34" rx="4" class="cover"/><rect x="440" y="201" width="328" height="34" rx="4" class="ub"/><text x="604" y="222" text-anchor="middle" class="ts">addresses plus reloc off</text><rect x="118" y="248" width="650" height="34" rx="4" class="cover"/><rect x="118" y="248" width="650" height="34" rx="4" class="ub"/><text x="443" y="269" text-anchor="middle" class="ts">every exception</text></svg><figcaption><span class="fig-num">Figure 1.5-3.</span> What works at which point of the boot.</figcaption></figure>
+
+Find the last line U-Boot printed in the row `boot log`, and look down from there. If it crashed before
+`interrupt_init()`, there is no report, so use `-d int` and a breakpoint on `data_abort`. Before
+relocation GDB needs the ELF file as it is, and after relocation it needs `reloc off` added.
+
+Sandbox needs none of this. It is a Linux program, and
+`gdb-multiarch --args ./build-sandbox/u-boot -D` debugs it like any other.
+
+:::note[On a real board]
+A JTAG probe takes QEMU's place. JTAG (Joint Test Action Group) is the debug port of the chip, and a
+program on your PC such as OpenOCD (Open On-Chip Debugger) connects it to GDB. The GDB commands stay the
+same ([`gdb.rst`](uboot:doc/develop/gdb.rst#L24-L29)). There is no `-d int`, so you depend more on the
+debug UART.
+:::
+
+:::tip[Key points]
+- Look up the `reloc pc` of a crash report with `addr2line`, in the ELF file of the same build.
+- After relocation, load the symbols again with `symbol-file` and
+  `add-symbol-file <ELF file> -o <reloc off>`.
+- To get the callers, stop in `bad_mode()`, set `pc`, `sp` and `lr` to the values in the report, and
+  type `bt`.
+- `#define LOG_DEBUG` at the top of a file turns on its debug messages. With the debug UART,
+  `printf()` works from the start of `board_init_f()`.
+- Before `interrupt_init()` there is no crash report. Use QEMU's `-d int` and
+  `info line *($lr - 8)` at a breakpoint on `data_abort`.
+:::

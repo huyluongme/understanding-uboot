@@ -1,6 +1,6 @@
 # Handoff
 
-_Last updated: 2026-12-19 (owner's reread of the published pages, fixes committed on master, not pushed)_
+_Last updated: 2026-12-19 (1.5 approved and published, EN and VI. Next is 1.6)_
 
 **Numbering changed on 2026-12-10:** parts and posts now count from 1 (old Part 0 = Part 1, old
 post 0.1 = 1.1, old 2.6 = 3.6, …). The roadmap, all pages, CLAUDE.md and the commands use the new
@@ -10,19 +10,16 @@ numbers. Decision entries dated before 2026-12-10 below keep the old 0-based num
 
 *Understanding U-Boot* by Huy D. Luong is live at https://huyluongme.github.io/understanding-uboot/
 (once this session's work is pushed) with the title page, the Preface, the Chapter 1 overview, 1.1
-1.2, 1.3 and 1.4 (EN and VI). The ten-chapter plan is in the roadmap. 1.5-1.6 are still `draft: true` in the
-older style and are rewritten one per session, every other chapter is hidden. Lab (`u-boot/` at
+1.2, 1.3, 1.4 and 1.5 (EN and VI). The ten-chapter plan is in the roadmap. 1.6 is still `draft: true` in the older style, every other chapter is hidden. Lab (`u-boot/` at
 v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), Vale
 (`npm run check`) and the PDF prototype (`npm run book`) are set up.
 
 ## Next
 
-1. Push the 2026-12-19 fixes (see Decisions) when the owner says so. Fix anything else the owner
-   reports before item 2.
-2. [B] 1.5 Debug toolkit, then 1.6 Exercises, one section per session. 1.5 must cover reloading GDB symbols after relocation
-   (`add-symbol-file u-boot -o <reloc off>`, `delete` old breakpoints): 1.2 points there and shows
-   the `board_init_r` breakpoint that never hits (`.claude/lab/lab-setup-gdb-reloc.txt`). Then the
-   Chapter 1 index if anything changed.
+1. The 2026-12-19 fixes (see Decisions) are live. If the owner reports anything else on the
+   published pages, fix it before item 2.
+2. [B] 1.6 Exercises, rewritten on qemu_arm: the old page refers to the arm64 report (`esr`).
+   Then the Chapter 1 index if anything changed.
 3. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
    "chapter/section" wording in CLAUDE.md, the glossary and `.claude/commands/`.
 4. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
@@ -31,11 +28,25 @@ v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), V
 
 ## Waiting on the owner
 
-- A look at the 2026-12-19 fixes (Preface, 1.2, 1.3 "Memory", 1.4 command list and editor part),
-  then a go-ahead to push.
+- Optional: a look at the 2026-12-19 fixes on the site (1.3 "Memory", 1.4 editor part).
 
 
 ## Decisions
+
+- 2026-12-19: **1.5 rewritten** on `qemu_arm` (was qemu_arm64), EN and VI, approved by the owner, about 1,800
+  words (EN), Vale clean. Story: crash at the prompt (`md.l 0x80000000 1`, just past the RAM) -> report ->
+  `addr2line` -> reload symbols (`symbol-file`, `add-symbol-file -o`) -> callers (break `bad_mode`, set
+  pc/sp/lr from the report, `bt`) -> `LOG_DEBUG` and early `printf()` through the debug UART -> crash
+  with no report (`-d int`, `break data_abort`, `$lr - 8`) -> which tool when. Three figures in
+  `.claude/figures/debug-toolkit.py` (lookup, symbols, when), new CSS class `cover` in custom.css.
+  Dropped from the old draft: stepping through assembly (3.3), QEMU monitor, frame-record loop,
+  the arm64 `efi_gd` story. Not checked on hardware: the JTAG note rests on `doc/develop/gdb.rst`.
+  Owner's first review (2026-12-19), applied EN+VI: source excerpts are numbered when the text names a
+  line (`@expressive-code/plugin-line-numbers`, off by default), "hay" meaning "or" is now "hoặc" on the
+  title page, the Preface, 1.1, 1.3, 1.4 and 1.5 (`vi/boot-flow/armv7-primer.md` still has it, fix it with
+  the rewrite of 3.1), and the "frame 2" passage now follows the bad pointer up to `argv[1]`. Both rules are in
+  CLAUDE.md. `scripts/print-book.mjs` prints the numbers and the +/- of a diff. After a change to the
+  code block config, stop the dev server and delete `.astro/data-store.json`, `--force` does not clear it.
 
 - 2026-12-19: **Owner's reread of the published pages**, all fixed EN+VI:
   - Preface: VI wording of the C/command-line requirement. "Both Arm targets are 32-bit..." had no

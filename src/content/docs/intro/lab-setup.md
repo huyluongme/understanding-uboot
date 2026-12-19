@@ -409,8 +409,9 @@ Breakpoint 1 at 0x2b150: file ../common/board_r.c, line 100.
 GDB does not stop, and U-Boot runs on to the prompt in the QEMU terminal. The address `0x2b150`
 comes from the ELF file and is where `board_init_r()` sits in flash. By the time the function runs,
 U-Boot has moved to its copy in RAM, `reloc off` bytes higher (`0x7f6c6000`, the number `bdinfo`
-printed above). The CPU never reaches `0x2b150`, so the breakpoint never hits. Section 1.5 shows
-how to tell GDB the new addresses.
+printed above). The CPU never reaches `0x2b150`, so the breakpoint never hits.
+[Section 1.5](/understanding-uboot/intro/debug-toolkit/#gdb-after-relocation) shows how to tell GDB the
+new addresses.
 
 :::tip[Key points]
 - One source tree gives all three builds, each in its own directory through `O=build-<name>`.

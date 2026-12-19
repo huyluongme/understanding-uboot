@@ -1,0 +1,136 @@
+# printf + read of 0x80000000 in board_init_f()
+diff --git a/common/board_f.c b/common/board_f.c
+index 9efcd9499a9..79d6d2d405c 100644
+--- a/common/board_f.c
++++ b/common/board_f.c
+@@ -1078,6 +1078,9 @@ void board_init_f(ulong boot_flags)
+ 	gd->flags &= ~GD_FLG_HAVE_CONSOLE;
+ 	gd->boardf = &boardf;
+ 
++	printf("board_init_f: before the console\n");
++	*(volatile u32 *)0x80000000;
++
+ 	initcall_run_f();
+ 
+ #if !defined(CONFIG_ARM) && !defined(CONFIG_SANDBOX) && \
+# serial
+board_init_f: before the console
+# qemu -d int, first lines of 1.2 million written in 1 s
+Taking exception 4 [Data Abort] on CPU 0
+...from EL1 to EL1
+...with ESR 0x25/0x9600003f
+...with DFSR 0x8 DFAR 0x80000000
+Taking exception 4 [Data Abort] on CPU 0
+...from EL1 to EL1
+...with ESR 0x25/0x9600007f
+...with DFSR 0x801 DFAR 0xbadc0de
+Taking exception 4 [Data Abort] on CPU 0
+...from EL1 to EL1
+...with ESR 0x25/0x9600007f
+...with DFSR 0x801 DFAR 0xbadc0de
+Taking exception 4 [Data Abort] on CPU 0
+...from EL1 to EL1
+...with ESR 0x25/0x9600007f
+...with DFSR 0x801 DFAR 0xbadc0de
+# GDB, break data_abort
+Reading symbols from /tmp/claude-1000/s/992439993000/scratchpad/crash.elf...
+(gdb) set pagination off
+(gdb) set style enabled off
+(gdb) set width 0
+(gdb) target remote :2002
+Remote debugging using :2002
+size=0, perm=MMU_ATTR_RO)
+(gdb) break data_abort
+Breakpoint 1 at 0x180: file ../arch/arm/lib/vectors.S, line 312.
+(gdb) continue
+Continuing.
+
+Breakpoint 1, data_abort () at ../arch/arm/lib/vectors.S:312
+312		get_bad_stack
+(gdb) p/x $lr - 8
+$1 = 0x2ab54
+(gdb) info line *($lr - 8)
+Line 1082 of "../common/board_f.c" starts at address 0x2ab54 <board_init_f+40> and ends at 0x2ab58 <board_init_f+44>.
+(gdb) list *($lr - 8)
+0x2ab54 is in board_init_f (../common/board_f.c:1082).
+warning: Source file is more recent than executable.
+1077		gd->flags = boot_flags;
+1078		gd->flags &= ~GD_FLG_HAVE_CONSOLE;
+1079		gd->boardf = &boardf;
+1080	
+1081		initcall_run_f();
+1082	
+1083	#if !defined(CONFIG_ARM) && !defined(CONFIG_SANDBOX) && \
+1084			!defined(CONFIG_EFI_APP) && !CONFIG_IS_ENABLED(X86_64) && \
+1085			!defined(CONFIG_ARC)
+1086		/* NOTREACHED - jump_to_copy() does not return */
+(gdb) info symbol $lr - 8
+board_init_f + 40 in section .text_rest
+(gdb) p/x $cpsr
+$2 = 0x600001d7
+(gdb) 
+# second hit comes from the handler itself
+(gdb) bt
+#0  data_abort () at ../arch/arm/lib/vectors.S:312
+(gdb) continue
+Continuing.
+
+Breakpoint 1, data_abort () at ../arch/arm/lib/vectors.S:312
+312		get_bad_stack
+(gdb) p/x $lr-8
+$1 = 0x184
+(gdb) info line *($lr-8)
+Line 312 of "../arch/arm/lib/vectors.S" starts at address 0x180 <data_abort> and ends at 0x1a0 <data_abort+32>.
+(gdb) 
+# same kind of crash after relocation, before interrupt_init()
+Reading symbols from build-qemu_arm/u-boot...
+(gdb) set pagination off
+(gdb) set style enabled off
+(gdb) set width 0
+(gdb) target remote :2011
+Remote debugging using :2011
+size=0, perm=MMU_ATTR_RO)
+(gdb) symbol-file
+Discard symbol table from `.../build-qemu_arm/u-boot'? (y or n) y
+No symbol file now.
+(gdb) add-symbol-file build-qemu_arm/u-boot -o 0x7f6c6000
+add symbol table from file "build-qemu_arm/u-boot" with all sections offset by 0x7f6c6000
+(y or n) y
+Reading symbols from build-qemu_arm/u-boot...
+(gdb) break initr_env
+Breakpoint 1 at 0x7f6f1320: file ../common/board_r.c, line 442.
+(gdb) continue
+Continuing.
+
+Breakpoint 1, initr_env () at ../common/board_r.c:450
+450		if (should_load_env())
+(gdb) set $r8=0x80000000
+(gdb) set $cpsr |= 1<<30
+(gdb) set $pc=0x7f75b8b4
+(gdb) break data_abort
+Breakpoint 2 at 0x7f6c6180: file ../arch/arm/lib/vectors.S, line 312.
+(gdb) continue
+Continuing.
+
+Breakpoint 2, data_abort () at ../arch/arm/lib/vectors.S:312
+312		get_bad_stack
+(gdb) info line *($lr-8)
+Line 187 of "../lib/display_options.c" starts at address 0x7f75b8b4 <hexdump_line+256> and ends at 0x7f75b8bc <hexdump_line+264>.
+(gdb) continue
+Continuing.
+
+Breakpoint 2, data_abort () at ../arch/arm/lib/vectors.S:312
+312		get_bad_stack
+(gdb) info line *($lr-8)
+Line 312 of "../arch/arm/lib/vectors.S" starts at address 0x7f6c6180 <data_abort> and ends at 0x7f6c61a0 <data_abort+32>.
+(gdb) continue
+Continuing.
+
+Breakpoint 2, data_abort () at ../arch/arm/lib/vectors.S:312
+312		get_bad_stack
+(gdb) info line *($lr-8)
+Line 312 of "../arch/arm/lib/vectors.S" starts at address 0x7f6c6180 <data_abort> and ends at 0x7f6c61a0 <data_abort+32>.
+(gdb) bt
+#0  data_abort () at ../arch/arm/lib/vectors.S:312
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+(gdb) 

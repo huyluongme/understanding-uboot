@@ -22,6 +22,7 @@ secure monitor, secure / non-secure, load, store, revision,
 synchronous exception, data abort, exception class, translation fault, permission fault,
 alignment fault, external abort, frame record, unwind (thông tin unwind), entry (vector table),
 pre-console buffer, init call, attach (GDB), trace, guest, monitor (QEMU), device memory, imply (Kconfig),
+JTAG probe, symbol (GDB), prefetch abort, debugger,
 controller (DRAM controller, MMC controller; "bộ điều khiển" only to explain it once)
 
 ## Translated
@@ -88,3 +89,8 @@ controller (DRAM controller, MMC controller; "bộ điều khiển" only to expl
 | (to) step through (code) | chạy từng lệnh |
 | unaligned access | truy cập không căn chỉnh (unaligned) |
 | translation tables (MMU) | bảng dịch địa chỉ |
+| caller | hàm gọi / hàm đã gọi |
+| debug port | cổng debug |
+| (to) hang | bị treo |
+| placeholder value | giá trị tạm |
+| debug message | thông báo debug |

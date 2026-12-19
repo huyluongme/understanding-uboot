@@ -1,0 +1,66 @@
+# build-debug, #define LOG_DEBUG on line 1 of common/board_f.c
+
+
+U-Boot 2026.10-dirty (Dec 19 2026 - 13:33:48 +0700)
+
+U-Boot code: 00000000 -> 0011B688  BSS: -> 0012A30C
+DRAM:  Monitor len: 0012a30c
+Ram top: 80000000
+Ram size: 40000000
+Reloc addr: 80000000
+Reserving 8192k for video at: 7f7f0000
+Reserving 1192k for U-Boot at: 7f6c5000
+Reserving 16640k for malloc() at: 7e685000
+Reserving 52 Bytes for Board Info at: 7e684fc0
+Reserving 312 Bytes for Global Data at: 7e684e80
+Reserving 1048576 Bytes for FDT at: 7e584e80
+
+RAM Configuration:
+Bank #0: 40000000 1 GiB
+Bank #1: 0 0 Bytes
+Bank #2: 0 0 Bytes
+Bank #3: 0 0 Bytes
+
+DRAM:  1 GiB
+New Stack Pointer is: 7e563fe0
+Copying bloblist from 401fe000 to 7e564000, size 20000
+Relocation Offset is: 7f6c5000
+Relocating to 7f6c5000, new gd at 7e684e80, sp at 7e563fe0
+using memory 0x7e685000-0x7f6c5000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...*** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+
+Hit any key to stop autoboot: 2Hit any key to stop autoboot: 1Hit any key to stop autoboot: 0
+Scanning for bootflows in all bootdevs
+Seq  Method       State   Uclass    Part  Name                      Filename
+---  -----------  ------  --------  ----  ------------------------  ----------------
+Scanning global bootmeth 'efi_mgr':
+78Cannot persist EFI variables without system partition
+Missing TPMv2 device for EFI_TCG_PROTOCOL
+Missing RNG device for EFI_RNG_PROTOCOL
+Scanning bootdev 'fw-cfg@9020000.bootdev':
+fatal: no kernel available
+scanning bus for devices...
+Scanning bootdev 'virtio-net#32.bootdev':
+# build-debug, printf at the top of board_init_f()
+board_init_f: before the console
+
+
+U-Boot 2026.10-dirty (Dec 19 2026 - 13:33:09 +0700)
+
+DRAM:  1 GiB
+using memory 0x7e686000-0x7f6c6000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...*** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole

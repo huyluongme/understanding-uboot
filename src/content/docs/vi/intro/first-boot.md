@@ -99,8 +99,8 @@ Trong bản build này `bootcmd` là `bootflow scan -lb`, giá trị [mặc
 điều hành có thể boot, `-l` liệt kê những gì nó tìm thấy, còn `-b` boot cái đầu tiên chạy được
 ([`bootflow.rst`](uboot:doc/usage/cmd/bootflow.rst#L53-L68)).
 
-Standard boot gọi mỗi nơi có thể chứa OS là một bootdev, ví dụ một ổ đĩa, một card mạng hay giao
-diện firmware của QEMU. Còn cách boot từ một bootdev, ví dụ chạy một boot script hay một chương
+Standard boot gọi mỗi nơi có thể chứa OS là một bootdev, ví dụ một ổ đĩa, một card mạng hoặc giao
+diện firmware của QEMU. Còn cách boot từ một bootdev, ví dụ chạy một boot script hoặc một chương
 trình EFI, gọi là bootmeth. Biến `boot_targets` quy định thứ tự thử các bootdev
 ([`overview.rst`](uboot:doc/develop/bootstd/overview.rst#L149-L159)):
 
@@ -179,7 +179,7 @@ arm-linux-gnueabihf-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
 GNU ld (GNU Binutils for Ubuntu) 2.46
 ```
 
-Số mặc định là hệ hex, có hay không có `0x` cũng được, nên `md 1000` đọc địa chỉ `0x1000`
+Số mặc định là hệ hex, có hoặc không có `0x` đều được, nên `md 1000` đọc địa chỉ `0x1000`
 ([`cmdline.rst`](uboot:doc/usage/cmdline.rst#L64-L80)). Một vài command nhận số thập phân, và
 phần help của chúng có ghi rõ.
 

@@ -26,6 +26,8 @@
 .figure .os { fill: var(--sl-color-green-low); stroke: var(--sl-color-green); }
 .figure .mem { fill: none; stroke: var(--sl-color-gray-4); }
 .figure .note { fill: none; stroke: var(--sl-color-gray-4); stroke-dasharray: 5 4; }
+/* Hides the lines behind a box that has no fill of its own. */
+.figure .cover { fill: var(--sl-color-bg); }
 /* Hardware block diagrams: the board, the SoC chip, memories, controllers, other parts. */
 .figure .board { fill: none; stroke: var(--sl-color-gray-3); stroke-width: 2; }
 .figure .soc { fill: var(--sl-color-gray-6); stroke: var(--sl-color-gray-2); stroke-width: 2.5; }

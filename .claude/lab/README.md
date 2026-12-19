@@ -153,3 +153,24 @@ Facts noted for later posts (verified in this run):
   for qemu_arm (`gen_compile_commands.py -d build-qemu_arm -o <scratch>`): 522 entries, 500 C,
   22 .S, 520 distinct files, only qemu-arm.c of the 324 files that define dram_init() is in it; the tree has 6851 .c files. doc/usage/cmd/ has 121 pages. HELP_Q is ", .q" only when
   __LP64__ (include/compiler.h:149-153).
+
+- Section 1.5 (2026-12-19), qemu_arm, replaces the arm64 `debug-*.txt` captures above.
+  `gdb-arm-session.py <port> <bin> <elf> <stopped 0/1> <out> <gdb cmd>...` runs QEMU and GDB together
+  (a command `QEMU:text` continues and types text at the U-Boot prompt). Use other ports to run several at once.
+  - `debug-arm-abort.txt` report of `md.l 0x80000000 1`, `debug-arm-abort-int.txt` its `-d int` log
+    (DFSR 0x210, external abort). `debug-arm-who-called.txt` break bad_mode, `set $pc/$sp/$lr` from
+    the report, full `bt` (.debug_frame makes 32-bit Arm unwind well), frame 2, `buf`, argv[1].
+  - `debug-arm-reload.txt` symbols at reloc off, `((gd_t *)$r9)->reloc_off` at relocate_code. With both
+    symbol sets loaded a breakpoint gets two locations, but variables are read from the flash copy
+    (usb_started 224 instead of true), so the post discards the first set. GDB disables breakpoints
+    set before the reload.
+  - `debug-arm-print.txt` `#define LOG_DEBUG` on line 1 of common/board_f.c (Relocation Offset
+    7f6c5000, 0x1000 lower than the normal build) and printf at the top of board_init_f().
+  - `debug-arm-early-crash.txt` a data abort before interrupt_init() never prints: get_bad_stack in
+    arch/arm/lib/vectors.S stores to IRQ_STACK_START_IN, still 0x0badc0de, and aborts again. Tried before
+    relocation (patched build) and after it (in initr_env, by setting pc). interrupt_init() runs
+    after "Err:" and before "No USB controllers found". `$lr - 8` at data_abort is the failed instruction.
+  - `debug-opi-early-printf.txt` orangepi_pc, DEBUG_UART off: the early printf comes out just before
+    the banner (pre-console buffer). Reading 0x80000000 there does not abort in QEMU.
+  - `debug-sandbox-gdb.txt` sandbox under gdb-multiarch. With `-m 512M`, reloc off is 0x5f6c6000.
+  - `u-boot/build-debug` holds the LOG_DEBUG build of qemu_arm. `build-dbg` is the old arm64 one.

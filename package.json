@@ -17,6 +17,7 @@
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/starlight": "^0.43.2",
+    "@expressive-code/plugin-line-numbers": "^0.44.4",
     "astro": "^7.4.14",
     "github-slugger": "^2.0.0",
     "satteri": "^0.10.5",

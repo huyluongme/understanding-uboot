@@ -5,7 +5,7 @@ description: Sách viết về gì, dành cho ai, cần chuẩn bị gì và đ�
 
 U-Boot là bootloader trên nhiều board Linux nhúng. Nó chạy trước Linux kernel, khởi tạo
 phần cứng, nạp kernel vào bộ nhớ rồi khởi động kernel. Khi mọi thứ chạy tốt, không ai để ý tới nó.
-Nhưng khi board không boot được, hay khi cần đưa U-Boot lên một board mới, sẽ có người phải đọc
+Nhưng khi board không boot được, hoặc khi cần đưa U-Boot lên một board mới, sẽ có người phải đọc
 code của nó, và code đó rất nhiều. Bản v2026.10 có khoảng bốn triệu dòng C và assembly, cùng 1.534
 cấu hình board có sẵn.
 
@@ -20,7 +20,7 @@ mới.
 
 Sách dành cho kỹ sư và sinh viên làm việc với Linux nhúng, muốn hiểu bootloader chứ không chỉ dùng
 nó. Bạn cần biết dùng dòng lệnh Linux và đọc hiểu được code C. Bạn không cần biết trước U-Boot,
-assembly ARM hay cách một board khởi động. Sách giải thích từng thứ đó ở chỗ nó xuất hiện lần đầu.
+assembly ARM hoặc cách một board khởi động. Sách giải thích từng thứ đó ở chỗ nó xuất hiện lần đầu.
 
 ## Cần chuẩn bị gì
 

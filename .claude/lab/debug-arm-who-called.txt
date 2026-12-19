@@ -1,0 +1,102 @@
+# GDB attached at the prompt (-s), symbols reloaded, break bad_mode, registers from the report
+Reading symbols from build-qemu_arm/u-boot...
+(gdb) set pagination off
+(gdb) set style enabled off
+(gdb) set width 0
+(gdb) target remote :2001
+Remote debugging using :2001
+0x7f70ec48 in ?? ()
+(gdb) bt 3
+#0  0x7f70ec48 in ?? ()
+#1  0x7f70ec3c in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+(gdb) symbol-file
+Discard symbol table from `.../build-qemu_arm/u-boot'? (y or n) y
+No symbol file now.
+(gdb) add-symbol-file build-qemu_arm/u-boot -o 0x7f6c6000
+add symbol table from file "build-qemu_arm/u-boot" with all sections offset by 0x7f6c6000
+(y or n) y
+Reading symbols from build-qemu_arm/u-boot...
+(gdb) bt 3
+#0  pl01x_serial_pending (dev=<optimized out>, input=true) at ../drivers/serial/serial_pl01x.c:354
+#1  0x7f6f6628 in console_tstc (file=file@entry=0) at ../common/console.c:311
+#2  0x7f6f6c60 in fgetc (file=0) at ../common/console.c:536
+(More stack frames follow...)
+(gdb) break bad_mode
+Breakpoint 1 at 0x7f6c8418: file ../arch/arm/lib/interrupts.c, line 55.
+(gdb) continue
+Continuing.
+
+Breakpoint 1, bad_mode () at ../arch/arm/lib/interrupts.c:55
+55		panic ("Resetting CPU ...\n");
+(gdb) bt
+#0  bad_mode () at ../arch/arm/lib/interrupts.c:55
+#1  0x7f6c86c8 in do_data_abort (pt_regs=0x7e564d40) at ../arch/arm/lib/interrupts.c:205
+#2  0x7f6c61c8 in data_abort () at ../arch/arm/lib/vectors.S:314
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+(gdb) set $pc = 0x7f75b8b4
+(gdb) set $sp = 0x7e564d88
+(gdb) set $lr = 0x7f75b830
+(gdb) bt
+#0  0x7f75b8b4 in hexdump_line (addr=addr@entry=2147483648, data=data@entry=0x80000000, width=width@entry=4, count=count@entry=1, linelen=2119585088, linelen@entry=4, out=<optimized out>, size=size@entry=76) at ../lib/display_options.c:187
+#1  0x7f75b9f0 in print_buffer (addr=addr@entry=2147483648, data=data@entry=0x80000000, width=width@entry=4, count=count@entry=1, linelen=<optimized out>) at ../lib/display_options.c:228
+#2  0x7f6e2058 in do_mem_md (cmdtp=<optimized out>, flag=<optimized out>, argc=3, argv=0x7e6b9c58) at ../cmd/mem.c:107
+#3  0x7f6fa5a4 in cmd_call (cmdtp=0x7f7de2dc <_u_boot_list_2_cmd_2_md>, flag=0, argc=3, argv=0x7e6b9c58, repeatable=0x7e564eb4) at ../common/command.c:586
+#4  cmd_process (flag=<optimized out>, flag@entry=0, argc=3, argv=0x7e6b9c58, repeatable=repeatable@entry=0x7f7e7410, ticks=0x0) at ../common/command.c:641
+#5  0x7f6f011c in run_pipe_real (pi=0x7e6b9b70) at ../common/cli_hush.c:1672
+#6  run_list_real (pi=pi@entry=0x7e6b9b70) at ../common/cli_hush.c:1868
+#7  0x7f6f0284 in run_list (pi=0x7e6b9b70) at ../common/cli_hush.c:2017
+#8  parse_stream_outer (inp=0x7e564f9c, inp@entry=0x7e564f94, flag=flag@entry=2) at ../common/cli_hush.c:3207
+#9  0x7f6f0840 in parse_file_outer () at ../common/cli_hush.c:3299
+#10 0x7f6f9aa4 in cli_loop () at ../common/cli.c:304
+#11 0x7f6ed770 in main_loop () at ../common/main.c:86
+#12 0x7f6f1444 in run_main_loop () at ../common/board_r.c:584
+#13 initcall_run_r () at ../common/board_r.c:776
+#14 board_init_r (new_gd=<optimized out>, dest_addr=<optimized out>) at ../common/board_r.c:806
+#15 0x7f6c7d84 in _main () at ../arch/arm/lib/crt0.S:179
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+(gdb) frame 3
+#3  0x7f6fa5a4 in cmd_call (cmdtp=0x7f7de2dc <_u_boot_list_2_cmd_2_md>, flag=0, argc=3, argv=0x7e6b9c58, repeatable=0x7e564eb4) at ../common/command.c:586
+586		result = cmdtp->cmd_rep(cmdtp, flag, argc, argv, repeatable);
+(gdb) info locals
+result = 0
+(gdb) up
+#4  cmd_process (flag=<optimized out>, flag@entry=0, argc=3, argv=0x7e6b9c58, repeatable=repeatable@entry=0x7f7e7410, ticks=0x0) at ../common/command.c:641
+641			rc = cmd_call(cmdtp, flag, argc, argv, &newrep);
+(gdb) 
+
+# frame 2 of the same session
+#13 initcall_run_r () at ../common/board_r.c:776
+#14 board_init_r (new_gd=<optimized out>, dest_addr=<optimized out>) at ../common/board_r.c:806
+#15 0x7f6c7d84 in _main () at ../arch/arm/lib/crt0.S:179
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+(gdb) frame 2
+#2  0x7f6e2058 in do_mem_md (cmdtp=<optimized out>, flag=<optimized out>, argc=3, argv=0x7e6b9c58) at ../cmd/mem.c:107
+107		print_buffer(addr, buf, size, length, DISP_LINE_LEN / size);
+(gdb) info locals
+addr = 2147483648
+length = 1
+bytes = 4
+buf = 0x80000000
+size = 4
+rc = 0
+(gdb) info args
+cmdtp = <optimized out>
+flag = <optimized out>
+argc = 3
+argv = 0x7e6b9c58
+(gdb) p argv[1]
+$1 = 0x7e6b9c38 "0x80000000"
+(gdb) 
+
+# frame 2 as shown on the page (2026-12-19), same session setup as above
+(gdb) frame 2
+#2  0x7f6e2058 in do_mem_md (cmdtp=<optimized out>, flag=<optimized out>, argc=3, argv=0x7e6b9c58) at ../cmd/mem.c:107
+107		print_buffer(addr, buf, size, length, DISP_LINE_LEN / size);
+(gdb) print buf
+$1 = (const void *) 0x80000000
+(gdb) print argv[1]
+$2 = 0x7e6b9c38 "0x80000000"
+(gdb) print argv[0]
+$3 = 0x7e6b4ff0 "md.l"
+(gdb) 

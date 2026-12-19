@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { satteri } from '@astrojs/markdown-satteri';
+import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
 import { ubootLinks, ubootLinksPrint } from './plugins/uboot-links.mjs';
 import { headingNumbers } from './plugins/heading-numbers.mjs';
 import { externalLinks } from './plugins/external-links.mjs';
@@ -54,6 +55,12 @@ export default defineConfig({
 			},
 			lastUpdated: true,
 			customCss: ['./src/styles/custom.css'],
+			// Off by default. A source excerpt whose lines the text names by number turns it on:
+			// ```c showLineNumbers startLineNumber=184
+			expressiveCode: {
+				plugins: [pluginLineNumbers()],
+				defaultProps: { showLineNumbers: false },
+			},
 			routeMiddleware: './src/route-numbers.ts',
 			// Front matter first, unnumbered, then one group per chapter.
 			sidebar: [

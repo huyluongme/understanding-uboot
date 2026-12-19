@@ -1,536 +1,381 @@
 ---
-draft: true
 title: "Bộ công cụ debug: GDB, QEMU và debug UART"
-description: Đọc báo cáo crash, tìm hàm gọi bằng GDB, chạy từng lệnh trong code khởi động, in ra trước khi có console, và log exception của QEMU.
+description: Đọc báo cáo crash, tìm dòng code gây lỗi và các hàm đã gọi tới nó, và cách xử lý khi U-Boot crash mà không in gì.
 post: "1.5"
 uboot_version: v2026.10
 sidebar:
   order: 5
 ---
 
-Boot `qemu_arm64` như ở [bài 1.2](/understanding-uboot/vi/intro/lab-setup/), dừng ở prompt, rồi đọc
-bốn byte ở một địa chỉ không được map gì:
+[Mục 1.4](/understanding-uboot/vi/intro/reading-the-source/) đã tìm code đằng sau những gì U-Boot in ra.
+Mục này làm cho U-Boot crash hai lần và tìm dòng code gây lỗi của mỗi lần. Lần đầu U-Boot crash ở
+prompt và còn in được báo cáo. Lần sau nó crash rất sớm lúc boot và không in báo cáo nào. Bạn cần bản
+build `qemu_arm` và các lệnh GDB từ
+[Mục 1.2](/understanding-uboot/vi/intro/lab-setup/#gắn-gdb-vào). Mọi lệnh trong mục này đều chạy từ
+`u-boot/`.
+
+## Crash ở prompt
+
+Với `-m 1G`, RAM của `qemu_arm` kết thúc ở `0x7fffffff`, và ở địa chỉ kế tiếp, `0x80000000`, không có gì
+cả. Chạy `qemu_arm`, dừng ở prompt rồi đọc từ địa chỉ đó:
 
 ```
-=> md.l 0x5000000000 1
-"Synchronous Abort" handler, esr 0x96000005, far 0x5000000000
-elr: 00000000000a5618 lr : 00000000000a5568 (reloc)
-elr: 000000007f534618 lr : 000000007f534568
-x0 : 000000000000000b x1 : 0000000000000000
-x2 : 00000000fffffffc x3 : 0000000000000020
-...
-x24: 0000000000000000 x25: 000000007e32dc18
-x26: 0000005000000000 x27: 000000007e32dc7b
-x28: 0000000000000008 x29: 000000007e32dbb0
-
-Code: 17ffffc9 710012bf 93407f04 54000181 (b9400343) 
+=> md.l 0x80000000 1
+data abort
+pc : [<7f75b8b4>]	   lr : [<7f75b830>]
+reloc pc : [<000958b4>]	   lr : [<00095830>]
+sp : 7e564d88  ip : 00000030	 fp : 7e564d90
+r10: 00000000  r9 : 7e685e80	 r8 : 80000000
+r7 : 00000001  r6 : 00000004	 r5 : 7e564e11  r4 : 00000004
+r3 : 7e564e08  r2 : 00000008	 r1 : fffffffe  r0 : 00000009
+Flags: nZCv  IRQs off  FIQs off  Mode SVC_32
+Code: e59d0000 e28dd050 e8bd8df0 e3560004 (05983000)
 Resetting CPU ...
 
 resetting ...
 
 
-U-Boot 2026.10 (Dec 06 2026 - 16:47:36 +0700)
+U-Boot 2026.10 (Dec 13 2026 - 21:38:29 +0700)
 ```
 
-Sau đó U-Boot boot lại từ đầu. Trên arm64, một con trỏ hỏng ở bất kỳ đâu trong U-Boot cũng kết thúc
-y như vậy. Bài này đọc báo cáo đó, tìm ra dòng code gây lỗi và các hàm đã gọi tới nó, rồi chuyển
-sang trường hợp khó hơn mà [bài 3.2](/understanding-uboot/vi/boot-flow/armv7-primer/) đã nhắc: code chạy
-trước khi có console, lúc U-Boot có khi không in nổi một báo cáo nào.
+CPU không đọc được địa chỉ này. Nó bỏ dở việc đang làm và nhảy tới hàm xử lý lỗi của U-Boot,
+[`do_data_abort()`](uboot:arch/arm/lib/interrupts.c#L198-L206). Hàm này in báo cáo rồi reset board. Với
+một bug thật, địa chỉ như vậy phần lớn là do một con trỏ sai.
 
-## Đọc báo cáo
+Hãy bắt đầu từ các phần sau của báo cáo:
 
-Lệnh load thất bại, nên CPU nhận một synchronous exception: exception do chính lệnh đang chạy gây
-ra, khác với interrupt. CPU nhảy tới entry dành cho loại exception đó trong bảng vector mà
-`VBAR_EL1` trỏ tới (bài 3.2). Entry này
-([exceptions.S](uboot:arch/arm/cpu/armv8/exceptions.S#L143-L147)) đẩy `x0`–`x30` và ba thanh ghi
-hệ thống lên stack, theo bố cục của một `struct pt_regs`
-([`_exception_entry`](uboot:arch/arm/cpu/armv8/exceptions.S#L48-L63) và
-[`_save_el_regs`](uboot:arch/arm/cpu/armv8/exceptions.S#L75-L93)), rồi gọi
-[`do_sync()`](uboot:arch/arm/lib/interrupts_64.c#L195-L207) với con trỏ tới vùng đó. `do_sync()` in
-dòng đầu, [`show_regs()`](uboot:arch/arm/lib/interrupts_64.c#L84-L99) in phần còn lại, và `panic()`
-kết thúc mọi thứ. `qemu_arm64` không bật `CONFIG_PANIC_HANG`, nên `panic()` reset board thay vì
-treo ([panic.c](uboot:lib/panic.c#L21-L30)).
+- `data abort` là loại lỗi, nghĩa là CPU không đọc hoặc không ghi được một địa chỉ. Một loại
+  khác là `prefetch abort`, khi CPU không lấy được lệnh kế tiếp để chạy, ví dụ sau khi gọi hàm qua một con trỏ
+  hàm sai.
+- `pc` (program counter) là địa chỉ của lệnh gây lỗi.
+- `lr` (link register) là địa chỉ trả về của lần gọi hàm gần nhất.
+- `reloc pc` và `lr` trên cùng dòng là hai địa chỉ trên trừ đi `reloc off`, khoảng cách giữa U-Boot
+  trong flash và bản copy trong RAM. `bdinfo` đã in số này ở Mục 1.2.
+- `r0` tới `r10` là các số mà CPU đang dùng. Địa chỉ sai nhiều khi nằm ngay trong một thanh ghi
+  này, ở đây là `r8`.
 
-**`esr 0x96000005`** là `ESR_EL1`, Exception Syndrome Register, nơi CPU ghi lại lý do nó nhận
-exception. Bit [31:26] là exception class: `0x96000005 >> 26` ra `0x25`,
-[esr.h](uboot:arch/arm/include/asm/esr.h#L43-L48) gọi là `ESR_ELx_EC_DABT_CUR`, tức một data abort
-(một lệnh load hoặc store thất bại) xảy ra ngay ở level mà code đang chạy. Với data abort, sáu bit
-thấp là mã trạng thái lỗi (fault status code). `0x05` là `ESR_ELx_FSC_FAULT` (`0x04`, translation
-fault) cộng với level, ở đây là 1, nằm trong hai bit thấp
-([esr.h](uboot:arch/arm/include/asm/esr.h#L106-L115)): bảng dịch địa chỉ của MMU không có mục nào
-cho địa chỉ này. Bit 6, bit "ghi chứ không phải đọc" (WnR), bằng 0, nên đây là một lần đọc. Các mã
-khác bạn sẽ gặp là `0x0c`–`0x0f` (permission fault), `0x10` (external abort) và `0x21` (alignment
-fault); hai trong số đó xuất hiện ở phần sau của bài.
+## Từ địa chỉ tới dòng code
 
-**`far 0x5000000000`** là `FAR_EL1`, địa chỉ mà lần truy cập muốn tới.
-[`dump_far()`](uboot:arch/arm/lib/interrupts_64.c#L39-L71) chỉ in nó với những exception class mà
-giá trị này có nghĩa, và chỉ khi chạy ở EL1 hoặc EL2.
+[Hình 1.5-1](#fig-lookup) đi từ địa chỉ trong báo cáo tới dòng code gây lỗi.
 
-**`elr`** là `ELR_EL1`, địa chỉ của lệnh gây lỗi, còn **`lr`** là `x30`. Dòng thứ hai là địa chỉ lúc
-chạy. Dòng đầu, có đánh dấu `(reloc)`, đã trừ đi `gd->reloc_off`, và `show_regs()` chỉ in dòng này
-sau khi U-Boot đã relocate (`GD_FLG_RELOC`). `0x7f534618 - 0x7f48f000` là `0xa5618`, tức địa chỉ
-link: địa chỉ mà file ELF và `System.map` dùng, nên đó là địa chỉ cần tra. Crash trước relocation
-chỉ in một dòng, và trên `qemu_arm64` các địa chỉ trong đó đã là địa chỉ link sẵn, vì U-Boot được
-link ở 0 và chạy ở 0.
+<figure class="figure" id="fig-lookup" data-fig="lookup"><svg viewBox="0 0 770 76" role="img" aria-label="Từ địa chỉ trong báo cáo tới một dòng code"><defs><marker id="ah-lookup" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="0" y="12" width="190" height="52" rx="4" class="mem"/><text x="95" y="34" text-anchor="middle" class="ts mono">0x7f75b8b4</text><text x="95" y="52" text-anchor="middle" class="ts">pc, trong bản copy ở RAM</text><rect x="290" y="12" width="190" height="52" rx="4" class="mem"/><text x="385" y="34" text-anchor="middle" class="ts mono">0x000958b4</text><text x="385" y="52" text-anchor="middle" class="ts">reloc pc, trong file ELF</text><rect x="570" y="12" width="200" height="52" rx="4" class="ub"/><text x="670" y="34" text-anchor="middle" class="ts mono">display_options.c:187</text><text x="670" y="52" text-anchor="middle" class="ts mono">hexdump_line()</text><path d="M190,38 L288,38" class="ln" marker-end="url(#ah-lookup)"/><path d="M480,38 L568,38" class="ln" marker-end="url(#ah-lookup)"/><text x="239" y="30" text-anchor="middle" class="ts">trừ</text><text x="239" y="55" text-anchor="middle" class="ts">reloc off</text><text x="524" y="30" text-anchor="middle" class="ts">addr2line</text></svg><figcaption><span class="fig-num">Hình 1.5-1.</span> Từ địa chỉ trong báo cáo tới một dòng code.</figcaption></figure>
 
-**`x0`–`x29`** là các thanh ghi đa dụng tại thời điểm lỗi. `x30` chính là `lr` ở trên, còn `sp`
-không được in. `x26` chứa `0x5000000000`, địa chỉ mà `md` đang đọc.
-
-**`Code:`** là năm word lệnh, từ `elr - 16` tới lệnh gây lỗi, lệnh này nằm trong ngoặc
-([`dump_instr()`](uboot:arch/arm/lib/interrupts_64.c#L73-L82)). Nhờ nó bạn kiểm tra được file ELF
-sắp đem ra tra có đúng là bản build vừa crash không: disassemble cùng địa chỉ đó phải ra đúng những
-word này.
-
-## Từ địa chỉ ra dòng code
-
-File ELF trong thư mục build có symbol và bảng số dòng. GDB đọc được chúng mà không cần target:
+File ELF `build-qemu_arm/u-boot` biết mỗi địa chỉ trong U-Boot đến từ dòng nào của mã nguồn. Địa chỉ
+trong file này bắt đầu từ `TEXT_BASE`, ở đây là 0, và `reloc pc` là một địa chỉ như vậy. Tra nó bằng
+`addr2line`, chương trình được cài cùng với cross compiler:
 
 ```
-$ gdb-multiarch -q -batch -ex 'info line *0xa5618' -ex 'list *0xa5618' build-qemu_arm64/u-boot
-Line 187 of "../lib/display_options.c" starts at address 0xa5618 <hexdump_line+288> and ends at 0xa5624 <hexdump_line+300>.
-0xa5618 is in hexdump_line (../lib/display_options.c:187).
-182			thislinelen = count;
-183	
-184		/* Copy from memory into linebuf and print hex values */
-185		for (i = 0; i < thislinelen; i++) {
-186			if (width == 4)
-187				x = lb.ui[i] = *(volatile uint32_t *)data;
-188			else if (MEM_SUPPORT_64BIT_DATA && width == 8)
-189				x = lb.uq[i] = *(volatile ulong *)data;
-190			else if (width == 2)
-191				x = lb.us[i] = *(volatile uint16_t *)data;
+$ arm-linux-gnueabihf-addr2line -f -e build-qemu_arm/u-boot 0x958b4
+hexdump_line
+.../u-boot/build-qemu_arm/../lib/display_options.c:187
 ```
 
-`aarch64-linux-gnu-addr2line -f -e build-qemu_arm64/u-boot 0xa5618` cho ra cùng hàm và cùng dòng;
-thêm `-i` thì nó liệt kê luôn các hàm mà đoạn code ở địa chỉ đó đã được inline vào, mà với `-Os` thì
-thường không chỉ một. `objdump` cho thấy lệnh:
+`-f` in thêm tên hàm. Đây là code ở dòng đó
+([`display_options.c`](uboot:lib/display_options.c#L184-L187)):
 
-```
-$ aarch64-linux-gnu-objdump -d --start-address=0xa560c --stop-address=0xa561c build-qemu_arm64/u-boot
-...
-   a560c:	710012bf 	cmp	w21, #0x4
-   a5610:	93407f04 	sxtw	x4, w24
-   a5614:	54000181 	b.ne	a5644 <hexdump_line+0x14c>  // b.any
-   a5618:	b9400343 	ldr	w3, [x26]
+```c showLineNumbers startLineNumber=184
+	/* Copy from memory into linebuf and print hex values */
+	for (i = 0; i < thislinelen; i++) {
+		if (width == 4)
+			x = lb.ui[i] = *(volatile uint32_t *)data;
 ```
 
-Bốn word này khớp với phần cuối dòng `Code:`, vậy là đúng file ELF. `ldr w3, [x26]` load 32 bit từ
-địa chỉ trong `x26`, mà báo cáo cho thấy là `0x5000000000`. `md.l` in từng word 32-bit, và
-[`hexdump_line()`](uboot:lib/display_options.c#L185-L187) đọc lần lượt từng word với
-`width == 4`.
+`md.l` in các số 32-bit, mỗi số bốn byte. Dòng 187 đọc một số như vậy qua con trỏ `data`, và lần đọc đó
+bị lỗi.
 
-## Ai đã gọi nó
+Hãy dùng file ELF của cùng lần build với `u-boot.bin` đã crash. Chỉ cần sửa một chỗ trong code là địa
+chỉ của phần code phía sau thay đổi, và `addr2line` sẽ in ra một dòng sai mà không cảnh báo gì.
 
-`lr` không trả lời được câu này. `0xa5568` cũng nằm trong `hexdump_line()`, ngay sau lời gọi
-`sprintf()` ở dòng 178. `x30` giữ địa chỉ trả về của lệnh `bl` gần nhất, mà tới lúc lỗi thì
-`hexdump_line()` đã gọi những hàm khác rồi. Địa chỉ nó sẽ quay về nằm trên stack.
+## GDB sau relocation
 
-Nằm chỗ nào trên stack thì do quy ước. Một hàm do GCC biên dịch mà có gọi hàm khác sẽ mở đầu bằng
-`stp x29, x30, [sp, #-N]!` và `mov x29, sp`, như bài 3.2 đã thấy ở `board_init_f()`. Sau hai lệnh
-đó, `x29` trỏ tới một frame record 16 byte: `x29` của hàm gọi, rồi tới địa chỉ trả về của chính hàm
-này. Mỗi record trỏ về record trước nó, nên các record tạo thành một danh sách liên kết chạy dọc
-stack, và báo cáo cho ta đầu danh sách: `x29` là `0x7e32dbb0`.
+`hexdump_line()` chỉ in những gì nó nhận được, nên câu hỏi tiếp theo là hàm nào đã gọi nó. GDB trả lời
+được, miễn là nó biết U-Boot đang chạy ở đâu. Ở Mục 1.2 GDB không biết, nên breakpoint ở
+`board_init_r()` không bao giờ dừng. [Hình 1.5-2](#fig-symbols) cho thấy lý do và cách sửa.
 
-Lúc bạn đọc được báo cáo thì board đã reset và stack đã mất, nên hãy lần danh sách này trong GDB,
-dừng ở `do_sync()` trước khi nó in gì ra. Chạy QEMU với `-s` nhưng không có `-S`, để U-Boot boot tới
-prompt, rồi attach GDB và nạp symbol ở offset relocation như
-[bài 1.2](/understanding-uboot/vi/intro/lab-setup/#gdb-trên-qemu). Attach sẽ làm CPU dừng; `continue` cho
-nó chạy tiếp:
+<figure class="figure" id="fig-symbols" data-fig="symbols"><svg viewBox="0 0 770 260" role="img" aria-label="Địa chỉ của board_init_r() trong GDB trước và sau khi nạp lại"><defs><marker id="ah-symbols" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="0" y="4" width="375" height="250" rx="4" class="note"/><text x="187.5" y="24" text-anchor="middle" class="tb">địa chỉ lấy từ file ELF</text><rect x="12" y="100" width="130" height="74" rx="4" class="mem"/><text x="77" y="120" text-anchor="middle" class="tb">GDB</text><text x="77" y="140" text-anchor="middle" class="ts">breakpoint ở</text><text x="77" y="158" text-anchor="middle" class="ts mono">0x2b150</text><rect x="200" y="38" width="163" height="100" rx="4" class="mem"/><text x="210" y="56" class="ts">RAM, bản copy</text><rect x="210" y="62" width="143" height="66" rx="4" class="run"/><text x="281.5" y="80" text-anchor="middle" class="ts mono">board_init_r()</text><text x="281.5" y="98" text-anchor="middle" class="ts mono">0x7f6f1150</text><text x="281.5" y="117" text-anchor="middle" class="ta">đang chạy</text><rect x="200" y="152" width="163" height="90" rx="4" class="mem"/><text x="210" y="170" class="ts">flash, u-boot.bin</text><rect x="210" y="176" width="143" height="56" rx="4" class="ub"/><text x="281.5" y="198" text-anchor="middle" class="ts mono">board_init_r()</text><text x="281.5" y="217" text-anchor="middle" class="ts mono">0x2b150</text><path d="M142,150 L172,150 L172,204 L208,204" class="ln" marker-end="url(#ah-symbols)"/><text x="77" y="196" text-anchor="middle" class="tb">không bao giờ dừng</text><rect x="395" y="4" width="375" height="250" rx="4" class="note"/><text x="582.5" y="24" text-anchor="middle" class="tb">địa chỉ cộng thêm reloc off</text><rect x="407" y="100" width="130" height="74" rx="4" class="mem"/><text x="472" y="120" text-anchor="middle" class="tb">GDB</text><text x="472" y="140" text-anchor="middle" class="ts">breakpoint ở</text><text x="472" y="158" text-anchor="middle" class="ts mono">0x7f6f1150</text><rect x="595" y="38" width="163" height="100" rx="4" class="mem"/><text x="605" y="56" class="ts">RAM, bản copy</text><rect x="605" y="62" width="143" height="66" rx="4" class="run"/><text x="676.5" y="80" text-anchor="middle" class="ts mono">board_init_r()</text><text x="676.5" y="98" text-anchor="middle" class="ts mono">0x7f6f1150</text><text x="676.5" y="117" text-anchor="middle" class="ta">đang chạy</text><rect x="595" y="152" width="163" height="90" rx="4" class="mem"/><text x="605" y="170" class="ts">flash, u-boot.bin</text><rect x="605" y="176" width="143" height="56" rx="4" class="ub"/><text x="676.5" y="198" text-anchor="middle" class="ts mono">board_init_r()</text><text x="676.5" y="217" text-anchor="middle" class="ts mono">0x2b150</text><path d="M537,124 L567,124 L567,95 L603,95" class="ln" marker-end="url(#ah-symbols)"/><text x="472" y="196" text-anchor="middle" class="tb">dừng</text></svg><figcaption><span class="fig-num">Hình 1.5-2.</span> Địa chỉ của board_init_r() trong GDB trước và sau khi nạp lại.</figcaption></figure>
+
+GDB lấy địa chỉ từ file ELF, và đó là địa chỉ trong flash. Sau relocation, CPU chạy bản copy trong RAM.
+Vì vậy hãy bảo GDB quên các địa chỉ trong flash, rồi nạp lại file ELF với `reloc off` cộng vào từng địa
+chỉ. Chạy QEMU với `-s -S` và chạy GDB như ở Mục 1.2, rồi gõ:
 
 ```
 (gdb) target remote :1234
+...
 (gdb) symbol-file
-(gdb) add-symbol-file build-qemu_arm64/u-boot -o 0x7f48f000
-(gdb) break do_sync
+Discard symbol table from `.../build-qemu_arm/u-boot'? (y or n) y
+No symbol file now.
+(gdb) add-symbol-file build-qemu_arm/u-boot -o 0x7f6c6000
+add symbol table from file "build-qemu_arm/u-boot" with all sections offset by 0x7f6c6000
+(y or n) y
+...
+(gdb) break board_init_r
+Breakpoint 1 at 0x7f6f1150: file ../common/board_r.c, line 100.
+(gdb) continue
+
+Breakpoint 1, board_init_r (...) at ../common/board_r.c:100
+100		gd->flags |= GD_FLG_RELOC | GD_FLG_FULL_MALLOC_INIT;
+```
+
+- `symbol-file` không kèm tên file sẽ bỏ hết các địa chỉ mà GDB đang có.
+- `add-symbol-file` nạp file ELF, và `-o` (offset) là số cần cộng vào mỗi địa chỉ. Breakpoint giờ nằm ở
+  `0x2b150 + 0x7f6c6000 = 0x7f6f1150`, và U-Boot dừng ở đó.
+
+Offset lấy từ dòng `reloc off` của `bdinfo`. Nó phụ thuộc vào dung lượng RAM và kích thước của U-Boot,
+nên hãy đọc lại sau khi đổi `-m` hoặc build lại. GDB tắt các breakpoint đã đặt trước khi nạp lại, nên
+hãy đặt breakpoint sau bước này.
+
+## Hàm nào đã gọi
+
+`lr` trong báo cáo không cho biết hàm gọi. `0x95830` cũng nằm trong `hexdump_line()`, vì lần gọi hàm gần
+nhất của nó là gọi `sprintf()`, vài dòng trước chỗ crash. Các hàm gọi nằm trên stack, và GDB đọc được
+stack nếu dừng U-Boot trước lúc reset.
+
+Chạy QEMU với `-s` nhưng không có `-S`, để U-Boot boot tới prompt. Chạy GDB, kết nối, rồi nạp symbol như
+trên. Sau đó đặt breakpoint ở [`bad_mode()`](uboot:arch/arm/lib/interrupts.c#L53-L57), hàm chạy sau khi
+in xong báo cáo và reset board:
+
+```
+(gdb) break bad_mode
+Breakpoint 1 at 0x7f6c8418: file ../arch/arm/lib/interrupts.c, line 55.
 (gdb) continue
 ```
 
-Gõ lệnh `md.l` trong cửa sổ QEMU, GDB sẽ dừng:
+Gõ lại `md.l 0x80000000 1` trong terminal của QEMU. Báo cáo hiện ra và GDB dừng lại. Lúc này CPU đang ở
+trong code xử lý lỗi, nên hãy đặt `pc`, `lr` và `sp` (stack pointer) về giá trị trong báo cáo, lấy ở
+dòng `pc :` và dòng `sp :`. Khi đó `bt` bắt đầu từ đoạn code đã crash (các tham số được lược bớt):
 
 ```
-Breakpoint 1, do_sync (pt_regs=0x7e32daa0) at ../arch/arm/lib/interrupts_64.c:200
-200		efi_restore_gd();
+(gdb) set $pc = 0x7f75b8b4
+(gdb) set $sp = 0x7e564d88
+(gdb) set $lr = 0x7f75b830
 (gdb) bt
-#0  do_sync (pt_regs=0x7e32daa0) at ../arch/arm/lib/interrupts_64.c:200
-#1  0x000000007f491a0c in _restore_regs () at ../arch/arm/cpu/armv8/exceptions.S:146
-Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+#0  0x7f75b8b4 in hexdump_line (...) at ../lib/display_options.c:187
+#1  0x7f75b9f0 in print_buffer (...) at ../lib/display_options.c:228
+#2  0x7f6e2058 in do_mem_md (...) at ../cmd/mem.c:107
+#3  0x7f6fa5a4 in cmd_call (...) at ../common/command.c:586
+...
+#11 0x7f6ed770 in main_loop () at ../common/main.c:86
+...
+#14 board_init_r (...) at ../common/board_r.c:806
+#15 0x7f6c7d84 in _main () at ../arch/arm/lib/crt0.S:179
 ```
 
-GDB dừng ở entry của bảng vector. Entry đó là assembly không có thông tin unwind, và thanh ghi của
-đoạn code bị ngắt nằm trong `pt_regs`, chỗ GDB không nhìn tới. (Entry này không có symbol riêng nên
-GDB đặt tên theo label gần nhất phía trước, `_restore_regs`; còn dòng 146 thì đúng: đó là lệnh
-`bl do_sync`.) Nhưng các frame record vẫn còn trong bộ nhớ. Một vòng lặp ngắn bằng ngôn ngữ lệnh của
-GDB lần theo chúng, bắt đầu từ `x29` đã lưu:
+Đọc từ dưới lên. `board_init_r()` gọi `main_loop()`, hàm chạy dòng lệnh. Từ đó U-Boot gọi tới
+`do_mem_md()`, hàm đằng sau `md` mà Mục 1.4 đã tìm ra. `do_mem_md()` gọi `print_buffer()`, và
+`print_buffer()` gọi `hexdump_line()`, nơi U-Boot crash.
+
+U-Boot crash vì con trỏ `data` ở dòng 187 chứa `0x80000000`, địa chỉ không có RAM. Giờ cần tìm xem số
+này từ đâu ra. `hexdump_line()` và `print_buffer()` chỉ nhận con trỏ từ hàm gọi chúng, nên hãy xem
+`do_mem_md()`, dòng `#2` trong danh sách. `frame 2` chuyển GDB tới hàm này, và `print` in giá trị các
+biến của nó:
 
 ```
-(gdb) set $f = pt_regs->regs[29]
-(gdb) set $n = 0
-(gdb) while $f != 0 && $n < 20
- >printf "%#lx: ", *(long *)($f + 8)
- >info symbol *(long *)($f + 8)
- >set $f = *(long *)$f
- >set $n = $n + 1
- >end
-0x7f534778: print_buffer + 184 in section .text_rest
-0x7f4af2e4: do_mem_md + 100 in section .text_rest
-0x7f4ca498: cmd_process + 320 in section .text_rest
-0x7f4bf7a4: run_list_real + 1776 in section .text_rest
-0x7f4bf92c: parse_stream_outer + 328 in section .text_rest
-0x7f4bfe70: parse_file_outer + 52 in section .text_rest
-0x7f4c9914: cli_loop + 32 in section .text_rest
-0x7f4bcb9c: main_loop + 92 in section .text_rest
-0x7f4c0ae4: board_init_r + 892 in section .text_rest
-0x7f492320: _main + 104 in section .text_rest
-0xd5380000aa1e03fd: No symbol matches *(long *)($f + 8).
-Cannot access memory at address 0x94000c71d50041c7
+(gdb) frame 2
+#2  0x7f6e2058 in do_mem_md (...) at ../cmd/mem.c:107
+107		print_buffer(addr, buf, size, length, DISP_LINE_LEN / size);
+(gdb) print buf
+$1 = (const void *) 0x80000000
+(gdb) print argv[1]
+$2 = 0x7e6b9c38 "0x80000000"
 ```
 
-(Dùng `$f` chứ không dùng `$fp`, vì GDB đã dùng `$fp` cho frame pointer của frame đang chọn.) Đọc
-từ dưới lên, đây là toàn bộ đường đi: `board_init_r()` gọi `main_loop()`, command line phân tích
-`md.l`, [`do_mem_md()`](uboot:cmd/mem.c#L107) gọi `print_buffer()`, rồi hàm này gọi
-`hexdump_line()`. Lấy bất kỳ địa chỉ nào ở đây trừ đi `0x7f48f000` là tra được như ở phần trước.
+- `buf` là con trỏ mà `do_mem_md()` truyền cho `print_buffer()`. Nó đã là `0x80000000`, nên
+  `print_buffer()` và `hexdump_line()` không làm sai giá trị này.
+- `argv` chứa các từ của lệnh bạn gõ ở prompt. `argv[0]` là `md.l`, còn `argv[1]` là địa chỉ cần đọc.
+  `do_mem_md()` đổi `argv[1]` thành số, và số đó trở thành `buf`
+  ([`cmd/mem.c`](uboot:cmd/mem.c#L93-L107)).
 
-Hai dòng cuối cho thấy vì sao không tin được backtrace ở giai đoạn đầu. `_main + 104` là địa chỉ trả
-về cũ đã gặp ở bài 1.2: `_main` tới `board_init_r()` bằng `b`, nên record này giữ giá trị `x30` còn
-lại từ lệnh `bl` cuối cùng. Record kế tiếp nằm ở `0xf0`, và thứ vòng lặp đọc được ở đó không phải
-địa chỉ trả về mà là hai lệnh trong flash, `aa1e03fd` (`mov x29, x30`) và `d5380000`
-(`mrs x0, midr_el1`), phần đầu của `apply_core_errata` ở `0xf8`. `0xf0` là giá trị mà
-`lowlevel_init` để lại trong `x29`, đúng cái bài 3.2 thấy khi GDB dừng ở `board_init_f()`.
-[`_main`](uboot:arch/arm/lib/crt0_64.S#L67-L178) không bao giờ ghi vào `x29`, nên các hàm C đầu
-tiên lưu giá trị sót lại đó làm frame của hàm gọi. Danh sách không có dấu kết thúc; thứ gì lần theo
-nó cũng phải tự biết dừng, như biến đếm trong vòng lặp trên.
+Vậy `0x80000000` đến từ lệnh `md.l 0x80000000 1` bạn gõ, và code của U-Boot không có bug. Với một bug
+thật, cách tìm cũng như vậy: đi từ hàm bị crash lên từng hàm gọi nó và in con trỏ ra, cho tới khi thấy
+giá trị sai bắt đầu từ đâu.
 
-## Chạy từng lệnh trong code khởi động
+Xem xong, hãy thoát QEMU rồi chạy lại. U-Boot không chạy tiếp được sau khi bạn đã đổi `pc`, `sp` và
+`lr`.
 
-Trước `_main` chưa có stack, và trong `start.S` GDB có ít thông tin hơn để dựa vào. `stepi` (`si`)
-chạy một lệnh, `stepi 5` chạy năm lệnh, còn `display/i $pc` in lệnh kế tiếp mỗi lần dừng. Bắt đầu
-từ reset vector, trong một phiên mới:
+Chạy QEMU chỉ với `-s` cũng có ích khi U-Boot bị treo. Kết nối GDB, nạp symbol rồi gõ `bt` để xem U-Boot
+kẹt ở đâu. Nếu thử lúc U-Boot đang ở prompt, bạn sẽ thấy `fgetc()` đang chờ phím.
 
-```
-+target remote :1234
-_start () at ../arch/arm/cpu/armv8/start.S:31
-31		b	reset
-+display/i $pc
-+stepi
-57		b	save_boot_params
-1: x/i $pc
-=> 0x28 <reset>:	b	0x174 <save_boot_params>
-+stepi
-save_boot_params () at ../arch/arm/cpu/armv8/start.S:390
-390		adrp	x9, saved_args
-1: x/i $pc
-=> 0x174 <save_boot_params>:	adrp	x9, 0x137000 <_u_boot_list_2_ut_lib_2_lib_test_alist_get+8>
-```
+## In thông tin từ code
 
-Cái tên sau `0x137000` không có nghĩa gì. `adrp` cho ra địa chỉ của một trang 4 KiB (bài 3.2), và
-GDB gọi tên mọi địa chỉ theo symbol gần nhất bên dưới nó. `x/6i $pc` disassemble trước vài lệnh mà
-không chạy gì, còn `layout asm` (hoặc `layout split`, có thêm mã nguồn ở trên) hiện code trong một
-cửa sổ chạy theo `pc`.
+Nhiều khi thêm một `printf()` nhanh hơn dùng debugger, và cách này dùng được cả trên board không gắn được
+debugger.
 
-Có ba thứ ở đây hoạt động khác với khi debug code C.
+### Các thông báo có sẵn trong code
 
-`bt` bỏ cuộc ngay. Dừng ở `lowlevel_init`:
-
-```
-+bt
-#0  lowlevel_init () at ../arch/arm/cpu/armv8/start.S:302
-Backtrace stopped: not enough registers or memory available to unwind further
-```
-
-`start.o` không có thông tin unwind (`readelf -S` không thấy `.eh_frame` trong nó, trong khi
-`board_f.o` thì có), và các hàm ở đây giữ địa chỉ trả về trong `x29` chứ không đẩy lên stack.
-
-`nexti` (`ni`) không bước qua lời gọi hàm. Lệnh này lẽ ra chạy hết một `bl` rồi dừng ở lệnh ngay sau
-nó. GDB nhận ra lời gọi hàm bằng cách so sánh frame, mà ở đây nó không dựng được frame, nên nó bước
-luôn vào trong hàm:
-
-```
-Breakpoint 1, pie_fixup_done () at ../arch/arm/cpu/armv8/start.S:165
-165		bl	apply_core_errata
-+nexti
-apply_core_errata () at ../arch/arm/cpu/armv8/start.S:214
-214		mov	x29, lr			/* Save LR */
-+p/x $x30
-$2 = 0xec
-+advance *0xec
-pie_fixup_done () at ../arch/arm/cpu/armv8/start.S:175
-175		bl	lowlevel_init
-```
-
-`advance *ADDR` chạy tới `ADDR` rồi dừng ở đó, và `x30` đang giữ đúng địa chỉ cần đưa cho nó.
-
-`x/i` giải mã dữ liệu như thể đó là code. `_TEXT_BASE` là một word 64-bit trong `start.S` chứa
-`CONFIG_TEXT_BASE`, ở đây bằng 0:
-
-```
-+x/2i &_TEXT_BASE
-   0x8 <_TEXT_BASE>:	udf	#0
-   0xc <_TEXT_BASE+4>:	udf	#0
-+x/gx &_TEXT_BASE
-0x8 <_TEXT_BASE>:	0x0000000000000000
-```
-
-`objdump` in cùng những byte đó thành `.word 0x00000000`, vì file ELF có mapping symbol đánh dấu chỗ
-bắt đầu dữ liệu và chỗ code tiếp tục (`readelf -s` liệt kê `$d` ở `0x8` và `$x` ở `0x28`). `x/i` của
-GDB bỏ qua chúng. Gặp một lệnh `udf` giữa một hàm trong GDB thì nhiều khả năng đó là literal pool
-hoặc một word dữ liệu, giống những word bài 3.2 đã thấy sau `_main`.
-
-Sang tới code C thì GDB có thông tin unwind và `bt` chạy được, kể cả qua những hàm đã bị `-Os`
-inline. Đặt breakpoint ở `initf_dm` trong bản build mặc định:
-
-```
-#0  initf_dm () at ../common/board_f.c:861
-#1  initcall_run_f () at ../common/board_f.c:945
-#2  board_init_f (boot_flags=<optimized out>) at ../common/board_f.c:1081
-#3  0x00000000000032e0 in _main () at ../arch/arm/lib/crt0_64.S:98
-```
-
-`pc` là `0x31288`, nằm bên trong `board_init_f()`: `initf_dm()` và `initcall_run_f()` đã được inline
-vào đó, nên ba frame trên cùng thật ra là cùng một đoạn code, và GDB dựng lại các lời gọi đã inline
-từ thông tin debug.
-
-## In ra trước khi có console: debug UART
-
-Driver serial là một device trong Driver Model của U-Boot (`dm tree` ở bài 1.3), được probe trong
-`serial_init()`, một trong các init call của `board_init_f()`. Ngay sau nó là `console_init_f()` và
-`display_options()`, hàm in banner ([board_f.c](uboot:common/board_f.c#L961-L963)). Trước đó,
-`printf()` không có driver nào để in ra.
-
-Thay vào đó nó làm gì thì nằm trong `putc()` và `puts()`
-([console.c](uboot:common/console.c#L733-L737)):
-
-```c
-	/* if we don't have a console yet, use the debug UART */
-	if (IS_ENABLED(CONFIG_DEBUG_UART) && !(gd->flags & GD_FLG_SERIAL_READY)) {
-		printch(c);
-		return;
-	}
-```
-
-`serial_init()` bật `GD_FLG_SERIAL_READY` khi đã tìm được device làm console
-([serial-uclass.c](uboot:drivers/serial/serial-uclass.c#L203-L205)). Trước lúc đó, mọi thứ in ra đều
-đi qua debug UART: một nhóm hàm khai báo trong
-[`include/debug_uart.h`](uboot:include/debug_uart.h#L51-L112) (`debug_uart_init()`, `printch()`,
-`printascii()`, `printhex2()` tới `printhex8()`, `printdec()`), ghi thẳng vào thanh ghi của UART ở
-một địa chỉ cố định đặt trong Kconfig. Không Driver Model, không device tree, không `malloc()`. Driver
-serial nào hỗ trợ thì định nghĩa hai hàm, `_debug_uart_init()` và `_debug_uart_putc()`, phần còn lại
-do macro `DEBUG_UART_FUNCS` dựng lên từ hai hàm đó. Với PL011, tất cả chỉ khoảng ba mươi dòng
-([serial_pl01x.c](uboot:drivers/serial/serial_pl01x.c#L434-L463)).
-
-`qemu_arm64_defconfig` bật tính năng này, trỏ vào con PL011 mà bài 1.4 tìm thấy trong device tree ở
-`0x9000000` ([defconfig](uboot:configs/qemu_arm64_defconfig#L11-L16) và
-[dòng 66-67](uboot:configs/qemu_arm64_defconfig#L66-L67)). (Tài liệu của board,
-[`qemu-arm.rst`](uboot:doc/board/emulation/qemu-arm.rst#L274-L282), ghi `PL010`; defconfig dùng
-`PL011`.) `_main` gọi `debug_uart_init()` ngay khi có `gd`, trước `board_init_f()`
-([crt0_64.S](uboot:arch/arm/lib/crt0_64.S#L93-L95)), nên trên board này một `printf()` bình thường
-đã chạy được từ dòng đầu tiên của `board_init_f()`.
-
-Để thấy tận mắt, tạo thêm một thư mục build với một option nữa, `CONFIG_DEBUG_UART_ANNOUNCE`, option
-này in một dấu hiệu khi debug UART bắt đầu chạy ([debug_uart.h](uboot:include/debug_uart.h#L114-L118)).
-`scripts/config` sửa file `.config` từ command line; bản thân Kconfig là chủ đề của bài 2.1. Từ
-`u-boot/`:
+Code của U-Boot có rất nhiều lời gọi `debug()`, và bản build bình thường không in gì từ chúng. Dòng
+`#define LOG_DEBUG` ở đầu một file, phía trên các dòng `#include`, sẽ bật các lời gọi trong file đó
+([`logging.rst`](uboot:doc/develop/logging.rst#L59-L70)). Thêm nó làm dòng 1 của `common/board_f.c`,
+file chứa `board_init_f()`, rồi build vào một thư mục mới để `build-qemu_arm/` được giữ nguyên:
 
 ```sh
-make O=build-dbg CROSS_COMPILE=aarch64-linux-gnu- qemu_arm64_defconfig
-scripts/config --file build-dbg/.config -e DEBUG_UART_ANNOUNCE
-make O=build-dbg CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+make O=build-debug CROSS_COMPILE=arm-linux-gnueabihf- qemu_arm_defconfig
+make O=build-debug CROSS_COMPILE=arm-linux-gnueabihf- -j$(nproc)
+qemu-system-arm -machine virt -m 1G -nographic -bios build-debug/u-boot.bin
 ```
 
-Rồi thêm một dòng vào `board_init_f()` trong `common/board_f.c`:
+```
+U-Boot 2026.10-dirty (Dec 19 2026 - 13:33:48 +0700)
+
+U-Boot code: 00000000 -> 0011B688  BSS: -> 0012A30C
+DRAM:  Monitor len: 0012a30c
+Ram top: 80000000
+...
+Reserving 1192k for U-Boot at: 7f6c5000
+Reserving 16640k for malloc() at: 7e685000
+...
+Relocation Offset is: 7f6c5000
+...
+```
+
+`-dirty` trong số phiên bản nghĩa là mã nguồn có thay đổi chưa commit. Các dòng mới cho thấy U-Boot tính
+xem đặt bản copy và heap ở đâu trong RAM. `Relocation Offset` là số mà `add-symbol-file` cần, và ở đây
+bạn có nó kể cả khi U-Boot crash trước lúc gõ được `bdinfo`. Nó khác với `0x7f6c6000` ở trên, vì các
+thông báo thêm vào làm U-Boot lớn hơn.
+
+### Thông báo của bạn
+
+Bỏ dòng vừa thêm bằng `git checkout common/board_f.c`. Sau đó thêm một `printf()` ở đầu hàm
+`board_init_f()`, cũng trong file này:
 
 ```diff
  	gd->flags &= ~GD_FLG_HAVE_CONSOLE;
  	gd->boardf = &boardf;
  
-+	printf("board_init_f: gd at %p\n", gd);
++	printf("board_init_f: before the console\n");
 +
  	initcall_run_f();
 ```
 
-Build bằng `make O=build-dbg CROSS_COMPILE=aarch64-linux-gnu- -j$(nproc)` và chạy QEMU với
-`-bios build-dbg/u-boot.bin`:
+Build lại `build-debug` rồi chạy:
 
 ```
-
-<debug_uart>
-board_init_f: gd at 00000000401fddf0
+board_init_f: before the console
 
 
-U-Boot 2026.10-dirty (Dec 06 2026 - 22:21:49 +0700)
-
-DRAM:  1 GiB
+U-Boot 2026.10-dirty (Dec 19 2026 - 13:33:09 +0700)
 ```
 
-Cả hai dòng đều ra trước banner. (`-dirty` nghĩa là cây mã nguồn có thay đổi chưa commit.)
+Dòng này hiện ra phía trên banner, khi driver serial chưa chạy. Lúc đó `puts()` in như sau
+([`console.c`](uboot:common/console.c#L774-L777)):
 
-Giờ tắt debug UART đi (`scripts/config --file build-dbg/.config -d DEBUG_UART`, rồi `olddefconfig`
-và build lại). Dòng `printf()` vẫn hiện, ở đúng chỗ cũ. Đó là cơ chế thứ hai: `qemu_arm64` còn có một
-pre-console buffer, vì `ARCH_QEMU` imply `PRE_CONSOLE_BUFFER`
-([arch/arm/Kconfig](uboot:arch/arm/Kconfig#L1114)). Khi không có debug UART, `putc()` cất các ký tự
-vào RAM ở `CONFIG_PRE_CON_BUF_ADDR`, trên board này là `0x40100000`
-([Kconfig](uboot:board/emulation/qemu-arm/Kconfig#L17-L19)), và `console_init_f()` in chúng ra khi
-driver serial đã chạy ([console.c](uboot:common/console.c#L1034-L1043)).
-
-Khác biệt lộ ra khi U-Boot không đi được tới đó. Thêm một lần đọc từ địa chỉ không được map ngay sau
-`printf()`:
-
-```diff
- 	printf("board_init_f: gd at %p\n", gd);
-+	(void)*(volatile u32 *)0x5000000000UL;
+```c
+	if (IS_ENABLED(CONFIG_DEBUG_UART) && !(gd->flags & GD_FLG_SERIAL_READY)) {
+		printascii(s);
+		return;
+	}
 ```
 
-Có debug UART, output là dấu `<debug_uart>` và dòng `printf()`, rồi không còn gì nữa. Không có debug
-UART thì chẳng có output nào: dòng đó vẫn nằm trong buffer lúc U-Boot dừng.
+Khi driver serial chưa sẵn sàng, chữ được gửi tới debug UART. Đó là vài hàm nhỏ ghi ký tự thẳng vào
+thanh ghi của UART, không cần cả driver model lẫn device tree. Địa chỉ của các thanh ghi này là một
+setting:
 
-Trong cả hai trường hợp, báo cáo "Synchronous Abort" đều không xuất hiện. Exception handler vẫn là
-đoạn code đã chạy ở prompt, và `printf()` dùng được từ sớm như vậy, dòng ngay trước đó đã chứng minh.
-Có chuyện khác đang xảy ra, và U-Boot không nói được là chuyện gì.
+```
+$ grep -E '^CONFIG_DEBUG_UART(_BASE|_PL011)?=' build-debug/.config
+CONFIG_DEBUG_UART_BASE=0x9000000
+CONFIG_DEBUG_UART=y
+CONFIG_DEBUG_UART_PL011=y
+```
 
-## Khi không in ra được gì: góc nhìn của QEMU
+`0x9000000` là địa chỉ trong `pl011@9000000`, cổng serial mà `dm tree` liệt kê ở Mục 1.3. Bản build của
+Orange Pi PC không bật debug UART. Ở đó, chữ in sớm nằm chờ trong một buffer ở RAM
+(`CONFIG_PRE_CONSOLE_BUFFER`) cho tới khi driver serial chạy, và sẽ mất nếu U-Boot crash trước lúc đó.
+Phần comment ở đầu [`debug_uart.h`](uboot:include/debug_uart.h#L11-L33) liệt kê các setting để bật debug
+UART cho một board.
 
-QEMU thấy mọi exception mà nó đưa vào CPU, và `-d int` ghi log chúng. Thêm `-D` để ghi log ra file
-thay vì ra terminal:
+## Khi không có báo cáo
+
+Giờ hãy làm U-Boot crash trước khi in banner. Thêm một lần đọc từ địa chỉ trống vào sau `printf()` rồi
+build lại:
+
+```diff showLineNumbers startLineNumber=1081
++	printf("board_init_f: before the console\n");
++	*(volatile u32 *)0x80000000;
++
+ 	initcall_run_f();
+```
+
+Lần này bạn chỉ thấy dòng của `printf()`. Không có báo cáo, cũng không reset. QEMU có thể ghi lại chuyện
+gì đã xảy ra. Với `-d int`, nó ghi lại mọi exception. CPU gọi những sự kiện làm nó phải dừng code đang
+chạy, ví dụ data abort, là exception. `-D` đặt tên file log:
 
 ```sh
-qemu-system-aarch64 -machine virt -cpu cortex-a57 -m 1G -nographic \
-    -bios build-qemu_arm64/u-boot.bin -d int -D qemu.log
+qemu-system-arm -machine virt -m 1G -nographic -bios build-debug/u-boot.bin \
+    -d int -D qemu.log
 ```
 
-Với lần crash ở prompt, log kể lại đúng câu chuyện trong báo cáo của U-Boot, theo cách nói của
-QEMU:
+Sau khoảng một giây, thoát QEMU bằng Ctrl-A rồi X, vì file log tăng thêm hàng chục megabyte mỗi giây.
+Phần đầu của nó:
 
 ```
+$ head -8 qemu.log
 Taking exception 4 [Data Abort] on CPU 0
 ...from EL1 to EL1
-...with ESR 0x25/0x96000005
-...with FAR 0x5000000000
-...with SPSR 0x600002c5
-...with ELR 0x7f534618
-...to EL1 PC 0x7f491a00 PSTATE 0x3c5
-Taking exception 11 [Hypervisor Call] on CPU 0
-...from EL1 to EL2
-...with ESR 0x16/0x5a000000
-...handled as PSCI call
-```
-
-Class (`0x25`), `ESR`, `FAR` và `ELR` là các giá trị trong báo cáo. `PC 0x7f491a00` là nơi CPU nhảy
-tới: bảng vector đã relocate ở `0x7f491800` cộng `0x200`, entry dành cho synchronous exception ở
-level hiện tại. Các lệnh `hvc` theo sau là U-Boot reset máy trên đường ra khỏi `panic()`: chúng gọi
-PSCI, interface của firmware lo việc nguồn và reset, mà trên máy này QEMU tự xử lý.
-
-Chạy bản build crash sớm với `-d int`. Log dài thêm hơn một triệu dòng mỗi giây, và mở đầu như sau:
-
-```
+...with ESR 0x25/0x9600003f
+...with DFSR 0x8 DFAR 0x80000000
 Taking exception 4 [Data Abort] on CPU 0
 ...from EL1 to EL1
-...with ESR 0x25/0x96000010
-...with FAR 0x5000000000
-...with SPSR 0x2c5
-...with ELR 0x311b8
-...to EL1 PC 0x2a00 PSTATE 0x3c5
-Taking exception 4 [Data Abort] on CPU 0
-...from EL1 to EL1
-...with ESR 0x25/0x96000021
-...with FAR 0x443
-...with SPSR 0x200003c5
-...with ELR 0x37594
-...to EL1 PC 0x2a00 PSTATE 0x3c5
-Taking exception 4 [Data Abort] on CPU 0
-...from EL1 to EL1
+...with ESR 0x25/0x9600007f
+...with DFSR 0x801 DFAR 0xbadc0de
 ```
 
-Exception đầu tiên là của chúng ta. `ELR 0x311b8` là dòng mới thêm trong `board_init_f()`, và mã
-trạng thái lỗi là `0x10`, một external abort (`ESR_ELx_FSC_EXTABT`), không phải translation fault:
-trước relocation MMU còn tắt (`SCTLR_EL1` ở bài 3.2), nên không có gì dịch địa chỉ cả, lần đọc đi
-thẳng ra bus, và ở đó không có gì trả lời. CPU nhảy tới bảng vector trong flash, `0x2800 + 0x200`.
+`DFAR` (Data Fault Address Register) là địa chỉ mà CPU không truy cập được. Data abort đầu tiên là lần
+đọc bạn vừa thêm. Data abort thứ hai, với `0xbadc0de`, lặp lại cho tới khi bạn thoát. Nó đến từ đoạn
+code xử lý data abort đầu tiên. Trước khi in báo cáo, đoạn code này lưu hai thanh ghi vào bộ nhớ. Địa
+chỉ để lưu được hàm [`interrupt_init()`](uboot:arch/arm/lib/interrupts.c#L32-L42) điền vào khi U-Boot đã
+boot gần xong. Trước lúc đó, ở chỗ này chỉ có giá trị tạm
+[`0x0badc0de`](uboot:arch/arm/lib/vectors.S#L171-L178), nên việc lưu bị lỗi và gây ra data abort tiếp
+theo.
 
-Exception thứ hai, và mọi exception sau đó, là handler tự hỏng. Mã `0x21` là alignment fault, ở địa
-chỉ `0x443`, từ `ELR 0x37594`. GDB với `build-dbg/u-boot` cho thấy đó là chỗ nào và vì sao:
-
-```
-+break do_sync
-Breakpoint 1 at 0x375c: file ../arch/arm/lib/interrupts_64.c, line 200.
-+continue
-
-Breakpoint 1, do_sync (pt_regs=0x401fdc90) at ../arch/arm/lib/interrupts_64.c:200
-200		efi_restore_gd();
-+p/x pt_regs->esr
-$1 = 0x96000010
-+info line *pt_regs->elr
-Line 1082 of "../common/board_f.c" starts at address 0x311b8 <board_init_f+56> and ends at 0x311bc <board_init_f+60>.
-+p efi_gd
-$2 = (gd_t *) 0x403 <fdt_next_region+1027>
-+p/x $x18
-$3 = 0x401fddf0
-+next
-201		printf("\"Synchronous Abort\" handler, esr 0x%08lx", pt_regs->esr);
-+p/x $x18
-$4 = 0x403
-+continue
-
-Breakpoint 1, do_sync (pt_regs=0x401fd650) at ../arch/arm/lib/interrupts_64.c:200
-200		efi_restore_gd();
-+p/x pt_regs->esr
-$5 = 0x96000021
-+info line *pt_regs->elr
-Line 110 of "../common/console.c" starts at address 0x37594 <puts+20> and ends at 0x3759c <puts+28>.
-+x/i pt_regs->elr
-   0x37594 <puts+20>:	ldr	x1, [x18, #64]
-```
-
-Việc đầu tiên `do_sync()` làm là gọi
-[`efi_restore_gd()`](uboot:lib/efi_loader/efi_boottime.c#L159-L167). Phần hỗ trợ UEFI của U-Boot
-giữ một bản sao con trỏ `gd` trong biến static `efi_gd`, vì một chương trình UEFI do U-Boot
-chạy có thể dùng `x18` cho việc riêng của nó; nếu `efi_gd` khác NULL, hàm này đặt nó trở lại vào
-`x18`. Ở đây nó chứa `0x403`, nên `gd` thành `0x403`. Lệnh `printf()` ở dòng kế tiếp đi tới `puts()`,
-hàm này đọc `gd->flags` ở `x18 + 64` (offset đã gặp ở bài 3.2), tức là từ `0x443`. Đó là một lần
-load 8 byte từ một địa chỉ không chia hết cho 8. Khi MMU tắt, CPU coi mọi truy cập dữ liệu là truy
-cập device memory, và truy cập không căn chỉnh (unaligned) vào device memory luôn bị lỗi. Lỗi đó lại
-đi vào `do_sync()`, hàm lại đặt `x18` thành `0x403`, cứ thế mãi, mỗi lần lại lún sâu thêm xuống
-stack: `pt_regs` thứ hai nằm dưới cái đầu tiên `0x640` byte.
-
-Lúc này `efi_gd` lẽ ra phải là NULL.
-[`efi_save_gd()`](uboot:lib/efi_loader/efi_boottime.c#L136-L150) chỉ gán nó sau relocation, và
-comment của hàm cũng nói vậy. Nhưng trước relocation, BSS, nơi chứa các biến static được khởi tạo
-bằng 0 như `efi_gd`, còn chưa được xóa (`_main` xóa nó ngay trước `board_init_r()`, chính vòng lặp
-bài 3.2 đã đọc). Trên bản build này, địa chỉ của BSS còn trùng với `.rela.dyn`, bảng các chỗ cần sửa
-mà relocation áp lên image (bài 2.3 và 3.6): trong `build-dbg/System.map`, `__bss_start` và
-`__rel_dyn_start` đều là `0x140680`, còn `efi_gd` ở `0x14b4e8`. Tám byte ở địa chỉ đó trong
-`u-boot.bin` thuộc về một mục trong bảng, và giá trị của chúng là `0x403`, tức 1027, mã loại của các
-mục `R_AARCH64_RELATIVE`, đúng con số mà `start.S` đem ra so sánh
-([start.S](uboot:arch/arm/cpu/armv8/start.S#L95)). Trên bản build này, exception handler của U-Boot
-không thể báo cáo một lỗi xảy ra trước relocation.
-
-Monitor của QEMU cho thêm một góc nhìn thứ ba, không cần GDB. Với `-nographic`, Ctrl-A C chuyển
-terminal qua lại giữa serial console và monitor. `info registers` trong lúc vòng lặp đang chạy cho
-thấy `PC` ở `0x2a00`, `X18` bằng `0x403`, và `SP` ở `0x40000000`: các exception lồng nhau đã đẩy
-stack xuống gần 2 MiB so với lúc đầu, tới tận đáy RAM. `info mtree -f` liệt kê thứ gì nằm ở địa chỉ
-nào, và trả lời luôn câu hỏi đằng sau exception đầu tiên:
+GDB tìm ra được dòng gây lỗi. Lúc này U-Boot chưa relocate, nên địa chỉ trong file ELF vẫn khớp và không
+cần nạp lại symbol. Chạy QEMU với `build-debug/u-boot.bin` và `-s -S`, rồi dừng ở `data_abort`, nơi bắt đầu xử lý
+một data abort:
 
 ```
-  0000000000000000-0000000003ffffff (prio 0, romd): virt.flash0
-  0000000004000000-0000000007ffffff (prio 0, romd): virt.flash1
+$ gdb-multiarch build-debug/u-boot
 ...
-  0000000009000000-0000000009000fff (prio 0, i/o): pl011
+(gdb) target remote :1234
 ...
-  0000000040000000-000000007fffffff (prio 0, ram): mach-virt.ram
-  0000004010000000-000000401fffffff (prio 0, i/o): pcie-mmcfg-mmio
-  0000008000000000-000000ffffffffff (prio 0, i/o): gpex_mmio_window @0000008000000000
+(gdb) break data_abort
+Breakpoint 1 at 0x180: file ../arch/arm/lib/vectors.S, line 312.
+(gdb) continue
+
+Breakpoint 1, data_abort () at ../arch/arm/lib/vectors.S:312
+312		get_bad_stack
+(gdb) info line *($lr - 8)
+Line 1082 of "../common/board_f.c" starts at address 0x2ab54 <board_init_f+40> and ends at 0x2ab58 <board_init_f+44>.
 ```
 
-Ở `0x5000000000` không có gì cả.
+Khi có data abort, CPU ghi vào `lr` địa chỉ của lệnh gây lỗi cộng 8, nên `$lr - 8` là địa chỉ của lệnh
+đó. Dòng 1082 của `common/board_f.c` là lần đọc bạn vừa thêm. Bỏ nó bằng
+`git checkout common/board_f.c`.
 
-`-d` còn nhận những mục khác; `qemu-system-aarch64 -d help` liệt kê hết. `in_asm` ghi log mỗi khối
-code của guest vào lần đầu QEMU dịch nó, `exec` và `cpu` theo dõi từng khối khi nó chạy (thêm
-`nochain` để có trace đầy đủ, và `-dfilter` để giới hạn trong một khoảng địa chỉ, vì log rất nhanh
-phình to). `guest_errors` báo những việc guest làm mà phần cứng sẽ không chấp nhận, như truy cập một
-thanh ghi không tồn tại, còn `unimp` báo những tính năng QEMU chưa hiện thực.
+## Khi nào dùng công cụ nào
 
-Xóa hai dòng đã thêm trong `board_f.c` trước khi đi tiếp (`git checkout common/board_f.c`). Dù vậy
-cũng nên nhớ dòng `printf()` trong `board_init_f()`: trên một board mà đường serial im lặng hoàn
-toàn, debug UART thường là thứ đầu tiên cần làm cho chạy được.
+[Hình 1.5-3](#fig-when) đặt các công cụ lên quá trình boot của `qemu_arm`, từ lúc reset tới prompt.
 
-Muốn biết thêm về GDB với U-Boot, kể cả debug qua JTAG (cổng debug phần cứng của
-chip, tên lấy từ Joint Test Action Group) trên phần cứng thật bằng OpenOCD (Open On-Chip Debugger), xem
-[`doc/develop/gdb.rst`](uboot:doc/develop/gdb.rst). Bài 1.6 có hai bài tập dùng bài này và các bài
-trước; sau đó Phần 2 bắt đầu với build system, mở đầu bằng Kconfig và những option đã dùng ở đây.
+<figure class="figure" id="fig-when" data-fig="when"><svg viewBox="0 0 770 300" role="img" aria-label="Công cụ nào dùng được ở thời điểm nào khi boot"><defs><marker id="ah-when" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="118" y="31" class="ts">reset</text><path d="M118,44 L118,290" class="ln dash"/><text x="212" y="16" text-anchor="middle" class="ts">debug UART</text><text x="212" y="31" text-anchor="middle" class="ts">bắt đầu</text><path d="M212,44 L212,290" class="ln dash"/><text x="322" y="16" text-anchor="middle" class="ts">driver serial</text><text x="322" y="31" text-anchor="middle" class="ts">bắt đầu</text><path d="M322,44 L322,290" class="ln dash"/><text x="440" y="31" text-anchor="middle" class="ts">relocation</text><path d="M440,44 L440,290" class="ln dash"/><text x="590" y="31" text-anchor="middle" class="ts">interrupt_init()</text><path d="M590,44 L590,290" class="ln dash"/><text x="716" y="31" text-anchor="middle" class="ts">prompt</text><path d="M716,44 L716,290" class="ln dash"/><path d="M118,44 L768,44" class="ln" marker-end="url(#ah-when)"/><circle cx="118" cy="44" r="4" class="step"/><circle cx="212" cy="44" r="4" class="step"/><circle cx="322" cy="44" r="4" class="step"/><circle cx="440" cy="44" r="4" class="step"/><circle cx="590" cy="44" r="4" class="step"/><circle cx="716" cy="44" r="4" class="step"/><text x="0" y="82" class="t">boot log</text><text x="0" y="129" class="t">printf()</text><text x="0" y="176" class="t">báo cáo crash</text><text x="0" y="223" class="t">GDB</text><text x="0" y="270" class="t">QEMU -d int</text><rect x="322" y="60" width="118" height="34" rx="4" class="cover"/><rect x="322" y="60" width="118" height="34" rx="4" class="mem"/><text x="381" y="81" text-anchor="middle" class="ts">banner, DRAM:</text><rect x="440" y="60" width="150" height="34" rx="4" class="cover"/><rect x="440" y="60" width="150" height="34" rx="4" class="mem"/><text x="515" y="81" text-anchor="middle" class="ts">using memory ... Err:</text><rect x="590" y="60" width="126" height="34" rx="4" class="cover"/><rect x="590" y="60" width="126" height="34" rx="4" class="mem"/><text x="653" y="81" text-anchor="middle" class="ts">No USB, Net:</text><rect x="716" y="60" width="52" height="34" rx="4" class="cover"/><rect x="716" y="60" width="52" height="34" rx="4" class="mem"/><text x="742" y="81" text-anchor="middle" class="ts">=&gt;</text><rect x="212" y="107" width="110" height="34" rx="4" class="cover"/><rect x="212" y="107" width="110" height="34" rx="4" class="ub"/><text x="267" y="128" text-anchor="middle" class="ts">debug UART</text><rect x="322" y="107" width="446" height="34" rx="4" class="cover"/><rect x="322" y="107" width="446" height="34" rx="4" class="ub"/><text x="545" y="128" text-anchor="middle" class="ts">driver serial</text><rect x="118" y="154" width="472" height="34" rx="4" class="cover"/><rect x="118" y="154" width="472" height="34" rx="4" class="note"/><text x="354" y="175" text-anchor="middle" class="ts">không có báo cáo, U-Boot im lặng</text><rect x="590" y="154" width="178" height="34" rx="4" class="cover"/><rect x="590" y="154" width="178" height="34" rx="4" class="ub"/><text x="679" y="175" text-anchor="middle" class="ts">báo cáo trên màn hình</text><rect x="118" y="201" width="322" height="34" rx="4" class="cover"/><rect x="118" y="201" width="322" height="34" rx="4" class="ub"/><text x="279" y="222" text-anchor="middle" class="ts">địa chỉ lấy từ file ELF</text><rect x="440" y="201" width="328" height="34" rx="4" class="cover"/><rect x="440" y="201" width="328" height="34" rx="4" class="ub"/><text x="604" y="222" text-anchor="middle" class="ts">địa chỉ cộng thêm reloc off</text><rect x="118" y="248" width="650" height="34" rx="4" class="cover"/><rect x="118" y="248" width="650" height="34" rx="4" class="ub"/><text x="443" y="269" text-anchor="middle" class="ts">mọi exception</text></svg><figcaption><span class="fig-num">Hình 1.5-3.</span> Công cụ nào dùng được ở thời điểm nào khi boot.</figcaption></figure>
+
+Tìm dòng cuối cùng U-Boot in ra trong hàng `boot log`, rồi nhìn xuống các hàng bên dưới. Nếu U-Boot crash
+trước `interrupt_init()` thì không có báo cáo, khi đó hãy dùng `-d int` và breakpoint ở `data_abort`.
+Trước relocation, GDB dùng file ELF như bình thường. Sau relocation, nó cần cộng thêm `reloc off`.
+
+Sandbox không cần những bước này. Nó là một chương trình Linux, và
+`gdb-multiarch --args ./build-sandbox/u-boot -D` debug nó như mọi chương trình khác.
+
+:::note[Trên board thật]
+Một JTAG probe thay chỗ của QEMU. JTAG (Joint Test Action Group) là cổng debug của chip, và một chương
+trình trên PC như OpenOCD (Open On-Chip Debugger) nối nó với GDB. Các lệnh GDB vẫn giữ nguyên
+([`gdb.rst`](uboot:doc/develop/gdb.rst#L24-L29)). Trên board thật không có `-d int`, nên bạn phải dựa
+nhiều hơn vào debug UART.
+:::
+
+:::tip[Điểm chính]
+- Tra `reloc pc` của báo cáo crash bằng `addr2line`, trong file ELF của cùng lần build.
+- Sau relocation, nạp lại symbol bằng `symbol-file` và `add-symbol-file <file ELF> -o <reloc off>`.
+- Để biết các hàm đã gọi, dừng ở `bad_mode()`, đặt `pc`, `sp` và `lr` về giá trị trong báo cáo, rồi gõ
+  `bt`.
+- `#define LOG_DEBUG` ở đầu một file bật các thông báo debug của file đó. Có debug UART thì `printf()`
+  in được từ đầu hàm `board_init_f()`.
+- Trước `interrupt_init()` không có báo cáo crash. Dùng `-d int` của QEMU và `info line *($lr - 8)` ở
+  breakpoint `data_abort`.
+:::

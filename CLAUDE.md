@@ -140,6 +140,9 @@ Host packages for building U-Boot are listed in `u-boot/doc/build/gcc.rst` and n
    words ("the board code", "the flash driver"), not a function name the reader has not met. Keep
    excerpts short (mark cuts with `...`), with the `uboot:` link next to them. Device tree
    excerpts use a plain ```` ``` ```` fence (Expressive Code has no `dts` grammar).
+   When the text or the output next to it names a line by number ("line 187"), number the excerpt
+   with the real line numbers of the file: ```` ```c showLineNumbers startLineNumber=184 ````.
+   This needs an excerpt without cuts.
 5. **Check**: `npm run check` and `npm run build` pass. Then update the roadmap status.
 
 ### Style
@@ -170,6 +173,8 @@ and are never explained to the reader.
   numbered like a book from `post:` ("1.1.", "1.1.2.", "1.1.2.1.") by
   `plugins/heading-numbers.mjs` and `src/route-numbers.ts`; heading ids stay unnumbered, so link
   to `#where-it-sits` and refer to sections by name.
+- Vietnamese "or" is "hoặc", not "hay", which also means "often" (owner, 2026-12-19). Keep "hay"
+  only for a choice between two outcomes ("… hay là …"). For "often" write "nhiều khi", "phần lớn".
 - Short descriptions and titles. Repo/site metadata stays short too.
 
 ### Figures first

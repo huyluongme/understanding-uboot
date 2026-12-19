@@ -1,0 +1,39 @@
+# sandbox under gdb-multiarch, break do_version
+Breakpoint 1 at 0x70c42: file ../cmd/version.c, line 18.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+
+U-Boot 2026.10 (Dec 13 2026 - 21:37:47 +0700)
+
+Reset Status: COLD
+Model: sandbox
+DRAM:  256 MiB
+
+Warning: host_lo MAC addresses don't match:
+Address in ROM is		c2:56:8f:f0:51:fb
+Address in environment is	02:00:11:22:33:44
+ERROR: reserving fdt memory region failed (addr=fffe000 size=2000 flags=2): -17
+Core:  116 devices, 62 uclasses, devicetree: board, universal payload active
+WDT:   Started alarm-wdt with servicing every 1000ms (5s timeout)
+NAND:  0 MiB
+MMC:   
+Loading Environment from nowhere...Loading Environment from nowhere... OK
+Warning: device tree node '/config/environment' not found
+In:    serial,cros-ec-keyb,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+Model: sandbox
+Net:   eth0: host_lo, eth1: host_enp3s0, eth2: host_wlo1
+Error: eth@10002000 No valid MAC address found.
+
+
+
+Breakpoint 1, do_version (cmdtp=0x55555598be48 <_u_boot_list_2_cmd_2_version>, flag=0, argc=1, argv=0x18ff6850) at ../cmd/version.c:18
+18	{
+#0  do_version (cmdtp=0x55555598be48 <_u_boot_list_2_cmd_2_version>, flag=0, argc=1, argv=0x18ff6850) at ../cmd/version.c:18
+#1  0x000055555560cbd4 in cmd_call (cmdtp=0x55555598be48 <_u_boot_list_2_cmd_2_version>, flag=0, argc=1, argv=0x18ff6850, repeatable=0x7fffffffcbf4) at ../common/command.c:586
+#2  cmd_process (flag=<optimized out>, argc=1, argv=0x18ff6850, repeatable=0x5555559be808 <flag_repeat>, ticks=0x0) at ../common/command.c:641
+#3  0x0000555555600360 in run_pipe_real (pi=0x18ff6780) at ../common/cli_hush.c:1672
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 1 (process 56877) killed]

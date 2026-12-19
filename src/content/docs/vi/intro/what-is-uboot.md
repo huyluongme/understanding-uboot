@@ -116,7 +116,7 @@ CPU không có dây riêng tới từng khối. Nó nhìn thấy một dải đ�
 <figure class="figure" id="fig-addrmap" data-fig="addrmap"><svg viewBox="0 0 770 400" role="img" aria-label="Vị trí các khối của Allwinner H3 trong dải địa chỉ"><defs><marker id="ah-addrmap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="0" y="160" width="100" height="60" rx="4" class="fw"/><text x="50" y="188" text-anchor="middle" class="t">CPU</text><text x="50" y="204" text-anchor="middle" class="ts">đọc, ghi</text><path d="M100,190 L140,190" class="ln" marker-end="url(#ah-addrmap)"/><path d="M150,24 L150,364" class="bus"/><text x="150" y="394" text-anchor="middle" class="ts">bus trong chip</text><text x="200" y="14" class="ts">dải địa chỉ CPU nhìn thấy</text><text x="480" y="30" class="ts mono">0xffffffff</text><rect x="200" y="24" width="270" height="40" rx="4" class="memry"/><text x="335" y="42" text-anchor="middle" class="t">BootROM</text><text x="335" y="58" text-anchor="middle" class="ts">32 KiB</text><text x="480" y="64" class="ts mono">0xffff0000</text><path d="M150,44.0 L198,44.0" class="ln" marker-end="url(#ah-addrmap)"/><circle cx="150" cy="44" r="4" class="step"/><rect x="200" y="96" width="270" height="90" rx="4" class="memry"/><text x="335" y="139" text-anchor="middle" class="t">cửa sổ DRAM</text><text x="335" y="155" text-anchor="middle" class="ts">→ DRAM controller → chip DDR3</text><text x="480" y="186" class="ts mono">0x40000000</text><path d="M150,141.0 L198,141.0" class="ln" marker-end="url(#ah-addrmap)"/><circle cx="150" cy="141" r="4" class="step"/><rect x="200" y="344" width="270" height="34" rx="4" class="memry"/><text x="335" y="366" text-anchor="middle" class="t">SRAM, 64 KiB</text><text x="480" y="378" class="ts mono">0x00000000</text><path d="M150,361.0 L198,361.0" class="ln" marker-end="url(#ah-addrmap)"/><circle cx="150" cy="361" r="4" class="step"/><text x="480" y="110" class="ts mono">0xbfffffff</text><text x="335" y="84" text-anchor="middle" class="ts">⋮</text><text x="335" y="205" text-anchor="middle" class="ts">⋮</text><rect x="200" y="214" width="270" height="112" rx="4" class="ctrl"/><text x="210" y="232" class="ts">thanh ghi của các controller</text><path d="M150,270 L198,270" class="ln" marker-end="url(#ah-addrmap)"/><circle cx="150" cy="270" r="4" class="step"/><rect x="212" y="240" width="246" height="24" rx="4" class="mem"/><text x="335" y="257" text-anchor="middle" class="ts">DRAM controller</text><text x="480" y="256" class="ts mono">0x01c62000</text><rect x="212" y="267" width="246" height="24" rx="4" class="mem"/><text x="335" y="284" text-anchor="middle" class="ts">UART</text><text x="480" y="283" class="ts mono">0x01c28000</text><rect x="212" y="294" width="246" height="24" rx="4" class="mem"/><text x="335" y="311" text-anchor="middle" class="ts">MMC controller</text><text x="480" y="310" class="ts mono">0x01c0f000</text><rect x="582" y="140" width="14" height="14" rx="3" class="memry"/><text x="602" y="151" class="tb">bộ nhớ</text><text x="602" y="169" class="ts">chứa dữ liệu</text><rect x="582" y="190" width="14" height="14" rx="3" class="ctrl"/><text x="602" y="201" class="tb">thanh ghi</text><text x="602" y="219" class="ts">cài đặt và lệnh</text></svg><figcaption><span class="fig-num">Hình 1.1-3.</span> Vị trí các khối của Allwinner H3 trong dải địa chỉ.</figcaption></figure>
 
 CPU chỉ có hai cách để giao tiếp với một khối: đọc từ một địa chỉ, hoặc ghi vào một địa chỉ. CPU
-đặt địa chỉ lên bus, và bus chuyển lần đọc hay ghi đó tới khối giữ địa chỉ ấy. Khối đó làm gì thì
+đặt địa chỉ lên bus, và bus chuyển lần đọc hoặc ghi đó tới khối giữ địa chỉ ấy. Khối đó làm gì thì
 tùy nó thuộc loại nào:
 
 - Trong bộ nhớ (SRAM, DRAM và BootROM), mỗi địa chỉ chứa dữ liệu. Ghi thì lưu giá trị, đọc thì lấy
@@ -145,8 +145,8 @@ DRAM controller giữ hai phần trong dải địa chỉ: các thanh ghi của 
    chuyển lần ghi tới controller. Controller trừ đi địa chỉ đầu cửa sổ rồi lưu giá trị vào chip
    DDR3, ở byte `0x02000000`.
 
-Cả hai đều là lệnh ghi bình thường. Chỉ có địa chỉ quyết định giá trị trở thành một cài đặt hay dữ
-liệu trong RAM. Board này có 1 GiB DRAM, nên chỉ `0x40000000`-`0x7fffffff` là có RAM phía sau. Ở
+Cả hai đều là lệnh ghi bình thường. Chỉ có địa chỉ quyết định giá trị trở thành một cài đặt hay là
+dữ liệu trong RAM. Board này có 1 GiB DRAM, nên chỉ `0x40000000`-`0x7fffffff` là có RAM phía sau. Ở
 [Mục 1.3](/understanding-uboot/vi/intro/first-boot/) bạn sẽ tự tay làm một lần ghi giống lần thứ hai.
 
 ## Lúc cấp nguồn
@@ -161,7 +161,7 @@ khởi tạo, còn code trên thẻ SD thì không chạy được. Vì vậy Bo
 qua MMC controller, copy nó vào SRAM rồi nhảy vào đó.
 
 Nhiều board boot theo cách này. Bootloader được cất trong flash SPI NOR, hoặc ở đầu thẻ SD, eMMC
-(một con chip hàn sẵn trên board, hoạt động như thẻ SD) hay flash NAND. CPU không chạy code trực
+(một con chip hàn sẵn trên board, hoạt động như thẻ SD) hoặc flash NAND. CPU không chạy code trực
 tiếp từ những chỗ này được, nên mẩu đầu tiên của bootloader được copy vào SRAM và phải vừa trong đó.
 
 ## BootROM, SPL và U-Boot

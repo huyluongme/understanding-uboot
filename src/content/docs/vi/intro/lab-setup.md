@@ -404,8 +404,9 @@ Breakpoint 1 at 0x2b150: file ../common/board_r.c, line 100.
 GDB không dừng lại, và U-Boot chạy tới prompt trong terminal của QEMU. Địa chỉ `0x2b150` lấy từ
 file ELF, là địa chỉ của `board_init_r()` trong flash. Nhưng lúc hàm này chạy, U-Boot đã chuyển
 sang bản copy trong RAM, cao hơn `reloc off` byte (`0x7f6c6000`, số mà `bdinfo` in ra ở trên). CPU
-không bao giờ đi qua `0x2b150`, nên breakpoint không dừng. Mục 1.5 chỉ cách báo cho GDB biết địa
-chỉ mới.
+không bao giờ đi qua `0x2b150`, nên breakpoint không dừng.
+[Mục 1.5](/understanding-uboot/vi/intro/debug-toolkit/#gdb-sau-relocation) chỉ cách báo cho GDB biết
+địa chỉ mới.
 
 :::tip[Điểm chính]
 - Một cây mã nguồn cho cả ba bản build, mỗi bản nằm trong thư mục riêng nhờ `O=build-<tên>`.

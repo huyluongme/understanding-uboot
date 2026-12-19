@@ -1,0 +1,127 @@
+# break board_init_r with symbols at reloc off
+size=0, perm=MMU_ATTR_RO)
+## discard then add
+add symbol table from file "build-qemu_arm/u-boot" with all sections offset by 0x7f6c6000
+Breakpoint 1 at 0x7f6f1150: file ../common/board_r.c, line 100.
+
+Breakpoint 1, board_init_r (new_gd=0x7e685e80, dest_addr=2137808896) at ../common/board_r.c:100
+100		gd->flags |= GD_FLG_RELOC | GD_FLG_FULL_MALLOC_INIT;
+#0  board_init_r (new_gd=0x7e685e80, dest_addr=2137808896) at ../common/board_r.c:100
+#1  0x7f6c7d84 in _main () at ../arch/arm/lib/crt0.S:179
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+$1 = 0x7f6f1150
+Num     Type           Disp Enb Address    What
+1       breakpoint     keep y   0x7f6f1150 in board_init_r at ../common/board_r.c:100
+	breakpoint already hit 1 time
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 1 (process 1) killed]
+# relocate_code, reloc_off from gd, then both symbol sets loaded
+size=0, perm=MMU_ATTR_RO)
+## stop at relocate_code, read offset from gd
+Breakpoint 1 at 0x1df4: file ../arch/arm/lib/relocate.S, line 81.
+
+Breakpoint 1, relocate_code () at ../arch/arm/lib/relocate.S:81
+81		adr	r3, relocate_base
+$1 = 0x7e685e80
+$2 = 0x7f6c6000
+$3 = 0x7f6c6000
+#0  relocate_code () at ../arch/arm/lib/relocate.S:81
+## add only, both loaded
+add symbol table from file "build-qemu_arm/u-boot" with all sections offset by 0x7f6c6000
+warning: location number not found for breakpoint 1 address 0x1df4.
+Breakpoint 2 at 0x2b150: board_init_r. (2 locations)
+warning: location number not found for breakpoint 1 address 0x1df4.
+Num     Type           Disp Enb Address    What
+1       breakpoint     keep y   <MULTIPLE> 
+	breakpoint already hit 1 time
+1.1                         y   0x00001df4 in relocate_code at ../arch/arm/lib/relocate.S:81
+1.2                         y   0x7f6c7df4 in relocate_code at ../arch/arm/lib/relocate.S:81
+2       breakpoint     keep y   <MULTIPLE> 
+2.1                         y   0x0002b150 in board_init_r at ../common/board_r.c:100
+2.2                         y   0x7f6f1150 in board_init_r at ../common/board_r.c:100
+warning: location number not found for breakpoint 1 address 0x1df4.
+
+Breakpoint 2.2, board_init_r (new_gd=0x7e685e80, dest_addr=2137808896) at ../common/board_r.c:100
+100		gd->flags |= GD_FLG_RELOC | GD_FLG_FULL_MALLOC_INIT;
+#0  board_init_r (new_gd=0x7e685e80, dest_addr=2137808896) at ../common/board_r.c:100
+#1  0x7f6c7d84 in _main () at ../arch/arm/lib/crt0.S:179
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 1 (process 1) killed]
+# variables with both sets loaded, then after discarding
+Reading symbols from build-qemu_arm/u-boot...
+(gdb) set pagination off
+(gdb) set style enabled off
+(gdb) set width 0
+(gdb) target remote :2004
+Remote debugging using :2004
+0x7f70ec64 in ?? ()
+(gdb) add-symbol-file build-qemu_arm/u-boot -o 0x7f6c6000
+add symbol table from file "build-qemu_arm/u-boot" with all sections offset by 0x7f6c6000
+(y or n) y
+Reading symbols from build-qemu_arm/u-boot...
+(gdb) p/x IRQ_STACK_START_IN
+$1 = 0xbadc0de
+(gdb) p &IRQ_STACK_START_IN
+$2 = (ulong *) 0x40 <IRQ_STACK_START_IN>
+(gdb) p usb_started
+$3 = 224
+(gdb) symbol-file
+Discard symbol table from `.../build-qemu_arm/u-boot'? (y or n) y
+No symbol file now.
+(gdb) add-symbol-file build-qemu_arm/u-boot -o 0x7f6c6000
+add symbol table from file "build-qemu_arm/u-boot" with all sections offset by 0x7f6c6000
+(y or n) y
+Reading symbols from build-qemu_arm/u-boot...
+(gdb) p/x IRQ_STACK_START_IN
+$4 = 0x7e564ff8
+(gdb) p usb_started
+$5 = true
+(gdb) 
+# breakpoints set before the reload
+Reading symbols from build-qemu_arm/u-boot...
+(gdb) set pagination off
+(gdb) set style enabled off
+(gdb) set width 0
+(gdb) target remote :2005
+Remote debugging using :2005
+size=0, perm=MMU_ATTR_RO)
+(gdb) break board_init_f
+Breakpoint 1 at 0x2ab2c: file ../common/board_f.c, line 1078.
+(gdb) continue
+Continuing.
+
+Breakpoint 1, board_init_f (boot_flags=0) at ../common/board_f.c:1078
+warning: Source file is more recent than executable.
+1078		gd->flags &= ~GD_FLG_HAVE_CONSOLE;
+(gdb) symbol-file
+Discard symbol table from `.../build-qemu_arm/u-boot'? (y or n) y
+Error in re-setting breakpoint 1: No symbol table is loaded.  Use the "file" command.
+No symbol file now.
+(gdb) add-symbol-file build-qemu_arm/u-boot -o 0x7f6c6000
+add symbol table from file "build-qemu_arm/u-boot" with all sections offset by 0x7f6c6000
+(y or n) y
+Reading symbols from build-qemu_arm/u-boot...
+(gdb) info breakpoints
+Num     Type           Disp Enb Address    What
+1       breakpoint     keep n   0x7f6f0b2c in board_init_f at ../common/board_f.c:1078
+	breakpoint already hit 1 time
+(gdb) break board_init_r
+Breakpoint 2 at 0x7f6f1150: file ../common/board_r.c, line 100.
+(gdb) break interrupt_init
+Breakpoint 3 at 0x7f6c83f0: file ../arch/arm/lib/interrupts.c, line 37.
+(gdb) continue
+Continuing.
+
+Breakpoint 2, board_init_r (new_gd=0x7e685e80, dest_addr=2137808896) at ../common/board_r.c:100
+100		gd->flags |= GD_FLG_RELOC | GD_FLG_FULL_MALLOC_INIT;
+(gdb) continue
+Continuing.
+
+Breakpoint 3, interrupt_init () at ../arch/arm/lib/interrupts.c:37
+37		IRQ_STACK_START_IN = gd->irq_sp + 8;
+(gdb) bt 2
+#0  interrupt_init () at ../arch/arm/lib/interrupts.c:37
+#1  0x7f6f13e4 in initcall_run_r () at ../common/board_r.c:751
+(More stack frames follow...)
+(gdb) 
