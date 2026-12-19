@@ -151,5 +151,5 @@ Facts noted for later posts (verified in this run):
   0x4a002818 size 0x36 (board/sunxi/board.o). .config set options: 529 (qemu_arm), 563
   (orangepi_pc), defconfigs 72 and 16 lines. 178 defconfigs with ARCH_SUNXI=y. Compile database
   for qemu_arm (`gen_compile_commands.py -d build-qemu_arm -o <scratch>`): 522 entries, 500 C,
-  22 .S; the tree has 6851 .c files. doc/usage/cmd/ has 121 pages. HELP_Q is ", .q" only when
+  22 .S, 520 distinct files, only qemu-arm.c of the 324 files that define dram_init() is in it; the tree has 6851 .c files. doc/usage/cmd/ has 121 pages. HELP_Q is ", .q" only when
   __LP64__ (include/compiler.h:149-153).

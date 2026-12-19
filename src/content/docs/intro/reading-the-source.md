@@ -161,10 +161,19 @@ U_BOOT_CMD(
 ```
 
 `U_BOOT_CMD` declares one command ([`commands.rst`](uboot:doc/develop/commands.rst#L12-L35)). Its
-arguments are the name you type, the most words the command line may have (`md` and two more), a 1
-that lets the command repeat, the C function that runs it, and the two help texts. `HELP_Q` adds
-`.q` when U-Boot is built for a 64-bit CPU, and nothing on `qemu_arm`. If you type nothing and press
-Enter, a repeatable command runs again, and `md` carries on from where it stopped:
+arguments, in order:
+
+- `md`: the name of the command, the word you type at the prompt.
+- `3`: the most words the command line may have, the command itself included. `md.l 0x40000000 4` is
+  three words.
+- `1`: an empty line, only Enter, repeats the command. With `0` it does not.
+- `do_mem_md`: the C function that runs the command.
+- `"memory display"`: the short help text you just searched for.
+- `"[.b, .w, .l" HELP_Q "] address [# of objects]"`: how to use the command, printed by `help md`
+  under `Usage:`. `HELP_Q` adds `.q` when U-Boot is built for a 64-bit CPU, and nothing on `qemu_arm`.
+
+Here is `md` repeating. The second prompt got an empty line, and `md` carries on from where it
+stopped:
 
 ```
 => md.l 0x40000000 4
@@ -267,18 +276,26 @@ in DRAM, where SPL loads U-Boot, and `qemu_arm`'s start at 0, in flash. Section 
 map file, and Section 5.1 how the shared start-up code ends up calling your board's
 `dram_init()`.
 
-An editor needs the same knowledge to jump to the right definition. `make tags` and `make cscope`
-index whole directories, including code your board never builds. A compilation database lists only
-what was compiled. [`gen_compile_commands.py`](uboot:doc/build/gen_compile_commands.rst#L25-L42)
-makes one from a finished build, and editors that use clangd read it:
+## Reading the code in an editor
+
+This part is for readers who use an editor such as VS Code. If `git grep` is enough for you, skip it.
+
+Many editors have a "Go to Definition" command: click the name of a function and the editor jumps to
+where it is defined. The tree has 330 definitions of `dram_init()`, and the editor does not know which
+board you build for. You can tell it with a file that lists the files your build compiled. U-Boot has
+a script that makes one
+([`gen_compile_commands.rst`](uboot:doc/build/gen_compile_commands.rst#L6-L34)). Build `qemu_arm`
+first, then run:
 
 ```sh
 python3 scripts/gen_compile_commands.py -d build-qemu_arm
 ```
 
-It writes `compile_commands.json` at the top of `u-boot/`. For `qemu_arm` it lists 522 files, 500
-of them C, out of the 6,851 C files in the tree. "Go to definition" on `dram_init` then lands in
-`qemu-arm.c` and nowhere else. Run the script again when you switch to another build directory.
+The result is `u-boot/compile_commands.json`. For `qemu_arm` it lists 520 files, and only one of them
+defines `dram_init()`. It is `board/emulation/qemu-arm/qemu-arm.c`, the file that `u-boot.map` named
+above. [The script's documentation](uboot:doc/build/gen_compile_commands.rst#L44-L73) says how to make
+VS Code, CLion, Vim and a few other editors use it. When you switch to another board, run the script
+again with that board's build directory.
 
 ## The documentation in the tree
 
@@ -305,6 +322,6 @@ book point to the code and documentation of v2026.10.
   `CONFIG_DEFAULT_DEVICE_TREE` its device tree.
 - `git grep` finds the code behind a log line (search a fixed piece of the text), a command (its
   help text) or a device (`U_BOOT_DRIVER` with the name from `dm tree`).
-- When a name has many definitions, the `.o` files in the build directory, `u-boot.map` or a
-  compilation database tell you which one your build uses.
+- When a name has many definitions, the `.o` files in the build directory and `u-boot.map` tell you
+  which one your build uses.
 :::

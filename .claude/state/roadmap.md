@@ -77,6 +77,10 @@ it works. 5.2 (commands) and 4.3/6.2 (drivers) use it without explaining it agai
 | 4.4 | dm-binding | Binding and probing: before and after relocation, ofnode and the live tree | S | B | todo | todo |
 | 4.5 | exercises | Exercises | S | B | todo | todo |
 
+4.2 explains big-endian from the header of the device tree blob (owner, 2026-12-19, moved out of 1.3):
+on `qemu_arm`, `md.b 0x40000000 8` gives `d0 0d fe ed 00 10 00 00` and `md.l 0x40000000 2` gives
+`edfe0dd0 00001000`. 1.3 has introduced little-endian only.
+
 Old 4.1 split in two (owner, 2026-12-16): device tree syntax and U-Boot's own use of it did not fit
 in one section of about 2,000 words.
 

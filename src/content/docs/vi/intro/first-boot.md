@@ -321,29 +321,11 @@ Không có `usbkbd` và `vidconsole`, nên đầu vào, đầu ra và thông bá
 <figure class="figure" id="fig-map" data-fig="map"><svg viewBox="0 0 770 476" role="img" aria-label="Dải địa chỉ của máy virt"><defs><marker id="ah-map" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="250" y="10" width="270" height="206" rx="4" class="memry"/><text x="260" y="28" class="ts">RAM, 1 GiB</text><rect x="262" y="32" width="246" height="26" rx="4" class="ub"/><text x="385" y="50" text-anchor="middle" class="ts">U-Boot (bản copy)</text><rect x="262" y="60" width="246" height="26" rx="4" class="ub"/><text x="385" y="78" text-anchor="middle" class="ts">heap</text><rect x="262" y="88" width="246" height="84" rx="4" class="mem"/><text x="385" y="135" text-anchor="middle" class="ts">RAM trống</text><rect x="262" y="176" width="246" height="30" rx="4" class="mem"/><text x="385" y="196" text-anchor="middle" class="ts">device tree của QEMU</text><text x="530" y="18" class="ts mono">0x7fffffff</text><text x="530" y="58" class="ts mono">0x7f6c6000</text><text x="530" y="86" class="ts mono">0x7e686000</text><text x="530" y="142" class="ts mono">0x42000000</text><text x="530" y="214" class="ts mono">0x40000000</text><path d="M262,138 L508,138" class="ln dash"/><text x="385" y="234" text-anchor="middle" class="ts">⋮</text><rect x="250" y="242" width="270" height="142" rx="4" class="ctrl"/><text x="260" y="260" class="ts">thanh ghi thiết bị</text><rect x="262" y="266" width="246" height="21" rx="4" class="mem"/><text x="385" y="281.5" text-anchor="middle" class="ts">PCIe</text><text x="530" y="287" class="ts mono">0x10000000</text><rect x="262" y="289" width="246" height="21" rx="4" class="mem"/><text x="385" y="304.5" text-anchor="middle" class="ts">virtio</text><text x="530" y="310" class="ts mono">0x0a000000</text><rect x="262" y="312" width="246" height="21" rx="4" class="mem"/><text x="385" y="327.5" text-anchor="middle" class="ts">fw-cfg</text><text x="530" y="333" class="ts mono">0x09020000</text><rect x="262" y="335" width="246" height="21" rx="4" class="mem"/><text x="385" y="350.5" text-anchor="middle" class="ts">RTC (pl031)</text><text x="530" y="356" class="ts mono">0x09010000</text><rect x="262" y="358" width="246" height="21" rx="4" class="mem"/><text x="385" y="373.5" text-anchor="middle" class="ts">UART (pl011)</text><text x="530" y="379" class="ts mono">0x09000000</text><text x="385" y="400" text-anchor="middle" class="ts">⋮</text><rect x="250" y="406" width="270" height="32" rx="4" class="memry"/><text x="385" y="427" text-anchor="middle" class="ts">flash bank 2: environment</text><text x="530" y="438" class="ts mono">0x04000000</text><rect x="250" y="440" width="270" height="32" rx="4" class="memry"/><text x="385" y="461" text-anchor="middle" class="ts">flash bank 1: u-boot.bin</text><text x="530" y="472" class="ts mono">0x00000000</text><text x="10" y="134" class="t mono">mw.l 0x42000000</text><text x="10" y="152" class="ts">giá trị được giữ</text><path d="M150,138 L260,138" class="ln" marker-end="url(#ah-map)"/><text x="10" y="452" class="t mono">mw.l 0</text><text x="10" y="470" class="ts">không đổi gì</text><path d="M80,456 L248,456" class="ln" marker-end="url(#ah-map)"/></svg><figcaption><span class="fig-num">Hình 1.3-4.</span> Dải địa chỉ của máy virt.</figcaption></figure>
 
 `md` (memory display) đọc bộ nhớ, còn `mw` (memory write) ghi bộ nhớ. Hậu tố sau dấu chấm chọn độ
-rộng mỗi lần đọc hoặc ghi: `.b` là byte, `.w` là 16 bit, `.l` là 32 bit. Bắt đầu ở đầu RAM, nơi QEMU
-đặt device tree. Đọc tám byte đầu tiên hai lần, một lần từng byte và một lần thành hai word 32 bit:
+rộng mỗi lần đọc hoặc ghi: `.b` là byte, `.w` là 16 bit, `.l` là 32 bit.
 
-```
-=> md.b 0x40000000 8
-40000000: d0 0d fe ed 00 10 00 00                          ........
-=> md.l 0x40000000 2
-40000000: edfe0dd0 00001000                    ........
-```
-
-`md.b` hiện các byte theo thứ tự chúng nằm trong bộ nhớ. Device tree mở đầu bằng hai số 4 byte,
-magic number và kích thước của tree, mỗi số được lưu với byte cao nhất đứng trước (big-endian). Đọc
-theo cách đó, `d0 0d fe ed` là `0xd00dfeed`, còn `00 10 00 00` là `0x00100000`, một device tree dài
-1 MiB.
-
-`md.l` đọc cùng các byte đó, mỗi lần bốn byte, theo cách CPU đọc. CPU Arm ở đây là little-endian,
-tức byte ở địa chỉ thấp nhất là byte thấp nhất của số. Vì vậy `d0` ở `0x40000000` nằm bên phải của
-word, còn `ed` ở `0x40000003` nằm bên trái, thành `edfe0dd0`. Hai dòng đọc cùng một vùng nhớ, chỉ có
-cách ghép byte thành số là khác nhau. Muốn đọc một số big-endian từ output của `md.l`, đảo ngược thứ
-tự bốn byte trong word.
-
-Giờ thử ghi một word, một lần vào RAM và một lần vào flash. Lần ghi vào RAM giống lần ghi ở Hình
-1.1-4 trong Mục 1.1:
+Thử với RAM trước. Lệnh `mw.l` dưới đây ghi số `0x12345678` vào địa chỉ `0x42000000`, giống lần ghi ở
+Hình 1.1-4 trong Mục 1.1. Sau đó đọc lại hai lần, lần đầu thành một số 32 bit, lần sau thành bốn
+byte:
 
 ```
 => mw.l 0x42000000 0x12345678
@@ -351,6 +333,21 @@ Giờ thử ghi một word, một lần vào RAM và một lần vào flash. L�
 42000000: 12345678                             xV4.
 => md.b 0x42000000 4
 42000000: 78 56 34 12                                      xV4.
+```
+
+`md.l` in ra số vừa ghi. `md.b` in từng byte theo thứ tự địa chỉ tăng dần, và các byte trông như bị
+đảo ngược. Lý do là CPU Arm ở đây lưu byte thấp nhất của một số ở địa chỉ thấp nhất. Cách lưu này gọi
+là little-endian:
+
+| Địa chỉ | `0x42000000` | `0x42000001` | `0x42000002` | `0x42000003` |
+|---|---|---|---|---|
+| Byte | `78` | `56` | `34` | `12` |
+
+Muốn xem một số 32 bit thì dùng `md.l`, vì nó ghép bốn byte lại thành số ban đầu.
+
+Giờ ghi cùng số đó vào flash, ở địa chỉ 0, và đọc bốn số đầu tiên trước và sau khi ghi:
+
+```
 => md.l 0 4
 00000000: ea0000b8 e59ff014 e59ff014 e59ff014  ................
 => mw.l 0 0x12345678
@@ -358,14 +355,9 @@ Giờ thử ghi một word, một lần vào RAM và một lần vào flash. L�
 00000000: ea0000b8 e59ff014 e59ff014 e59ff014  ................
 ```
 
-`md.b` cho thấy CPU lưu word này thế nào: `78 56 34 12`, byte thấp nhất đứng trước. Device tree ở
-trên là big-endian vì định dạng device tree quy định như vậy và QEMU ghi nó theo quy định đó, không
-liên quan tới CPU. Thứ tự byte do bên ghi dữ liệu quyết định. Word do CPU tự ghi là little-endian,
-và `md.l` ghép các byte lại thành con số ban đầu.
-
-Giá trị ghi vào RAM vẫn còn, còn flash thì không đổi. Muốn ghi flash phải gửi lệnh cho chip flash,
-như `saveenv` đã làm ở trên. Một lần ghi thường không đổi được nội dung của nó. Bốn word ở
-`0x00000000` là bốn lệnh đầu tiên CPU chạy sau reset, và Mục 3.2 sẽ đọc chúng.
+Lần này không có gì thay đổi. RAM lưu ngay giá trị mà `mw` ghi vào, còn flash thì không. Muốn đổi nội
+dung flash, U-Boot phải gửi lệnh cho chip flash để xóa một sector rồi ghi dữ liệu mới, như `saveenv`
+đã làm ở trên. Bốn số vừa đọc là bốn lệnh đầu tiên CPU chạy sau reset, và Mục 3.2 sẽ giải thích chúng.
 
 `flinfo` cho thấy hai bank flash theo từng sector (đã cắt bớt):
 
@@ -481,8 +473,8 @@ ra dòng đó.
   lượt các bootdev trong `boot_targets` và quay về prompt khi không tìm thấy OS nào.
 - Các command làm việc trên bản copy của environment trong RAM. `saveenv` ghi bản copy đó vào flash
   bank 2.
-- `dm tree` liệt kê các device có trong boot log, còn `md` và `mw` đọc và ghi bất kỳ địa chỉ nào.
-  RAM nhận lệnh ghi thường, flash thì không.
+- `dm tree` liệt kê các device có trong boot log, còn `md` và `mw` đọc và ghi theo địa chỉ. `mw` đổi
+  được nội dung RAM nhưng không đổi được nội dung flash.
 - Board thật như Orange Pi PC in ra cùng các loại dòng đó, thêm vài dòng cho SoC, tên board,
   watchdog và thẻ SD.
 :::

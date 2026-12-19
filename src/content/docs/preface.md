@@ -25,17 +25,17 @@ where it first comes up.
 
 ## What you need
 
-A Linux PC is enough. The book uses Ubuntu, and [Section 1.2](/understanding-uboot/intro/lab-setup/)
-lists the packages to install. You do not need a board. The labs run U-Boot in three ways on your
-own machine:
+You need a Linux PC. The book uses Ubuntu, and [Section 1.2](/understanding-uboot/intro/lab-setup/)
+lists the packages to install. The first nine chapters need no board, because their labs run U-Boot
+in three ways on your own machine:
 
 - **sandbox**, U-Boot built as an ordinary Linux program,
 - **qemu_arm**, U-Boot on `virt`, a 32-bit Arm machine in QEMU, a program that emulates a whole
   computer,
 - **orangepi_pc**, U-Boot on QEMU's model of the Orange Pi PC board.
 
-Both Arm targets are 32-bit. Only Chapter 10 runs on a real board, an Orange Pi PC, the same board
-that QEMU emulates.
+Chapter 10 moves to a real board. To follow it you need an Orange Pi PC, the same board that QEMU
+emulates above.
 
 ## How the book is organised
 
@@ -60,7 +60,8 @@ The book has ten chapters and an appendix:
 10. On real hardware: the same work on a real board.
 
 The appendix holds reference pages: a glossary, a command cheat sheet and other tables you come
-back to. One appendix page shows what changes on 64-bit Arm.
+back to. The book uses 32-bit Arm throughout, and one appendix page shows what changes on 64-bit
+Arm.
 
 Read the chapters in order. Each section uses only what the sections before it explained. Each
 chapter ends with exercises on the lab, with answers.
@@ -92,9 +93,8 @@ Nothing in a box like this is needed to follow the main text.
 ## Versions
 
 The book is written against U-Boot **v2026.10**. U-Boot makes a release
-[about every three months](uboot:doc/develop/release_cycle.rst#L9-L10), and the book moves to a
-newer release about once a year. If you use another release, most of what you read still applies,
-but line numbers and addresses will differ.
+[about every three months](uboot:doc/develop/release_cycle.rst#L9-L10), so you may be using a
+different one. Most of what you read still applies then, but line numbers and addresses will differ.
 
 ## Feedback
 

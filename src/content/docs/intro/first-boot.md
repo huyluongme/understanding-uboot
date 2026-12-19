@@ -324,30 +324,11 @@ map in [Section 1.1](/understanding-uboot/intro/what-is-uboot/#fig-addrmap).
 <figure class="figure" id="fig-map" data-fig="map"><svg viewBox="0 0 770 476" role="img" aria-label="The address range of the virt machine"><defs><marker id="ah-map" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="250" y="10" width="270" height="206" rx="4" class="memry"/><text x="260" y="28" class="ts">RAM, 1 GiB</text><rect x="262" y="32" width="246" height="26" rx="4" class="ub"/><text x="385" y="50" text-anchor="middle" class="ts">U-Boot (the copy)</text><rect x="262" y="60" width="246" height="26" rx="4" class="ub"/><text x="385" y="78" text-anchor="middle" class="ts">heap</text><rect x="262" y="88" width="246" height="84" rx="4" class="mem"/><text x="385" y="135" text-anchor="middle" class="ts">free RAM</text><rect x="262" y="176" width="246" height="30" rx="4" class="mem"/><text x="385" y="196" text-anchor="middle" class="ts">device tree from QEMU</text><text x="530" y="18" class="ts mono">0x7fffffff</text><text x="530" y="58" class="ts mono">0x7f6c6000</text><text x="530" y="86" class="ts mono">0x7e686000</text><text x="530" y="142" class="ts mono">0x42000000</text><text x="530" y="214" class="ts mono">0x40000000</text><path d="M262,138 L508,138" class="ln dash"/><text x="385" y="234" text-anchor="middle" class="ts">⋮</text><rect x="250" y="242" width="270" height="142" rx="4" class="ctrl"/><text x="260" y="260" class="ts">device registers</text><rect x="262" y="266" width="246" height="21" rx="4" class="mem"/><text x="385" y="281.5" text-anchor="middle" class="ts">PCIe</text><text x="530" y="287" class="ts mono">0x10000000</text><rect x="262" y="289" width="246" height="21" rx="4" class="mem"/><text x="385" y="304.5" text-anchor="middle" class="ts">virtio</text><text x="530" y="310" class="ts mono">0x0a000000</text><rect x="262" y="312" width="246" height="21" rx="4" class="mem"/><text x="385" y="327.5" text-anchor="middle" class="ts">fw-cfg</text><text x="530" y="333" class="ts mono">0x09020000</text><rect x="262" y="335" width="246" height="21" rx="4" class="mem"/><text x="385" y="350.5" text-anchor="middle" class="ts">RTC (pl031)</text><text x="530" y="356" class="ts mono">0x09010000</text><rect x="262" y="358" width="246" height="21" rx="4" class="mem"/><text x="385" y="373.5" text-anchor="middle" class="ts">UART (pl011)</text><text x="530" y="379" class="ts mono">0x09000000</text><text x="385" y="400" text-anchor="middle" class="ts">⋮</text><rect x="250" y="406" width="270" height="32" rx="4" class="memry"/><text x="385" y="427" text-anchor="middle" class="ts">flash bank 2: environment</text><text x="530" y="438" class="ts mono">0x04000000</text><rect x="250" y="440" width="270" height="32" rx="4" class="memry"/><text x="385" y="461" text-anchor="middle" class="ts">flash bank 1: u-boot.bin</text><text x="530" y="472" class="ts mono">0x00000000</text><text x="10" y="134" class="t mono">mw.l 0x42000000</text><text x="10" y="152" class="ts">the value stays</text><path d="M150,138 L260,138" class="ln" marker-end="url(#ah-map)"/><text x="10" y="452" class="t mono">mw.l 0</text><text x="10" y="470" class="ts">nothing changes</text><path d="M80,456 L248,456" class="ln" marker-end="url(#ah-map)"/></svg><figcaption><span class="fig-num">Figure 1.3-4.</span> The address range of the virt machine.</figcaption></figure>
 
 `md` (memory display) reads memory and `mw` (memory write) writes it. The suffix sets the width:
-`.b` for bytes, `.w` for 16 bits, `.l` for 32 bits. Start at the beginning of RAM, where QEMU put
-its device tree, and read the first eight bytes twice, once byte by byte and once as two 32-bit
-words:
+`.b` for bytes, `.w` for 16 bits, `.l` for 32 bits.
 
-```
-=> md.b 0x40000000 8
-40000000: d0 0d fe ed 00 10 00 00                          ........
-=> md.l 0x40000000 2
-40000000: edfe0dd0 00001000                    ........
-```
-
-`md.b` shows the bytes in the order they sit in memory. A device tree starts with two 4-byte
-numbers, the magic number and the size of the tree, each stored with its most significant byte
-first (big-endian). Read that way, `d0 0d fe ed` is `0xd00dfeed` and `00 10 00 00` is
-`0x00100000`, a 1 MiB tree.
-
-`md.l` reads the same bytes four at a time, the way the CPU does. This Arm CPU is little-endian: the
-byte at the lowest address is the least significant one. So `d0`, at `0x40000000`, ends up at the
-right of the word and `ed`, at `0x40000003`, at the left, giving `edfe0dd0`. Both lines read the
-same memory. Only the way the bytes are put together into a number differs. To read a big-endian
-number from `md.l` output, reverse the order of the four bytes in the word.
-
-Now write a word, once to RAM and once to flash. The write to RAM is the one from Figure 1.1-4 in
-Section 1.1:
+Try RAM first. The `mw.l` command below writes the number `0x12345678` to address `0x42000000`, the
+same write as in Figure 1.1-4 in Section 1.1. Then read it back twice, first as a 32-bit number and
+then as four bytes:
 
 ```
 => mw.l 0x42000000 0x12345678
@@ -355,6 +336,21 @@ Section 1.1:
 42000000: 12345678                             xV4.
 => md.b 0x42000000 4
 42000000: 78 56 34 12                                      xV4.
+```
+
+`md.l` prints the number that was written. `md.b` prints the bytes one by one, from the lowest address
+up, and they look reversed. This Arm CPU stores the lowest byte of a number at the lowest address, an
+order called little-endian:
+
+| Address | `0x42000000` | `0x42000001` | `0x42000002` | `0x42000003` |
+|---|---|---|---|---|
+| Byte | `78` | `56` | `34` | `12` |
+
+To look at a 32-bit number, use `md.l`, which puts the four bytes back together.
+
+Now write the same number to flash, at address 0, and read the first four numbers before and after:
+
+```
 => md.l 0 4
 00000000: ea0000b8 e59ff014 e59ff014 e59ff014  ................
 => mw.l 0 0x12345678
@@ -362,14 +358,10 @@ Section 1.1:
 00000000: ea0000b8 e59ff014 e59ff014 e59ff014  ................
 ```
 
-`md.b` shows how the CPU stored the word: `78 56 34 12`, least significant byte first. The device
-tree above is big-endian because the device tree format says so and QEMU wrote it that way, not
-because of the CPU. The byte order belongs to whoever wrote the data. Words the CPU writes itself
-are little-endian, and `md.l` puts them back together into the number that was written.
-
-The value written to RAM is there, and the flash is unchanged. Flash is written by sending commands
-to the flash chip, the way `saveenv` did above, and a plain write does not change it. The four words
-at `0x00000000` are the first four instructions the CPU runs after reset. Section 3.2 reads them.
+This time nothing changes. RAM stores the value that `mw` writes, and flash does not. To change what
+is in flash, U-Boot has to send the flash chip commands that erase a sector and then write new data,
+as `saveenv` did above. The four numbers are the first four instructions the CPU runs after reset, and
+Section 3.2 explains them.
 
 `flinfo` shows the two flash banks, sector by sector (trimmed):
 
@@ -484,8 +476,8 @@ it.
 - When nobody presses a key, autoboot runs `bootcmd`. Here that is `bootflow scan -lb`, which tries
   the bootdevs in `boot_targets` one by one and goes back to the prompt when it finds no OS.
 - Commands work on the environment's copy in RAM. `saveenv` writes that copy to flash bank 2.
-- `dm tree` lists the devices from the boot log, and `md` and `mw` read and write any address. RAM
-  takes plain writes, flash does not.
+- `dm tree` lists the devices from the boot log, and `md` and `mw` read and write by address. `mw`
+  changes what is in RAM but not what is in flash.
 - A real board such as the Orange Pi PC prints the same kinds of lines, plus a few for its SoC,
   board name, watchdog and SD card.
 :::

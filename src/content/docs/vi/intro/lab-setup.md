@@ -92,7 +92,7 @@ Lệnh thứ nhất chọn board. Nó đọc file cấu hình có sẵn của bo
 ghi toàn bộ các thiết lập ra một file tên là `.config`. Lệnh thứ hai biên dịch U-Boot theo các
 thiết lập đó. `-j$(nproc)` cho `make` chạy song song trên mọi nhân CPU của máy.
 
-`O=build-sandbox` (O là output) bảo `make` đặt mọi file nó tạo ra, kể cả `.config`, vào thư mục
+`O=build-sandbox` (O là output) yêu cầu `make` đặt mọi file nó tạo ra, kể cả `.config`, vào thư mục
 `u-boot/build-sandbox/`. Không có `O=` thì các file này nằm lẫn vào giữa các file mã nguồn. Mỗi
 target có một thư mục riêng, `build-sandbox/`, `build-qemu_arm/` và `build-orangepi_pc/`, nên ba
 bản build nằm cạnh nhau và không bản nào ghi đè lên bản nào.
@@ -178,8 +178,8 @@ qemu-system-arm -machine virt -m 1G -nographic -bios build-qemu_arm/u-boot.bin
 Trong `build-qemu_arm/` có hai file cần chú ý:
 
 - `u-boot.bin` là code của U-Boot, giống từng byte với nội dung sẽ nằm trong flash. QEMU nạp file này.
-- `u-boot` là cùng chương trình đó ở dạng file ELF (Executable and Linkable Format), có kèm symbol:
-  tên hàm và số dòng của từng địa chỉ. GDB đọc file này.
+- `u-boot` cũng là chương trình đó nhưng ở dạng file ELF (Executable and Linkable Format). File này
+  có thêm symbol và thông tin debug, nhờ đó GDB biết mỗi địa chỉ thuộc hàm nào, dòng code nào.
 
 Lệnh QEMU lấy từ [`qemu-arm.rst`](uboot:doc/board/emulation/qemu-arm.rst#L121-L127), thêm `-m 1G`
 để máy có 1 GiB RAM thay vì 128 MiB mặc định của QEMU. `-nographic` cho QEMU nối cổng serial của

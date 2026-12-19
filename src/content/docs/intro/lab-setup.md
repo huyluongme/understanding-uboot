@@ -182,8 +182,8 @@ qemu-system-arm -machine virt -m 1G -nographic -bios build-qemu_arm/u-boot.bin
 Two files in `build-qemu_arm/` matter:
 
 - `u-boot.bin` is U-Boot's code, byte for byte as it will sit in flash. QEMU loads this file.
-- `u-boot` is the same program as an ELF (Executable and Linkable Format) file, with symbols: the
-  function name and source line of each address. GDB reads this file.
+- `u-boot` is the same program, but as an ELF (Executable and Linkable Format) file. It adds symbols
+  and debug information, which tell GDB the function and source line of each address.
 
 The QEMU command comes from [`qemu-arm.rst`](uboot:doc/board/emulation/qemu-arm.rst#L121-L127),
 with `-m 1G` added to give the machine 1 GiB of RAM instead of QEMU's default 128 MiB.

@@ -160,10 +160,17 @@ U_BOOT_CMD(
 ```
 
 `U_BOOT_CMD` khai báo một command ([`commands.rst`](uboot:doc/develop/commands.rst#L12-L35)). Các
-tham số của nó lần lượt là tên bạn gõ, số từ tối đa trên dòng lệnh (`md` và thêm hai từ), số 1 cho
-phép command lặp lại, hàm C chạy command, và hai đoạn help. `HELP_Q` thêm `.q` khi U-Boot được
-build cho CPU 64-bit, và không thêm gì trên `qemu_arm`. Nếu bạn bấm Enter mà không gõ gì, command
-lặp lại được sẽ chạy thêm lần nữa, và `md` đọc tiếp từ chỗ nó vừa dừng:
+tham số của nó, theo thứ tự:
+
+- `md`: tên command, chữ bạn gõ ở prompt.
+- `3`: số từ tối đa trên dòng lệnh, tính cả tên command. `md.l 0x40000000 4` có ba từ.
+- `1`: cho phép command lặp lại khi bạn bấm Enter mà không gõ gì. `0` là không cho phép.
+- `do_mem_md`: hàm C chạy command.
+- `"memory display"`: dòng help ngắn mà bạn vừa tìm.
+- `"[.b, .w, .l" HELP_Q "] address [# of objects]"`: cách dùng command, `help md` in ra ở phần
+  `Usage:`. `HELP_Q` thêm `.q` khi U-Boot được build cho CPU 64-bit, và không thêm gì trên `qemu_arm`.
+
+Dưới đây là `md` lặp lại. Ở dấu nhắc thứ hai chỉ bấm Enter, và `md` đọc tiếp từ chỗ nó vừa dừng:
 
 ```
 => md.l 0x40000000 4
@@ -265,20 +272,26 @@ tính bằng byte. Địa chỉ của Orange Pi PC bắt đầu từ `0x4a000000
 còn địa chỉ của `qemu_arm` bắt đầu từ 0, trong flash. Mục 2.2 giải thích file map, còn Mục 5.1 giải
 thích vì sao code khởi động dùng chung lại gọi được `dram_init()` của board bạn.
 
-Editor cũng cần biết điều này để nhảy tới đúng định nghĩa. `make tags` và `make cscope` đánh chỉ
-mục cả thư mục, kể cả code mà board của bạn không bao giờ build. Compilation database thì chỉ liệt
-kê những gì đã được biên dịch.
-[`gen_compile_commands.py`](uboot:doc/build/gen_compile_commands.rst#L25-L42) tạo database này từ
-một bản build đã xong, và các editor dùng clangd đọc được nó:
+## Đọc code trong editor
+
+Phần này dành cho bạn nào đọc code bằng một editor như VS Code. Nếu chỉ dùng `git grep`, bạn có thể bỏ
+qua.
+
+Nhiều editor có lệnh "Go to Definition", bấm vào tên một hàm là nhảy tới chỗ hàm đó được định nghĩa.
+Với `dram_init()`, cây mã nguồn có 330 định nghĩa, và editor không biết bạn build cho board nào. Bạn có
+thể cho nó biết bằng một file liệt kê những file mà bản build đã biên dịch. U-Boot có sẵn script tạo
+file này ([`gen_compile_commands.rst`](uboot:doc/build/gen_compile_commands.rst#L6-L34)). Build xong
+`qemu_arm` rồi chạy:
 
 ```sh
 python3 scripts/gen_compile_commands.py -d build-qemu_arm
 ```
 
-Script ghi `compile_commands.json` ở cấp trên cùng của `u-boot/`. Với `qemu_arm`, file này liệt kê
-522 file, 500 trong số đó là C, trên tổng số 6.851 file C của cây mã nguồn. Khi đó "go to
-definition" trên `dram_init` chỉ dẫn tới `qemu-arm.c`. Hãy chạy lại script khi bạn chuyển sang thư
-mục build khác.
+Kết quả là file `u-boot/compile_commands.json`. Với `qemu_arm`, nó liệt kê 520 file, và chỉ một trong
+số đó định nghĩa `dram_init()`. Đó là `board/emulation/qemu-arm/qemu-arm.c`, cùng file mà `u-boot.map`
+chỉ ra ở trên. [Tài liệu của script](uboot:doc/build/gen_compile_commands.rst#L44-L73) cho biết cách để
+VS Code, CLion, Vim và vài editor khác dùng file này. Khi chuyển sang board khác, hãy chạy lại script
+với thư mục build của board đó.
 
 ## Tài liệu trong cây mã nguồn
 
@@ -305,6 +318,6 @@ và tài liệu của v2026.10.
   `CONFIG_DEFAULT_DEVICE_TREE` chỉ ra device tree của nó.
 - `git grep` tìm ra code đằng sau một dòng log (tìm một đoạn cố định của dòng), một command (dòng
   help của nó) hay một device (`U_BOOT_DRIVER` với tên lấy từ `dm tree`).
-- Khi một tên có nhiều định nghĩa, các file `.o` trong thư mục build, `u-boot.map` hoặc compilation
-  database cho biết bản build của bạn dùng bản nào.
+- Khi một tên có nhiều định nghĩa, các file `.o` trong thư mục build và `u-boot.map` cho biết bản
+  build của bạn dùng bản nào.
 :::

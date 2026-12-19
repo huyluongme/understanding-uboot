@@ -1,6 +1,6 @@
 # Handoff
 
-_Last updated: 2026-12-16 (1.4 approved and published, EN+VI)_
+_Last updated: 2026-12-19 (owner's reread of the published pages, fixes committed on master, not pushed)_
 
 **Numbering changed on 2026-12-10:** parts and posts now count from 1 (old Part 0 = Part 1, old
 post 0.1 = 1.1, old 2.6 = 3.6, …). The roadmap, all pages, CLAUDE.md and the commands use the new
@@ -17,8 +17,8 @@ v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), V
 
 ## Next
 
-1. Owner rereads every published page (title page, Preface, Chapter 1 overview, 1.1-1.4, EN
-   and VI). Fix whatever the owner reports first. If nothing needs fixing, go on to item 2.
+1. Push the 2026-12-19 fixes (see Decisions) when the owner says so. Fix anything else the owner
+   reports before item 2.
 2. [B] 1.5 Debug toolkit, then 1.6 Exercises, one section per session. 1.5 must cover reloading GDB symbols after relocation
    (`add-symbol-file u-boot -o <reloc off>`, `delete` old breakpoints): 1.2 points there and shows
    the `board_init_r` breakpoint that never hits (`.claude/lab/lab-setup-gdb-reloc.txt`). Then the
@@ -31,10 +31,25 @@ v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), V
 
 ## Waiting on the owner
 
-- A reread of all published pages (EN and VI). Next step depends on what the owner finds.
+- A look at the 2026-12-19 fixes (Preface, 1.2, 1.3 "Memory", 1.4 command list and editor part),
+  then a go-ahead to push.
 
 
 ## Decisions
+
+- 2026-12-19: **Owner's reread of the published pages**, all fixed EN+VI:
+  - Preface: VI wording of the C/command-line requirement. "Both Arm targets are 32-bit..." had no
+    visible purpose: now "Chapter 10 needs an Orange Pi PC" where the labs are listed, and "32-bit
+    Arm throughout" next to the 64-bit appendix page. No promise to move to newer releases: the
+    book is written on v2026.10 only (replaces "upgrade about once a year" of 2026-12-06).
+  - 1.2: VI "bảo make" -> "yêu cầu make", clearer ELF bullet (symbols and debug information).
+  - 1.3 "Memory": the big-endian device tree read is gone (too hard for a first boot). Only the
+    `0x12345678` write to RAM, read back with `md.l` and `md.b`, and a four-byte table for
+    little-endian, then the flash write. Big-endian waits for 4.2 (roadmap note).
+  - 1.4: the `U_BOOT_CMD` arguments are a bullet list. The compile database paragraph had no clear
+    purpose: it is now its own skippable section, "Reading the code in an editor", and it no longer
+    claims where "Go to Definition" lands (never tested in an editor). `make tags`/`cscope`
+    dropped. 522 entries are 520 distinct files, text fixed.
 
 - 2026-12-16: **Roadmap review** (owner agreed to all but upstream patches). 3.1 and 3.2 swapped:
   3.1 is the big picture (`boot-flow/overview.md`), 3.2 the Armv7 primer, right before 3.3 uses

@@ -19,22 +19,22 @@ mới.
 ## Sách dành cho ai
 
 Sách dành cho kỹ sư và sinh viên làm việc với Linux nhúng, muốn hiểu bootloader chứ không chỉ dùng
-nó. Bạn cần quen dòng lệnh Linux và đọc được C. Bạn không cần biết trước U-Boot, assembly ARM hay
-cách một board khởi động. Sách giải thích từng thứ đó ở chỗ nó xuất hiện lần đầu.
+nó. Bạn cần biết dùng dòng lệnh Linux và đọc hiểu được code C. Bạn không cần biết trước U-Boot,
+assembly ARM hay cách một board khởi động. Sách giải thích từng thứ đó ở chỗ nó xuất hiện lần đầu.
 
 ## Cần chuẩn bị gì
 
-Chỉ cần một máy tính chạy Linux. Sách dùng Ubuntu, và [Mục 1.2](/understanding-uboot/vi/intro/lab-setup/)
-liệt kê các gói cần cài. Bạn không cần board. Các bài lab chạy U-Boot theo ba cách trên máy của
-bạn:
+Bạn cần một máy tính chạy Linux. Sách dùng Ubuntu, và [Mục 1.2](/understanding-uboot/vi/intro/lab-setup/)
+liệt kê các gói cần cài. Chín chương đầu không cần board, vì các bài lab chạy U-Boot theo ba cách
+trên máy của bạn:
 
 - **sandbox**, U-Boot được build thành một chương trình Linux bình thường,
 - **qemu_arm**, U-Boot chạy trên `virt`, một máy Arm 32-bit của QEMU, chương trình giả lập cả một
   chiếc máy tính,
 - **orangepi_pc**, U-Boot chạy trên mô hình board Orange Pi PC của QEMU.
 
-Cả hai target Arm đều là 32-bit. Chỉ có Chương 10 chạy trên board thật, một Orange Pi PC, cũng là
-board mà QEMU giả lập.
+Chương 10 chuyển sang board thật. Muốn làm theo chương này, bạn cần một board Orange Pi PC, cùng
+loại board mà QEMU giả lập ở trên.
 
 ## Sách được tổ chức thế nào
 
@@ -59,7 +59,8 @@ Sách có mười chương và một phụ lục:
 10. Trên board thật: làm lại những việc đó trên một board thật.
 
 Phụ lục gồm các trang tra cứu: bảng thuật ngữ, bảng tóm tắt command và những bảng khác bạn sẽ quay
-lại xem. Một trang trong phụ lục cho biết những gì thay đổi trên Arm 64-bit.
+lại xem. Sách dùng Arm 32-bit xuyên suốt, và một trang trong phụ lục cho biết những gì thay đổi trên
+Arm 64-bit.
 
 Hãy đọc các chương theo thứ tự. Mỗi mục chỉ dùng những gì các mục trước đã giải thích. Cuối mỗi
 chương có bài tập trên lab, kèm đáp án.
@@ -91,9 +92,8 @@ Không cần đọc hộp như thế này để theo kịp phần chính.
 ## Phiên bản
 
 Sách được viết dựa trên U-Boot **v2026.10**. U-Boot ra một bản phát hành
-[khoảng ba tháng một lần](uboot:doc/develop/release_cycle.rst#L9-L10), còn sách chuyển sang bản mới
-hơn khoảng mỗi năm một lần. Nếu bạn dùng bản khác, phần lớn nội dung vẫn đúng, nhưng số dòng và địa
-chỉ sẽ khác.
+[khoảng ba tháng một lần](uboot:doc/develop/release_cycle.rst#L9-L10), nên bạn có thể đang dùng một
+bản khác. Khi đó phần lớn nội dung vẫn đúng, nhưng số dòng và địa chỉ sẽ khác.
 
 ## Góp ý
 
