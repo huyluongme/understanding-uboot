@@ -10,7 +10,7 @@ numbers. Decision entries dated before 2026-12-10 below keep the old 0-based num
 
 *Understanding U-Boot* by Huy D. Luong is live at https://huyluongme.github.io/understanding-uboot/
 with the title page, the Preface, the Chapter 1 overview and
-1.1-1.6 (EN and VI), once the 1.6 commit is pushed. The ten-chapter plan is in the roadmap. Every other chapter is hidden. Lab (`u-boot/` at
+1.1-1.6 (EN and VI). The ten-chapter plan is in the roadmap. Every other chapter is hidden. Lab (`u-boot/` at
 v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), Vale
 (`npm run check`) and the PDF prototype (`npm run book`) are set up.
 

@@ -263,5 +263,6 @@ meet something the handbook has not introduced yet.
 ## Git
 
 - Default branch is `master`; pushing to it deploys the site.
-- Commit only when the owner asks, and **always ask before pushing**.
+- Commit only when the owner asks. When the owner says to commit, push to `origin/master` too, without
+  asking again (owner, 2026-12-19).
 - Never commit `u-boot/`, build output, or `node_modules/`.
