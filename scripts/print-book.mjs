@@ -181,7 +181,8 @@ async function main() {
 		// The title page has no sidebar (splash template): the preface's sidebar gives the order.
 		const title = await read(titleFile, 'title', []);
 		const { sidebar } = await read(path.join(DIST, prefix, 'preface', 'index.html'), 'preface', []);
-		const pages = sidebar.filter((p) => existsSync(htmlFile(p.href)));
+		// The site's Contents page is left out: the PDF has its own, with page numbers.
+		const pages = sidebar.filter((p) => existsSync(htmlFile(p.href)) && keyOf(p.href) !== 'contents');
 		const keys = pages.map((p) => keyOf(p.href));
 
 		const parts = [];

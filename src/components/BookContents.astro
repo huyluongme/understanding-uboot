@@ -1,0 +1,109 @@
+---
+// The Contents page: the preface, then every chapter with its sections and their headings.
+// Built from the pages themselves, so it never has to be edited by hand. It lists what the
+// sidebar lists: published pages only, plus the drafts on the dev server.
+import { getCollection, render } from 'astro:content';
+import { chapters } from '../chapters.mjs';
+
+const vi = Astro.locals.starlightRoute.locale === 'vi';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = (id: string) => `${base}${vi ? '/vi' : ''}/${id}/`;
+
+// Pages by id without the locale. A page with no Vietnamese version yet is listed in English.
+const docs = (await getCollection('docs')).filter((e) => import.meta.env.DEV || !e.data.draft);
+const pages = new Map(docs.filter((e) => !/^vi(\/|$)/.test(e.id)).map((e) => [e.id, e]));
+if (vi) {
+	for (const e of docs) {
+		const id = e.id.replace(/^vi\//, '');
+		if (id !== e.id && pages.has(id)) pages.set(id, e);
+	}
+}
+
+const book = await Promise.all(
+	chapters
+		.filter((c) => c.published || import.meta.env.DEV)
+		.map(async (c) => {
+			const sections = [...pages]
+				.filter(([id]) => id.startsWith(`${c.dir}/`))
+				.sort(([, a], [, b]) => (a.data.sidebar.order ?? 0) - (b.data.sidebar.order ?? 0));
+			return {
+				title: pages.get(c.dir)?.data.title ?? c[vi ? 'vi' : 'en'],
+				link: pages.has(c.dir) ? href(c.dir) : undefined,
+				sections: await Promise.all(
+					sections.map(async ([id, e]) => ({
+						title: e.data.post ? `${e.data.post}. ${e.data.title}` : e.data.title,
+						link: href(id),
+						headings: (await render(e)).headings.filter((h) => h.depth === 2),
+					})),
+				),
+			};
+		}),
+);
+const preface = pages.get('preface');
+---
+
+<nav class="book-contents" aria-label={vi ? 'Mục lục' : 'Contents'}>
+	{preface && <p class="chapter"><a href={href('preface')}>{preface.data.title}</a></p>}
+	{
+		book.map((c) => (
+			<>
+				<p class="chapter">{c.link ? <a href={c.link}>{c.title}</a> : c.title}</p>
+				<ul>
+					{c.sections.map((s) => (
+						<li>
+							<a href={s.link}>{s.title}</a>
+							{s.headings.length > 0 && (
+								<ul>
+									{s.headings.map((h) => (
+										<li>
+											<a href={`${s.link}#${h.slug}`}>{h.text}</a>
+										</li>
+									))}
+								</ul>
+							)}
+						</li>
+					))}
+				</ul>
+			</>
+		))
+	}
+</nav>
+
+<style>
+	.book-contents ul {
+		list-style: none;
+		padding: 0;
+		margin: 0.5rem 0 0;
+	}
+	.book-contents li {
+		margin: 0.75rem 0 0;
+	}
+	.book-contents li ul {
+		margin: 0.125rem 0 0;
+		padding-inline-start: 1.75rem;
+	}
+	.book-contents li li {
+		margin: 0.125rem 0 0;
+		font-size: var(--sl-text-sm);
+	}
+	.book-contents .chapter {
+		margin: 2rem 0 0;
+		font-size: var(--sl-text-lg);
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+	.book-contents .chapter:first-child {
+		margin-top: 0;
+	}
+	.book-contents a {
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+	}
+	.book-contents .chapter a {
+		color: inherit;
+	}
+	.book-contents a:hover {
+		color: var(--sl-color-text-accent);
+		text-decoration: underline;
+	}
+</style>

@@ -4,7 +4,7 @@ description: Save the project state so the next session knows what to do
 
 Update the state files so a new session can continue without this conversation:
 
-1. `.claude/state/roadmap.md`: EN/VI status of every post touched in this session.
+1. `.claude/state/roadmap.md`: EN/VI status of every section touched in this session.
 2. `.claude/state/handoff.md`:
    - set "Last updated" to today's date;
    - "Where we are": two or three sentences on the current state;

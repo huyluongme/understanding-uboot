@@ -1,6 +1,6 @@
 # Handoff
 
-_Last updated: 2026-12-19 (1.6 approved, Chapter 1 complete, EN and VI. Next is the book layout, then 2.1)_
+_Last updated: 2026-12-19 (book layout finished. Next is 2.1)_
 
 **Numbering changed on 2026-12-10:** parts and posts now count from 1 (old Part 0 = Part 1, old
 post 0.1 = 1.1, old 2.6 = 3.6, …). The roadmap, all pages, CLAUDE.md and the commands use the new
@@ -9,7 +9,7 @@ numbers. Decision entries dated before 2026-12-10 below keep the old 0-based num
 ## Where we are
 
 *Understanding U-Boot* by Huy D. Luong is live at https://huyluongme.github.io/understanding-uboot/
-with the title page, the Preface, the Chapter 1 overview and
+with the title page, the Contents page, the Preface, the Chapter 1 overview and
 1.1-1.6 (EN and VI). The ten-chapter plan is in the roadmap. Every other chapter is hidden. Lab (`u-boot/` at
 v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), Vale
 (`npm run check`) and the PDF prototype (`npm run book`) are set up.
@@ -17,11 +17,9 @@ v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), V
 ## Next
 
 1. The 2026-12-19 fixes (see Decisions) are live. If the owner reports anything else on the
-   published pages, fix it before item 2.
-2. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
-   "chapter/section" wording in CLAUDE.md, the glossary and `.claude/commands/`.
-3. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
-4. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
+   published pages, fix it before anything else.
+2. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
+3. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
    (needs `gcc-arm-linux-gnueabi` and `gcc-arm-none-eabi` installed to check in the lab).
 
 ## Waiting on the owner
@@ -30,6 +28,14 @@ v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), V
 
 
 ## Decisions
+
+- 2026-12-19: **Book layout finished.** Contents page (`contents.mdx`, EN and VI) before the Preface in the
+  sidebar, with a second link on the title page. `src/components/BookContents.astro` builds it from the
+  pages (chapters, sections, `##` headings), published pages only, drafts too on the dev server. The
+  chapter list moved from `astro.config.mjs` to `src/chapters.mjs`, `published` included. The PDF skips this
+  page and keeps its own contents. CLAUDE.md has a "Section skeleton" and fixed words: chapter, section,
+  heading. `/post` and the `post:` key keep their names. Known print bug, left for P.4: the "when" figure
+  of 1.5 is cut over more than 20 pages.
 
 - 2026-12-19: **Fewer cross-references** (owner found "như Mục 1.4 đã làm" and the like too frequent).
   Recall-only references cut from 1.1-1.6, EN and VI, rule in CLAUDE.md "Style". Kept: prerequisites,

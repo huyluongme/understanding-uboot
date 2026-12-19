@@ -17,10 +17,10 @@ parts. Every section must serve that flow. Topics outside it wait in the backlog
 - **Lab:** S = sandbox, V = QEMU virt, 32-bit Arm (`qemu_arm`), O = QEMU orangepi-pc, H = real board
   (Orange Pi PC), - = reading only. The book is 32-bit Arm throughout (owner, 2026-12-13): both Arm
   targets and the real board use Armv7 cores. What changes on 64-bit Arm is one appendix page (A.5).
-- **Published:** the title page, the Preface, the Chapter 1 overview and 1.1-1.6 are on the site
+- **Published:** the title page, the Contents page, the Preface, the Chapter 1 overview and 1.1-1.6 are on the site
   (`published: true` for `intro`). Every other page is `draft: true` and shows only on the dev
   server. A section goes live (drop `draft: true`) when the owner approves it. Other chapters get
-  `published: true` when their first section is approved.
+  `published: true` in `src/chapters.mjs` when their first section is approved.
 - **File:** `src/content/docs/<chapter>/<slug>.md` (EN) and `src/content/docs/vi/<chapter>/<slug>.md` (VI)
 
 ## Chapter 1: Getting started (`intro/`)
@@ -185,7 +185,7 @@ way to publish the PDF. It is used when the book is written. Fix the print layou
 | P.1 | Prototype: cover, copyright, contents, folios, running heads, source-link footnotes, EN and VI | C | done |
 | P.2 | Figure text in print (about 6 pt on B5 now): let figures use the outer margin, or a print font size | C | todo |
 | P.3 | Bundle the fonts (Noto Serif/Sans/Sans Mono) so every machine prints the same | C | todo |
-| P.4 | Full-book pass when all chapters are written: page breaks, long code blocks, tables, appendix, exercises with `<details>` answers | C | todo |
+| P.4 | Full-book pass when all chapters are written: page breaks, long code blocks, tables, appendix, exercises with `<details>` answers. Seen 2026-12-19: the "when" figure of 1.5 is cut over more than 20 mostly blank pages | C | todo |
 | P.5 | Publish: where the PDF goes (release asset or site download) and a version/date on the copyright page | C | todo |
 
 ## Backlog (not in the first edition)

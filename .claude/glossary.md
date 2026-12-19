@@ -2,7 +2,7 @@
 
 How terms are written in the Vietnamese pages. Most U-Boot terms stay in English because that is
 what Vietnamese engineers say and search for; explain them on first use instead of translating.
-Add new terms here as posts introduce them.
+Add new terms here as sections introduce them.
 
 ## Kept in English
 
@@ -56,8 +56,8 @@ controller (DRAM controller, MMC controller; "bộ điều khiển" only to expl
 | edition | ấn bản |
 | exercises | bài tập |
 | side remark (note box) | nhận xét bên lề |
-| part (of the handbook), old wording until Chapter 1 is rewritten | phần |
-| post, old wording until Chapter 1 is rewritten | bài |
+| contents (the Contents page) | mục lục |
+| key points (box) | điểm chính |
 | storage | lưu trữ |
 | security | bảo mật |
 | signature | chữ ký |
