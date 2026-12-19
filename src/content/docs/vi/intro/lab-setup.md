@@ -23,10 +23,10 @@ Lab gồm ba target, cả ba chạy trên máy Linux của bạn. Sách gọi m�
   khác, không cần QEMU. Bộ test của U-Boot chạy trên nó, nên đây là chỗ nhanh nhất để thử
   command, environment và driver model.
 - **qemu_arm** là U-Boot cho máy `virt` của QEMU. `virt` là một board Arm 32-bit ảo do QEMU tự định
-  nghĩa, không giống board thật nào, và dùng CPU Armv7. U-Boot chạy từ flash ở reset vector, như
-  trường hợp đơn giản ở cuối Mục 1.1. Chương 3 dùng target này để đi qua quá trình boot từng bước.
+  nghĩa, không giống board thật nào, và dùng CPU Armv7. U-Boot chạy từ flash ở reset vector.
+  Chương 3 dùng target này để đi qua quá trình boot từng bước.
 - **orangepi_pc** chạy trên máy `orangepi-pc` của QEMU, máy giả lập board Orange Pi PC thật. Đây là
-  target duy nhất boot qua SPL từ thẻ SD như trong Mục 1.1, và Chương 8 dùng nó.
+  target duy nhất boot qua SPL từ thẻ SD, và Chương 8 dùng nó.
 
 Sách dùng U-Boot v2026.10, GCC (GNU Compiler Collection) 15.2 cho cả host và Arm, QEMU 10.2.1 và
 GDB 17.1, trên Ubuntu 26.04. Ngày giờ trong log của bạn sẽ khác với log trong sách, và nếu bạn
@@ -222,8 +222,8 @@ CONFIG_ENV_IS_IN_FLASH=y
   [Kconfig](uboot:board/emulation/qemu-arm/Kconfig#L3-L4) của board đặt nó bằng 0, địa chỉ đầu flash,
   nên U-Boot chạy được tại chỗ QEMU đặt nó.
 - `CUSTOM_SYS_INIT_SP_ADDR` là đỉnh của stack đầu tiên. U-Boot chạy từ flash với stack này trong
-  RAM, rồi tự copy mình lên gần đỉnh RAM và chạy tiếp từ bản copy. Đó là relocation đã nói ở Mục
-  1.1.
+  RAM, rồi tự copy mình lên gần đỉnh RAM và chạy tiếp từ bản copy. Bước này là
+  relocation.
 - `ENV_ADDR` và `ENV_IS_IN_FLASH` cho biết environment được lưu trong flash, ở `0x4000000`, đầu flash
   bank thứ hai.
 
@@ -248,8 +248,8 @@ cuối mục sẽ dùng tới `reloc off`.
 
 ## Orange Pi PC trên QEMU
 
-Trên Orange Pi PC, CPU không chạy U-Boot từ flash ở địa chỉ 0. BootROM của chip nạp SPL từ thẻ SD,
-như Mục 1.1 đã cho thấy. Vì vậy, thay vì dùng `-bios` như với `qemu_arm`, bạn tạo một file
+Trên Orange Pi PC, CPU không chạy U-Boot từ flash ở địa chỉ 0. BootROM của chip nạp SPL từ thẻ SD.
+Vì vậy, thay vì dùng `-bios` như với `qemu_arm`, bạn tạo một file
 `sd.img` làm thẻ SD, ghi U-Boot vào file đó, rồi gắn nó vào máy ảo:
 
 ```sh
@@ -305,7 +305,7 @@ Hit any key to stop autoboot: 0
 =>
 ```
 
-Đây là log đã thấy ở Mục 1.1. Bốn dòng đầu do SPL in ra: SPL khởi tạo DRAM, rồi
+Bốn dòng đầu do SPL in ra: SPL khởi tạo DRAM, rồi
 nạp U-Boot proper từ thẻ SD (`Trying to boot from MMC1`, trong đó MMC1 là tên SPL gọi thẻ SD). Từ
 banner thứ hai trở đi là U-Boot proper.
 

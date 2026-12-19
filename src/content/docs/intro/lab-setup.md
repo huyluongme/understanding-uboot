@@ -24,11 +24,10 @@ The lab has three targets, all running on your Linux PC, which this book calls t
   environment and the driver model.
 - **qemu_arm** is U-Boot for QEMU's `virt` machine. `virt` is a virtual 32-bit Arm board that QEMU
   defines itself, unlike any real board, with an Armv7 CPU. U-Boot runs from flash at the reset
-  vector, the simple case at the end of Section 1.1. Chapter 3 uses this target to follow the boot
+  vector. Chapter 3 uses this target to follow the boot
   flow.
 - **orangepi_pc** runs on QEMU's `orangepi-pc` machine, which emulates the real Orange Pi PC board.
-  It is the one target that boots through SPL from an SD card, as in Section 1.1, and Chapter 8
-  uses it.
+  It is the one target that boots through SPL from an SD card, and Chapter 8 uses it.
 
 The book uses U-Boot v2026.10, GCC (the GNU Compiler Collection) 15.2 for both the host and Arm,
 QEMU 10.2.1 and GDB 17.1, on Ubuntu 26.04. The dates in your logs will differ from the ones in the
@@ -226,8 +225,8 @@ CONFIG_ENV_IS_IN_FLASH=y
   [Kconfig](uboot:board/emulation/qemu-arm/Kconfig#L3-L4) sets it to 0, the start of flash, so
   U-Boot can run where QEMU puts it.
 - `CUSTOM_SYS_INIT_SP_ADDR` is the top of the first stack. U-Boot runs from flash with this stack
-  in RAM, then copies itself near the top of RAM and carries on from the copy. That is the
-  relocation from Section 1.1.
+  in RAM, then copies itself near the top of RAM and carries on from the copy. This step is
+  relocation.
 - `ENV_ADDR` and `ENV_IS_IN_FLASH` say the environment is kept in flash at `0x4000000`, the start
   of the second flash bank.
 
@@ -253,7 +252,7 @@ part at the end of this section uses `reloc off`.
 ## Orange Pi PC on QEMU
 
 On the Orange Pi PC the CPU does not run U-Boot from flash at address 0. The chip's BootROM loads
-SPL from an SD card, as Section 1.1 showed. So instead of `-bios`, as for `qemu_arm`, you make a
+SPL from an SD card. So instead of `-bios`, as for `qemu_arm`, you make a
 file `sd.img` to serve as the SD card, write U-Boot into it, and attach it to the virtual machine:
 
 ```sh
@@ -309,7 +308,7 @@ Hit any key to stop autoboot: 0
 =>
 ```
 
-This is the log from Section 1.1. SPL prints the first four lines: it sets up
+SPL prints the first four lines: it sets up
 the DRAM, then loads U-Boot proper from the SD card (`Trying to boot from MMC1`, where MMC1 is
 SPL's name for the SD card). Everything from the second banner on comes from U-Boot proper.
 

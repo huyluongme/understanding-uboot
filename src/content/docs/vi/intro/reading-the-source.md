@@ -19,8 +19,8 @@ dùng chúng.
 
 <figure class="figure" id="fig-top" data-fig="top"><svg viewBox="0 0 770 418" role="img" aria-label="Cấp trên cùng của cây mã nguồn"><defs><marker id="ah-top" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="10" y="10" width="240" height="190" rx="4" class="mem"/><text x="20" y="28" class="ts">mỗi board lấy một mục</text><rect x="22" y="40" width="216" height="44" rx="4" class="ub"/><text x="130" y="60" text-anchor="middle" class="t mono">arch/</text><text x="130" y="76" text-anchor="middle" class="ts">12 kiến trúc CPU</text><rect x="22" y="92" width="216" height="44" rx="4" class="ub"/><text x="130" y="112" text-anchor="middle" class="t mono">board/</text><text x="130" y="128" text-anchor="middle" class="ts">code của board hoặc họ board</text><rect x="22" y="144" width="216" height="44" rx="4" class="ub"/><text x="130" y="164" text-anchor="middle" class="t mono">configs/</text><text x="130" y="180" text-anchor="middle" class="ts">1534 defconfig</text><rect x="265" y="10" width="495" height="294" rx="4" class="mem"/><text x="275" y="28" class="ts">mọi board dùng chung</text><rect x="277" y="40" width="229" height="44" rx="4" class="ub"/><text x="391.5" y="60" text-anchor="middle" class="t mono">common/</text><text x="391.5" y="76" text-anchor="middle" class="ts">khởi động, console, autoboot</text><rect x="277" y="92" width="229" height="44" rx="4" class="ub"/><text x="391.5" y="112" text-anchor="middle" class="t mono">boot/</text><text x="391.5" y="128" text-anchor="middle" class="ts">boot OS</text><rect x="277" y="144" width="229" height="44" rx="4" class="ub"/><text x="391.5" y="164" text-anchor="middle" class="t mono">cmd/</text><text x="391.5" y="180" text-anchor="middle" class="ts">các command</text><rect x="277" y="196" width="229" height="44" rx="4" class="ub"/><text x="391.5" y="216" text-anchor="middle" class="t mono">env/</text><text x="391.5" y="232" text-anchor="middle" class="ts">environment</text><rect x="277" y="248" width="229" height="44" rx="4" class="ub"/><text x="391.5" y="268" text-anchor="middle" class="t mono">drivers/</text><text x="391.5" y="284" text-anchor="middle" class="ts">driver thiết bị</text><rect x="518" y="40" width="229" height="44" rx="4" class="ub"/><text x="632.5" y="60" text-anchor="middle" class="t mono">fs/, disk/</text><text x="632.5" y="76" text-anchor="middle" class="ts">filesystem, phân vùng</text><rect x="518" y="92" width="229" height="44" rx="4" class="ub"/><text x="632.5" y="112" text-anchor="middle" class="t mono">net/</text><text x="632.5" y="128" text-anchor="middle" class="ts">network stack</text><rect x="518" y="144" width="229" height="44" rx="4" class="ub"/><text x="632.5" y="164" text-anchor="middle" class="t mono">lib/</text><text x="632.5" y="180" text-anchor="middle" class="ts">code thư viện</text><rect x="518" y="196" width="229" height="44" rx="4" class="ub"/><text x="632.5" y="216" text-anchor="middle" class="t mono">include/</text><text x="632.5" y="232" text-anchor="middle" class="ts">file header</text><rect x="518" y="248" width="229" height="44" rx="4" class="ub"/><text x="632.5" y="268" text-anchor="middle" class="t mono">dts/</text><text x="632.5" y="284" text-anchor="middle" class="ts">build device tree, dts/upstream/</text><rect x="10" y="320" width="750" height="86" rx="4" class="note"/><text x="20" y="338" class="ts">không nằm trong u-boot.bin</text><rect x="22" y="350" width="172" height="44" rx="4" class="mem"/><text x="108" y="370" text-anchor="middle" class="t mono">doc/</text><text x="108" y="386" text-anchor="middle" class="ts">tài liệu</text><rect x="206" y="350" width="172" height="44" rx="4" class="mem"/><text x="292" y="370" text-anchor="middle" class="t mono">test/</text><text x="292" y="386" text-anchor="middle" class="ts">test</text><rect x="390" y="350" width="172" height="44" rx="4" class="mem"/><text x="476" y="370" text-anchor="middle" class="t mono">tools/</text><text x="476" y="386" text-anchor="middle" class="ts">chương trình cho host</text><rect x="574" y="350" width="172" height="44" rx="4" class="mem"/><text x="660" y="370" text-anchor="middle" class="t mono">scripts/</text><text x="660" y="386" text-anchor="middle" class="ts">script build</text></svg><figcaption><span class="fig-num">Hình 1.4-1.</span> Cấp trên cùng của cây mã nguồn.</figcaption></figure>
 
-Phần lớn cây mã nguồn là của chung, board nào cũng dùng. Code đằng sau gần như mọi thứ bạn thấy ở
-[Mục 1.3](/understanding-uboot/vi/intro/first-boot/) nằm ở đây. Các bước khởi động và phần đếm
+Phần lớn cây mã nguồn là của chung, board nào cũng dùng. Code đằng sau gần như mọi thứ bạn thấy
+trong boot log và ở prompt nằm ở đây. Các bước khởi động và phần đếm
 ngược nằm trong `common/`, `bootflow` và phần còn lại của standard boot nằm trong `boot/`, `md` và
 `printenv` nằm trong `cmd/`, còn environment nằm trong `env/`. `drivers/` có một thư mục con cho
 mỗi loại thiết bị, ví dụ `drivers/serial/` và `drivers/usb/`.
@@ -184,7 +184,7 @@ gõ thế nào, còn Mục 6.1 thêm một command mới.
 
 ### Một device
 
-`dm tree` ở Mục 1.3 liệt kê cổng serial thành một dòng:
+`dm tree` liệt kê cổng serial thành một dòng:
 
 ```
  Class     Seq    Probed  Driver                Name
@@ -227,7 +227,7 @@ Khi đọc tới mục đó, driver model tìm driver nào có cùng chuỗi tro
 ## Bản nào được build
 
 Mỗi lần tìm ở trên chỉ ra một chỗ trong code. Nhiều tên khác cho ra nhiều kết quả hơn hẳn. Dung
-lượng trong `DRAM:  1 GiB` ở Mục 1.3 đến từ board code đọc kích thước RAM, một hàm tên
+lượng trong dòng `DRAM:  1 GiB` của boot log đến từ board code đọc kích thước RAM, một hàm tên
 `dram_init()`. Rất nhiều board định nghĩa hàm này:
 
 ```
@@ -305,7 +305,7 @@ bạn khớp với code bạn build, nên đây là chỗ đầu tiên nên tra:
 - `doc/board/<vendor>/` có ghi chú cho từng board, ví dụ
   [`doc/board/emulation/qemu-arm.rst`](uboot:doc/board/emulation/qemu-arm.rst) và
   [`doc/board/allwinner/sunxi.rst`](uboot:doc/board/allwinner/sunxi.rst).
-- `doc/build/` nói về việc build, kể cả danh sách package ở Mục 1.2.
+- `doc/build/` nói về việc build, kể cả danh sách package cần cài.
 
 Khi tài liệu và code nói khác nhau, hãy tin code. Vài trang tự ghi là đã cũ, ví dụ
 [`doc/develop/memory.rst`](uboot:doc/develop/memory.rst#L6-L8). Các link trong sách này trỏ tới code

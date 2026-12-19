@@ -174,3 +174,15 @@ Facts noted for later posts (verified in this run):
     the banner (pre-console buffer). Reading 0x80000000 there does not abort in QEMU.
   - `debug-sandbox-gdb.txt` sandbox under gdb-multiarch. With `-m 512M`, reloc off is 0x5f6c6000.
   - `u-boot/build-debug` holds the LOG_DEBUG build of qemu_arm. `build-dbg` is the old arm64 one.
+
+- Section 1.6 (2026-12-19), qemu_arm, replaces the arm64 `part0-exercise*` captures.
+  - `exercises-arm-512m.txt` `-m 512M`: relocaddr 0x5f6c6000, crash at 0x60000000, same reloc pc 0x958b4.
+  - `exercises-arm-env1.txt` / `env2` / `env3`: QEXTRA="-drive if=pflash,format=raw,index=1,file=env.img" with
+    a 64 MiB file (QEMU refuses other sizes). Save bootdelay=5, boot again (OK, 5), boot after byte 143
+    was changed to 9 (bad CRC, 2). `exercises-arm-env-file.txt` is the hexdump of env.img. The CRC is zlib
+    crc32 over bytes 4 to 0x3ffff, checked: 0xe830f364.
+  - `exercises-opi-flinfo.txt` orangepi_pc: `flinfo` unknown, `help mmc`.
+  - `exercises-arm-log-lines.txt` one GDB session: announce_dram_init 0x2acc8, reload, initr_net 0x7f6f1400.
+  - `exercises-arm-mw2.txt` `mw.l 0x7ffffff0 0x12345678 8` and `md.l` after the reset (four numbers
+    written). `exercises-arm-mw-gdb.txt` the same in GDB: after setting pc/sp/lr, `info locals` in
+    do_mem_mw() prints wrong values (registers not restored), so the page uses the report's registers.

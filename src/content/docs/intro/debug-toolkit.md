@@ -51,7 +51,7 @@ Start with these parts of the report:
 - `pc` (program counter) is the address of the instruction that failed.
 - `lr` (link register) is the return address of the last function call the code made.
 - `reloc pc`, and the `lr` on the same line, are those two addresses minus `reloc off`, the distance
-  between U-Boot in flash and its copy in RAM. `bdinfo` printed it in Section 1.2.
+  between U-Boot in flash and its copy in RAM. `bdinfo` prints it.
 - `r0` to `r10` are the numbers the CPU was working with. The bad address is often one of them. Here
   it is in `r8`.
 
@@ -164,7 +164,7 @@ arguments are cut here):
 ```
 
 Read it from the bottom up. `board_init_r()` started `main_loop()`, the command line, which ran
-`do_mem_md()`, the function behind `md` that Section 1.4 found. `do_mem_md()` called `print_buffer()`,
+`do_mem_md()`, the function behind `md`. `do_mem_md()` called `print_buffer()`,
 and `print_buffer()` called `hexdump_line()`, where U-Boot crashed.
 
 It crashed because the pointer `data` on line 187 held `0x80000000`, where there is no RAM. What is left
@@ -280,7 +280,7 @@ CONFIG_DEBUG_UART=y
 CONFIG_DEBUG_UART_PL011=y
 ```
 
-`0x9000000` is the address in `pl011@9000000`, the serial port that `dm tree` listed in Section 1.3.
+`0x9000000` is the address in `pl011@9000000`, the name of the serial port in `dm tree`.
 The Orange Pi PC's build leaves the debug UART off. There, early text waits in a buffer in RAM
 (`CONFIG_PRE_CONSOLE_BUFFER`) until the serial driver starts, and it is lost if U-Boot crashes first.
 The comment at the top of [`debug_uart.h`](uboot:include/debug_uart.h#L11-L33) lists the settings that

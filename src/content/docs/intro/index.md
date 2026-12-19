@@ -13,7 +13,7 @@ in that sequence, then sets up a lab that runs U-Boot on your own PC, with no bo
 Every section after that uses the lab. You boot U-Boot and read its log, find the code behind what
 you saw, and stop U-Boot in a debugger when something goes wrong.
 
-Read the sections in order. The exercises in Section 1.6 use all of them.
+Read the sections in order. The exercises in [Section 1.6](/understanding-uboot/intro/exercises/) use all of them.
 
 ## What you can do after this chapter
 

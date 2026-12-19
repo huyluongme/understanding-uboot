@@ -1,0 +1,53 @@
+Reading symbols from build-qemu_arm/u-boot...
+(gdb) set pagination off
+(gdb) set style enabled off
+(gdb) set width 0
+(gdb) target remote :1302
+Remote debugging using :1302
+0x7f70ec48 in ?? ()
+(gdb) symbol-file
+Discard symbol table from `/home/huyluongme/Desktop/DATA/GitHub/understanding-uboot/u-boot/build-qemu_arm/u-boot'? (y or n) y
+No symbol file now.
+(gdb) add-symbol-file build-qemu_arm/u-boot -o 0x7f6c6000
+add symbol table from file "build-qemu_arm/u-boot" with all sections offset by 0x7f6c6000
+(y or n) y
+Reading symbols from build-qemu_arm/u-boot...
+(gdb) break bad_mode
+Breakpoint 1 at 0x7f6c8418: file ../arch/arm/lib/interrupts.c, line 55.
+(gdb) continue
+Continuing.
+
+Breakpoint 1, bad_mode () at ../arch/arm/lib/interrupts.c:55
+55		panic ("Resetting CPU ...\n");
+(gdb) set $pc = 0x7f6e22c4
+(gdb) set $sp = 0x7e564e98
+(gdb) set $lr = 0x7f75fa74
+(gdb) bt 3
+#0  do_mem_mw (cmdtp=<optimized out>, flag=<optimized out>, argc=4, argv=0x7e6b9c58) at ../cmd/mem.c:169
+#1  do_mem_mw (cmdtp=<optimized out>, flag=<optimized out>, argc=4, argv=0x7e6b9c58) at ../cmd/mem.c:129
+#2  0x7f6fa5a4 in cmd_call (cmdtp=0x7f7de3a0 <_u_boot_list_2_cmd_2_mw>, flag=0, argc=4, argv=0x7e6b9c58, repeatable=0x7e564eb4) at ../common/command.c:586
+(More stack frames follow...)
+(gdb) info locals
+writeval = 305419896
+addr = 2119585360
+count = 10
+size = 2119585412
+buf = 0x7e6a7eb8
+start = 0x7e564e50
+bytes = <optimized out>
+(gdb) print buf
+$1 = (void *) 0x7e6a7eb8
+(gdb) print start
+$2 = (void *) 0x7e564e50
+(gdb) print count
+$3 = 10
+(gdb) print/x addr
+$4 = 0x7e564e50
+(gdb) print argv[1]
+$5 = 0x7e6b9c38 "0x7ffffff0"
+(gdb) print argv[3]
+$6 = 0x7e6b9c70 "8"
+(gdb) x/5wx 0x7fffffec
+0x7fffffec:	0x00000000	0x12345678	0x12345678	0x12345678
+0x7ffffffc:	0x12345678
+(gdb) 

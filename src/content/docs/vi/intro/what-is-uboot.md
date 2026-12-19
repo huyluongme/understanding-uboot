@@ -146,8 +146,7 @@ DRAM controller giữ hai phần trong dải địa chỉ: các thanh ghi của 
    DDR3, ở byte `0x02000000`.
 
 Cả hai đều là lệnh ghi bình thường. Chỉ có địa chỉ quyết định giá trị trở thành một cài đặt hay là
-dữ liệu trong RAM. Board này có 1 GiB DRAM, nên chỉ `0x40000000`-`0x7fffffff` là có RAM phía sau. Ở
-[Mục 1.3](/understanding-uboot/vi/intro/first-boot/) bạn sẽ tự tay làm một lần ghi giống lần thứ hai.
+dữ liệu trong RAM. Board này có 1 GiB DRAM, nên chỉ `0x40000000`-`0x7fffffff` là có RAM phía sau.
 
 ## Lúc cấp nguồn
 

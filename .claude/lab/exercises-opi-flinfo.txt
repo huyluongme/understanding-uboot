@@ -1,0 +1,78 @@
+
+U-Boot SPL 2026.10 (Dec 13 2026 - 21:38:50 +0700)
+DRAM: 1024 MiB
+Failed to set core voltage! Can't set CPU frequency
+Trying to boot from MMC1
+
+
+U-Boot 2026.10 (Dec 13 2026 - 21:38:50 +0700) Allwinner Technology
+
+CPU:   Allwinner H3 (SUN8I 0000)
+Model: Xunlong Orange Pi PC
+DRAM:  1 GiB
+Core:  72 devices, 21 uclasses, devicetree: separate
+WDT:   Not starting watchdog@1c20ca0
+MMC:   mmc@1c0f000: 0
+Loading Environment from FAT...Unable to use mmc 0:0...
+Warning: HDMI PHY init timeout!
+Warning: HDMI PHY init timeout!
+Warning: HDMI PHY init timeout!
+Warning: HDMI PHY init timeout!
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+Net:   eth0: ethernet@1c30000
+[?25h
+starting USB...
+USB EHCI 1.00
+USB OHCI 1.0
+USB EHCI 1.00
+USB OHCI 1.0
+USB EHCI 1.00
+USB OHCI 1.0
+USB EHCI 1.00
+USB OHCI 1.0
+Bus usb@1c1a000: 1 USB Device(s) found
+Bus usb@1c1a400: 1 USB Device(s) found
+Bus usb@1c1b000: 1 USB Device(s) found
+Bus usb@1c1b400: 1 USB Device(s) found
+Bus usb@1c1c000: 1 USB Device(s) found
+Bus usb@1c1c400: 1 USB Device(s) found
+Bus usb@1c1d000: 1 USB Device(s) found
+Bus usb@1c1d400: 1 USB Device(s) found
+       scanning usb for storage devices... 0 Storage Device(s) found
+[2KHit any key to stop autoboot: 2[2KHit any key to stop autoboot: 0
+=> flinfo
+Unknown command 'flinfo' - try 'help'
+=> help mmc
+mmc - MMC sub system
+
+Usage:
+mmc info - display info of the current MMC device
+mmc read addr blk# cnt
+mmc write addr blk# cnt
+mmc erase blk# cnt
+mmc erase partname
+mmc rescan
+mmc dev [dev] [part] - show or set current mmc device [partition]
+mmc part - lists available partition on current mmc device
+mmc list - lists available devices
+mmc wp [PART] - power on write protect boot partitions
+  arguments:
+   PART - [0|1]
+       : 0 - first boot partition, 1 - second boot partition
+         if not assigned, write protect all boot partitions
+mmc hwpartition <USER> <GP> <MODE> - does hardware partitioning
+  arguments (sizes in 512-byte blocks):
+   USER - <user> <enh> <start> <cnt> <wrrel> <{on|off}>
+	: sets user data area attributes
+   GP - <{gp1|gp2|gp3|gp4}> <cnt> <enh> <wrrel> <{on|off}>
+	: general purpose partition
+   MODE - <{check|set|complete}>
+	: mode, complete set partitioning completed
+  WARNING: Partitioning is a write-once setting once it is set to complete.
+  Power cycling is required to initialize partitions after set to complete.
+mmc setdsr <value> - set DSR register value
+
+=> QEMU: Terminated
+

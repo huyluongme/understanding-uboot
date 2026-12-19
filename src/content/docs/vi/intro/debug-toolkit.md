@@ -50,7 +50,7 @@ Hãy bắt đầu từ các phần sau của báo cáo:
 - `pc` (program counter) là địa chỉ của lệnh gây lỗi.
 - `lr` (link register) là địa chỉ trả về của lần gọi hàm gần nhất.
 - `reloc pc` và `lr` trên cùng dòng là hai địa chỉ trên trừ đi `reloc off`, khoảng cách giữa U-Boot
-  trong flash và bản copy trong RAM. `bdinfo` đã in số này ở Mục 1.2.
+  trong flash và bản copy trong RAM. Lệnh `bdinfo` in ra số này.
 - `r0` tới `r10` là các số mà CPU đang dùng. Địa chỉ sai nhiều khi nằm ngay trong một thanh ghi
   này, ở đây là `r8`.
 
@@ -161,7 +161,7 @@ dòng `pc :` và dòng `sp :`. Khi đó `bt` bắt đầu từ đoạn code đã
 ```
 
 Đọc từ dưới lên. `board_init_r()` gọi `main_loop()`, hàm chạy dòng lệnh. Từ đó U-Boot gọi tới
-`do_mem_md()`, hàm đằng sau `md` mà Mục 1.4 đã tìm ra. `do_mem_md()` gọi `print_buffer()`, và
+`do_mem_md()`, hàm đằng sau `md`. `do_mem_md()` gọi `print_buffer()`, và
 `print_buffer()` gọi `hexdump_line()`, nơi U-Boot crash.
 
 U-Boot crash vì con trỏ `data` ở dòng 187 chứa `0x80000000`, địa chỉ không có RAM. Giờ cần tìm xem số
@@ -276,7 +276,7 @@ CONFIG_DEBUG_UART=y
 CONFIG_DEBUG_UART_PL011=y
 ```
 
-`0x9000000` là địa chỉ trong `pl011@9000000`, cổng serial mà `dm tree` liệt kê ở Mục 1.3. Bản build của
+`0x9000000` là địa chỉ trong `pl011@9000000`, tên của cổng serial trong `dm tree`. Bản build của
 Orange Pi PC không bật debug UART. Ở đó, chữ in sớm nằm chờ trong một buffer ở RAM
 (`CONFIG_PRE_CONSOLE_BUFFER`) cho tới khi driver serial chạy, và sẽ mất nếu U-Boot crash trước lúc đó.
 Phần comment ở đầu [`debug_uart.h`](uboot:include/debug_uart.h#L11-L33) liệt kê các setting để bật debug

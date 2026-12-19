@@ -145,8 +145,7 @@ The DRAM controller owns two parts of the address range: its registers from `0x0
    stores the value in the DDR3 chips, at byte `0x02000000`.
 
 Both are ordinary writes. Only the address decides whether the value becomes a setting or data in
-the RAM. This board has 1 GiB of DRAM, so only `0x40000000`-`0x7fffffff` has RAM behind it. In
-[Section 1.3](/understanding-uboot/intro/first-boot/) you make a write like the second one by hand.
+the RAM. This board has 1 GiB of DRAM, so only `0x40000000`-`0x7fffffff` has RAM behind it.
 
 ## At power-on
 

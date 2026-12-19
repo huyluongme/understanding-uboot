@@ -19,8 +19,8 @@ builds from [Section 1.2](/understanding-uboot/intro/lab-setup/), and every comm
 
 <figure class="figure" id="fig-top" data-fig="top"><svg viewBox="0 0 770 418" role="img" aria-label="The top level of the source tree"><defs><marker id="ah-top" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="10" y="10" width="240" height="190" rx="4" class="mem"/><text x="20" y="28" class="ts">one of each is picked for a board</text><rect x="22" y="40" width="216" height="44" rx="4" class="ub"/><text x="130" y="60" text-anchor="middle" class="t mono">arch/</text><text x="130" y="76" text-anchor="middle" class="ts">12 CPU architectures</text><rect x="22" y="92" width="216" height="44" rx="4" class="ub"/><text x="130" y="112" text-anchor="middle" class="t mono">board/</text><text x="130" y="128" text-anchor="middle" class="ts">code for a board or family</text><rect x="22" y="144" width="216" height="44" rx="4" class="ub"/><text x="130" y="164" text-anchor="middle" class="t mono">configs/</text><text x="130" y="180" text-anchor="middle" class="ts">1534 defconfigs</text><rect x="265" y="10" width="495" height="294" rx="4" class="mem"/><text x="275" y="28" class="ts">shared by every board</text><rect x="277" y="40" width="229" height="44" rx="4" class="ub"/><text x="391.5" y="60" text-anchor="middle" class="t mono">common/</text><text x="391.5" y="76" text-anchor="middle" class="ts">start-up, console, autoboot</text><rect x="277" y="92" width="229" height="44" rx="4" class="ub"/><text x="391.5" y="112" text-anchor="middle" class="t mono">boot/</text><text x="391.5" y="128" text-anchor="middle" class="ts">booting an OS</text><rect x="277" y="144" width="229" height="44" rx="4" class="ub"/><text x="391.5" y="164" text-anchor="middle" class="t mono">cmd/</text><text x="391.5" y="180" text-anchor="middle" class="ts">the commands</text><rect x="277" y="196" width="229" height="44" rx="4" class="ub"/><text x="391.5" y="216" text-anchor="middle" class="t mono">env/</text><text x="391.5" y="232" text-anchor="middle" class="ts">the environment</text><rect x="277" y="248" width="229" height="44" rx="4" class="ub"/><text x="391.5" y="268" text-anchor="middle" class="t mono">drivers/</text><text x="391.5" y="284" text-anchor="middle" class="ts">device drivers</text><rect x="518" y="40" width="229" height="44" rx="4" class="ub"/><text x="632.5" y="60" text-anchor="middle" class="t mono">fs/, disk/</text><text x="632.5" y="76" text-anchor="middle" class="ts">filesystems, partitions</text><rect x="518" y="92" width="229" height="44" rx="4" class="ub"/><text x="632.5" y="112" text-anchor="middle" class="t mono">net/</text><text x="632.5" y="128" text-anchor="middle" class="ts">the network stack</text><rect x="518" y="144" width="229" height="44" rx="4" class="ub"/><text x="632.5" y="164" text-anchor="middle" class="t mono">lib/</text><text x="632.5" y="180" text-anchor="middle" class="ts">library code</text><rect x="518" y="196" width="229" height="44" rx="4" class="ub"/><text x="632.5" y="216" text-anchor="middle" class="t mono">include/</text><text x="632.5" y="232" text-anchor="middle" class="ts">header files</text><rect x="518" y="248" width="229" height="44" rx="4" class="ub"/><text x="632.5" y="268" text-anchor="middle" class="t mono">dts/</text><text x="632.5" y="284" text-anchor="middle" class="ts">device tree build, dts/upstream/</text><rect x="10" y="320" width="750" height="86" rx="4" class="note"/><text x="20" y="338" class="ts">not part of u-boot.bin</text><rect x="22" y="350" width="172" height="44" rx="4" class="mem"/><text x="108" y="370" text-anchor="middle" class="t mono">doc/</text><text x="108" y="386" text-anchor="middle" class="ts">documentation</text><rect x="206" y="350" width="172" height="44" rx="4" class="mem"/><text x="292" y="370" text-anchor="middle" class="t mono">test/</text><text x="292" y="386" text-anchor="middle" class="ts">tests</text><rect x="390" y="350" width="172" height="44" rx="4" class="mem"/><text x="476" y="370" text-anchor="middle" class="t mono">tools/</text><text x="476" y="386" text-anchor="middle" class="ts">host programs</text><rect x="574" y="350" width="172" height="44" rx="4" class="mem"/><text x="660" y="370" text-anchor="middle" class="t mono">scripts/</text><text x="660" y="386" text-anchor="middle" class="ts">build scripts</text></svg><figcaption><span class="fig-num">Figure 1.4-1.</span> The top level of the source tree.</figcaption></figure>
 
-Most of the tree is shared by every board. The code behind almost everything you saw in
-[Section 1.3](/understanding-uboot/intro/first-boot/) lives there. The start-up steps and the
+Most of the tree is shared by every board. The code behind almost everything in
+the boot log and at the prompt lives there. The start-up steps and the
 countdown are in `common/`, `bootflow` and the rest of standard boot are in `boot/`, `md` and
 `printenv` are in `cmd/`, and the environment is in `env/`. `drivers/` has one subdirectory for
 each kind of device, such as `drivers/serial/` and `drivers/usb/`.
@@ -187,7 +187,7 @@ typed, and Section 6.1 adds a new one.
 
 ### A device
 
-`dm tree` in Section 1.3 listed the serial port as one row:
+`dm tree` lists the serial port as one row:
 
 ```
  Class     Seq    Probed  Driver                Name
@@ -229,8 +229,8 @@ same string and finds `serial_pl01x`. Chapter 4 covers device trees and this mat
 
 ## Which copy is yours
 
-Each search above found one place in the code. Many names are found far more often. The size in `DRAM:  1 GiB`
-in Section 1.3 came from the board code that reads the RAM size, a function called `dram_init()`.
+Each search above found one place in the code. Many names are found far more often. The size in the line `DRAM:  1 GiB`
+of the boot log comes from the board code that reads the RAM size, a function called `dram_init()`.
 Many boards define one:
 
 ```
@@ -309,7 +309,7 @@ matches the code you build, which makes it the first place to look:
 - `doc/board/<vendor>/` has notes for single boards, such as
   [`doc/board/emulation/qemu-arm.rst`](uboot:doc/board/emulation/qemu-arm.rst) and
   [`doc/board/allwinner/sunxi.rst`](uboot:doc/board/allwinner/sunxi.rst).
-- `doc/build/` covers building, including the package list from Section 1.2.
+- `doc/build/` covers building, including the list of packages to install.
 
 When the documentation and the code disagree, the code is right. A few pages say they are out of
 date, such as [`doc/develop/memory.rst`](uboot:doc/develop/memory.rst#L6-L8). The links in this

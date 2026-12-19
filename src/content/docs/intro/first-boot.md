@@ -13,7 +13,7 @@ tries, then uses the prompt to look at the environment, the devices and the memo
 
 ## The boot log
 
-Start `qemu_arm` from the `u-boot/` directory as in Section 1.2, and press a key during the
+Start `qemu_arm` from the `u-boot/` directory and press a key during the
 countdown:
 
 ```sh
@@ -51,7 +51,7 @@ QEMU puts a device tree at the start of RAM, and the
 [board code](uboot:board/emulation/qemu-arm/qemu-arm.c#L120-L153) reads the size from it. The size
 is 1 GiB because the QEMU command has `-m 1G`.
 
-U-Boot then copies itself near the top of RAM, the relocation from Section 1.1. That step prints
+U-Boot then copies itself near the top of RAM, the step called relocation. It prints
 nothing, and every later line comes from the copy in RAM. Section 3.6 explains how the copy works.
 
 `using memory ... for malloc()` gives the range of the heap, the memory U-Boot hands out as it
@@ -67,11 +67,11 @@ its device tree is built along with U-Boot. Chapter 4 covers both.
 
 `Flash: 64 MiB` is the NOR flash: two banks of 32 MiB. Bank 1 at `0x00000000` holds `u-boot.bin`,
 and bank 2 at `0x04000000` is kept for the environment. The environment is the set of variables that
-holds U-Boot's settings, which you met in Section 1.1. The next few lines of the log name some of
+holds U-Boot's settings. The next few lines of the log name some of
 these variables, and [The environment](#the-environment) below shows how to read and change them at
 the prompt.
 
-The `bad CRC` line is about the environment, and Section 1.2 explained why the CRC does not match.
+The `bad CRC` line means that bank 2 holds no saved environment yet, so U-Boot uses the default one.
 One thing differs from the log in Section 1.2: your screen shows only the warning, without `Loading
 Environment from Flash...` in front of it. U-Boot prints that text first, moves the cursor back to
 the start of the line, then prints the warning over it. A log saved to a file has nothing written
@@ -260,7 +260,7 @@ Hit any key to stop autoboot: 5
 
 The warning is gone, and the countdown starts at 5. `reset` restarts U-Boot inside the same QEMU,
 so the flash keeps what `saveenv` wrote. When QEMU exits, the flash contents are lost, and the
-next start shows `bad CRC` again. The 1.2 command gives flash bank 2 no file to keep its contents
+next start shows `bad CRC` again. The QEMU command gives flash bank 2 no file to keep its contents
 in.
 
 ## The devices
@@ -318,16 +318,15 @@ There is no `usbkbd` and no `vidconsole`, so input, output and errors all go thr
 
 ## Memory
 
-[Figure 1.3-4](#fig-map) shows the address range of the `virt` machine, laid out like the Allwinner H3
-map in [Section 1.1](/understanding-uboot/intro/what-is-uboot/#fig-addrmap).
+[Figure 1.3-4](#fig-map) shows the address range of the `virt` machine.
 
 <figure class="figure" id="fig-map" data-fig="map"><svg viewBox="0 0 770 476" role="img" aria-label="The address range of the virt machine"><defs><marker id="ah-map" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="250" y="10" width="270" height="206" rx="4" class="memry"/><text x="260" y="28" class="ts">RAM, 1 GiB</text><rect x="262" y="32" width="246" height="26" rx="4" class="ub"/><text x="385" y="50" text-anchor="middle" class="ts">U-Boot (the copy)</text><rect x="262" y="60" width="246" height="26" rx="4" class="ub"/><text x="385" y="78" text-anchor="middle" class="ts">heap</text><rect x="262" y="88" width="246" height="84" rx="4" class="mem"/><text x="385" y="135" text-anchor="middle" class="ts">free RAM</text><rect x="262" y="176" width="246" height="30" rx="4" class="mem"/><text x="385" y="196" text-anchor="middle" class="ts">device tree from QEMU</text><text x="530" y="18" class="ts mono">0x7fffffff</text><text x="530" y="58" class="ts mono">0x7f6c6000</text><text x="530" y="86" class="ts mono">0x7e686000</text><text x="530" y="142" class="ts mono">0x42000000</text><text x="530" y="214" class="ts mono">0x40000000</text><path d="M262,138 L508,138" class="ln dash"/><text x="385" y="234" text-anchor="middle" class="ts">⋮</text><rect x="250" y="242" width="270" height="142" rx="4" class="ctrl"/><text x="260" y="260" class="ts">device registers</text><rect x="262" y="266" width="246" height="21" rx="4" class="mem"/><text x="385" y="281.5" text-anchor="middle" class="ts">PCIe</text><text x="530" y="287" class="ts mono">0x10000000</text><rect x="262" y="289" width="246" height="21" rx="4" class="mem"/><text x="385" y="304.5" text-anchor="middle" class="ts">virtio</text><text x="530" y="310" class="ts mono">0x0a000000</text><rect x="262" y="312" width="246" height="21" rx="4" class="mem"/><text x="385" y="327.5" text-anchor="middle" class="ts">fw-cfg</text><text x="530" y="333" class="ts mono">0x09020000</text><rect x="262" y="335" width="246" height="21" rx="4" class="mem"/><text x="385" y="350.5" text-anchor="middle" class="ts">RTC (pl031)</text><text x="530" y="356" class="ts mono">0x09010000</text><rect x="262" y="358" width="246" height="21" rx="4" class="mem"/><text x="385" y="373.5" text-anchor="middle" class="ts">UART (pl011)</text><text x="530" y="379" class="ts mono">0x09000000</text><text x="385" y="400" text-anchor="middle" class="ts">⋮</text><rect x="250" y="406" width="270" height="32" rx="4" class="memry"/><text x="385" y="427" text-anchor="middle" class="ts">flash bank 2: environment</text><text x="530" y="438" class="ts mono">0x04000000</text><rect x="250" y="440" width="270" height="32" rx="4" class="memry"/><text x="385" y="461" text-anchor="middle" class="ts">flash bank 1: u-boot.bin</text><text x="530" y="472" class="ts mono">0x00000000</text><text x="10" y="134" class="t mono">mw.l 0x42000000</text><text x="10" y="152" class="ts">the value stays</text><path d="M150,138 L260,138" class="ln" marker-end="url(#ah-map)"/><text x="10" y="452" class="t mono">mw.l 0</text><text x="10" y="470" class="ts">nothing changes</text><path d="M80,456 L248,456" class="ln" marker-end="url(#ah-map)"/></svg><figcaption><span class="fig-num">Figure 1.3-4.</span> The address range of the virt machine.</figcaption></figure>
 
 `md` (memory display) reads memory and `mw` (memory write) writes it. The suffix sets the width:
 `.b` for bytes, `.w` for 16 bits, `.l` for 32 bits.
 
-Try RAM first. The `mw.l` command below writes the number `0x12345678` to address `0x42000000`, the
-same write as in Figure 1.1-4 in Section 1.1. Then read it back twice, first as a 32-bit number and
+Try RAM first. The `mw.l` command below writes the number `0x12345678` to address `0x42000000`.
+Then read it back twice, first as a 32-bit number and
 then as four bytes:
 
 ```
@@ -391,8 +390,7 @@ with it.
 
 ## On a real board
 
-The Orange Pi PC from Section 1.2 runs the same U-Boot code with its own configuration. Here is its
-log from that section again, trimmed:
+The Orange Pi PC runs the same U-Boot code with its own configuration. Here is its log, trimmed:
 
 ```
 U-Boot SPL 2026.10 (Dec 13 2026 - 21:38:50 +0700)
@@ -426,9 +424,8 @@ Hit any key to stop autoboot: 0
 ```
 
 Most of it you can read already. The banner, `DRAM:`, `Core:`, the console lines, `Net:` and the
-countdown mean what they mean on `qemu_arm`. The first four lines come from SPL, as Section 1.1
-showed, and Section 1.2 explained the lines that appear only because QEMU lacks some of the board's
-hardware. That leaves a few lines that `qemu_arm` does not print:
+countdown mean what they mean on `qemu_arm`. The first four lines come from SPL. A few
+lines appear only because QEMU lacks some of the board's hardware, and Section 1.2 explains them. That leaves a few lines that `qemu_arm` does not print:
 
 - The banner ends with ` Allwinner Technology`, a text that the configuration of Allwinner boards
   adds to it ([`Kconfig`](uboot:arch/arm/mach-sunxi/Kconfig#L3-L4)).
@@ -440,7 +437,7 @@ hardware. That leaves a few lines that `qemu_arm` does not print:
   finds it but does not start it, which is the default on Allwinner boards
   ([`Kconfig`](uboot:drivers/watchdog/Kconfig#L14-L18)).
 - `MMC:` lists the SD card controller, named after the address of its registers, with its number,
-  0. Commands such as `mmc info` from Section 1.1 use that number.
+  0. Commands such as `mmc info` use that number.
 - `Loading Environment from FAT...` means the environment lives in a file on the SD card instead
   of in flash, and `starting USB...` is the `preboot` variable at work. The board's `.config`
   shows both:

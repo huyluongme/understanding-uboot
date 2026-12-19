@@ -13,7 +13,7 @@ trong quá trình đó, rồi dựng một lab chạy U-Boot trên máy tính c�
 Từ đó trở đi, mục nào cũng dùng lab. Bạn boot U-Boot và đọc log của nó, tìm đoạn code đứng sau những
 gì vừa thấy, và dừng U-Boot trong debugger khi có gì đó hỏng.
 
-Hãy đọc các mục theo thứ tự. Bài tập ở Mục 1.6 dùng tới tất cả các mục trước.
+Hãy đọc các mục theo thứ tự. Bài tập ở [Mục 1.6](/understanding-uboot/vi/intro/exercises/) dùng tới tất cả các mục trước.
 
 ## Sau chương này bạn làm được gì
 

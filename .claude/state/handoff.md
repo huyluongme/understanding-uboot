@@ -1,6 +1,6 @@
 # Handoff
 
-_Last updated: 2026-12-19 (1.5 approved and published, EN and VI. Next is 1.6)_
+_Last updated: 2026-12-19 (1.6 approved, Chapter 1 complete, EN and VI. Next is the book layout, then 2.1)_
 
 **Numbering changed on 2026-12-10:** parts and posts now count from 1 (old Part 0 = Part 1, old
 post 0.1 = 1.1, old 2.6 = 3.6, …). The roadmap, all pages, CLAUDE.md and the commands use the new
@@ -9,8 +9,8 @@ numbers. Decision entries dated before 2026-12-10 below keep the old 0-based num
 ## Where we are
 
 *Understanding U-Boot* by Huy D. Luong is live at https://huyluongme.github.io/understanding-uboot/
-(once this session's work is pushed) with the title page, the Preface, the Chapter 1 overview, 1.1
-1.2, 1.3, 1.4 and 1.5 (EN and VI). The ten-chapter plan is in the roadmap. 1.6 is still `draft: true` in the older style, every other chapter is hidden. Lab (`u-boot/` at
+with the title page, the Preface, the Chapter 1 overview and
+1.1-1.6 (EN and VI), once the 1.6 commit is pushed. The ten-chapter plan is in the roadmap. Every other chapter is hidden. Lab (`u-boot/` at
 v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), Vale
 (`npm run check`) and the PDF prototype (`npm run book`) are set up.
 
@@ -18,20 +18,35 @@ v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), V
 
 1. The 2026-12-19 fixes (see Decisions) are live. If the owner reports anything else on the
    published pages, fix it before item 2.
-2. [B] 1.6 Exercises, rewritten on qemu_arm: the old page refers to the arm64 report (`esr`).
-   Then the Chapter 1 index if anything changed.
-3. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
+2. [C] Book-layout leftovers: a Contents page, a fixed section skeleton in CLAUDE.md and `/post`,
    "chapter/section" wording in CLAUDE.md, the glossary and `.claude/commands/`.
-4. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
-5. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
+3. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
+4. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
    (needs `gcc-arm-linux-gnueabi` and `gcc-arm-none-eabi` installed to check in the lab).
 
 ## Waiting on the owner
 
-- Optional: a look at the 2026-12-19 fixes on the site (1.3 "Memory", 1.4 editor part).
+- Nothing.
 
 
 ## Decisions
+
+- 2026-12-19: **Fewer cross-references** (owner found "như Mục 1.4 đã làm" and the like too frequent).
+  Recall-only references cut from 1.1-1.6, EN and VI, rule in CLAUDE.md "Style". Kept: prerequisites,
+  forward pointers, steps or numbers to look up. In 1.3 the `bad CRC` line is now explained on the spot.
+
+- 2026-12-19: **1.6 rewritten** on `qemu_arm`, EN and VI, approved by the owner, Vale clean. Five
+  exercises: half the RAM (`-m 512M`, predict relocaddr and the crash address, 1.2/1.5), keeping the
+  environment (`-drive if=pflash,index=1`, find the CRC in env.img, edit a byte, 1.2/1.3), a command the
+  other board lacks (`flinfo`, 1.4), two lines of the log (`DRAM:` in flash, `Net:` in RAM, one GDB
+  session, 1.3-1.5), a write past the end of RAM (`mw.l 0x7ffffff0 0x12345678 8`, 1.5). The old
+  `gd->flags` question was dropped (`gd` is not introduced in Chapter 1). The owner said the 2026-12-19
+  fixes to 1.3 and 1.4 are fine.
+  Owner's first review, applied EN+VI: answers are numbered like the questions (rule in CLAUDE.md), "the
+  first address after the RAM" is now "outside the RAM" with the last RAM address given, 1.6.2 explains
+  how `saveenv` packs the variables and the CRC with a 16-byte example (Figure 1.6-1,
+  `.claude/figures/exercises.py`, bytes from `mkenvimage`, not shown on the page to keep it short), 1.6.3 is rewritten around one question, why the Orange Pi PC has
+  no `flinfo` (`mmc` dropped, and the answer tells "is not set" from no line at all in `.config`), and 1.6.5 asks which register holds the bad address.
 
 - 2026-12-19: **1.5 rewritten** on `qemu_arm` (was qemu_arm64), EN and VI, approved by the owner, about 1,800
   words (EN), Vale clean. Story: crash at the prompt (`md.l 0x80000000 1`, just past the RAM) -> report ->

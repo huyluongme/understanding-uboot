@@ -166,6 +166,10 @@ and are never explained to the reader.
   `:::tip[Key points]` (VI `:::tip[Điểm chính]`) box of three to five lines. Differences between
   QEMU and real hardware, and other side remarks, go in `:::note[...]` boxes.
 - Keep the post focused on one idea; link to other posts instead of repeating them.
+- Refer to another section only when the reader needs to go there: something this section requires, a
+  concept a later section explains, or steps and numbers to look up. Do not say where something was met
+  before ("as Section 1.1 showed", "mà Mục 1.4 đã tìm ra"): drop it, or restate the fact in a few words.
+  Test: if the sentence loses nothing without the reference, cut it (owner, 2026-12-19).
 - Spell out an abbreviation the first time the handbook uses it, in brackets:
   "SPL (Secondary Program Loader)", "MMU (memory management unit)". Do the same in the Vietnamese
   page. Everyday ones (USB, CPU, RAM) can stay as they are.
@@ -240,7 +244,10 @@ meet something the handbook has not introduced yet.
   of the path through the sections (dropped 2026-12-13: the sidebar and the opening paragraphs
   already give the order). Add one only if the path branches.
 - Each part ends with an `exercises.md` post (the last post number of the part, e.g. 1.6): a few
-  tasks on the lab that use several posts, each answer from a real run inside `<details>`.
+  tasks on the lab that use several posts, each answer from a real run inside `<details>`. An
+  exercise says what the reader is trying to find out, then asks numbered questions, and each number is
+  a real question (hints go outside the list). The answer follows the same numbers ("**1.** ...") and
+  starts with the answer itself. See `intro/exercises.md` (owner, 2026-12-19).
 - A post written ahead of order gets `draft: true` (dev server only) until its part is reached.
 
 ### Two languages

@@ -1,0 +1,51 @@
+
+
+U-Boot 2026.10 (Dec 13 2026 - 21:38:29 +0700)
+
+DRAM:  1 GiB
+using memory 0x7e686000-0x7f6c6000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...*** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+[?25h
+[2KHit any key to stop autoboot: 2[2KHit any key to stop autoboot: 0
+=> mw.l 0x7ffffff0 0x12345678 8
+data abort
+pc : [<7f6e22c4>]	   lr : [<7f75fa74>]
+reloc pc : [<0001c2c4>]	   lr : [<00099a74>]
+sp : 7e564e98  ip : 00000098	 fp : 7f6fa448
+r10: 00000004  r9 : 7e685e80	 r8 : 00000004
+r7 : 7e6b9c58  r6 : 12345678	 r5 : 00000004  r4 : 7ffffff0
+r3 : 80000000  r2 : 00000010	 r1 : 00000000  r0 : 00000003
+Flags: nZCv  IRQs off  FIQs off  Mode SVC_32
+Code: e3500000 08bd81f0 e3550004 e2400001 (05836000) 
+Resetting CPU ...
+
+resetting ...
+
+
+U-Boot 2026.10 (Dec 13 2026 - 21:38:29 +0700)
+
+DRAM:  1 GiB
+using memory 0x7e686000-0x7f6c6000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...*** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+[?25h
+[2KHit any key to stop autoboot: 2[2KHit any key to stop autoboot: 0
+=> md.l 0x7ffffff0 4
+7ffffff0: 12345678 12345678 12345678 12345678  xV4.xV4.xV4.xV4.
+=> QEMU: Terminated
+

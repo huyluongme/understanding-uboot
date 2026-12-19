@@ -1,0 +1,62 @@
+Reading symbols from build-qemu_arm/u-boot...
+(gdb) set pagination off
+(gdb) set style enabled off
+(gdb) set width 0
+(gdb) target remote :1301
+Remote debugging using :1301
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+0x00000000 in pgprot_set_attrs (warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+addr=<optimized out>, warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+size=0, perm=MMU_ATTR_RO)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+(gdb) break announce_dram_init
+Breakpoint 1 at 0x2acc8: file ../common/board_f.c, line 186.
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+warning: (Internal error: pc 0x0 in read in CU, but not in symtab.)
+(gdb) continue
+Continuing.
+
+Breakpoint 1, announce_dram_init () at ../common/board_f.c:186
+warning: Source file is more recent than executable.
+186		puts("DRAM:  ");
+(gdb) bt
+#0  announce_dram_init () at ../common/board_f.c:186
+#1  initcall_run_f () at ../common/board_f.c:985
+#2  board_init_f (boot_flags=<optimized out>) at ../common/board_f.c:1081
+#3  0x00001d2c in _main () at ../arch/arm/lib/crt0.S:125
+(gdb) symbol-file
+Discard symbol table from `/home/huyluongme/Desktop/DATA/GitHub/understanding-uboot/u-boot/build-qemu_arm/u-boot'? (y or n) y
+Error in re-setting breakpoint 1: No symbol table is loaded.  Use the "file" command.
+No symbol file now.
+(gdb) add-symbol-file build-qemu_arm/u-boot -o 0x7f6c6000
+add symbol table from file "build-qemu_arm/u-boot" with all sections offset by 0x7f6c6000
+(y or n) y
+Reading symbols from build-qemu_arm/u-boot...
+(gdb) break initr_net
+Breakpoint 2 at 0x7f6f1400: file ../common/board_r.c, line 501.
+(gdb) continue
+Continuing.
+
+Breakpoint 2, initr_net () at ../common/board_r.c:501
+501		puts("Net:   ");
+(gdb) bt
+#0  initr_net () at ../common/board_r.c:501
+#1  initcall_run_r () at ../common/board_r.c:765
+#2  board_init_r (new_gd=<optimized out>, dest_addr=<optimized out>) at ../common/board_r.c:806
+#3  0x7f6c7d84 in _main () at ../arch/arm/lib/crt0.S:179
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+(gdb) info breakpoints
+Num     Type           Disp Enb Address    What
+1       breakpoint     keep n   0x7f6f0cc8 in announce_dram_init at ../common/board_f.c:186
+	breakpoint already hit 1 time
+2       breakpoint     keep y   0x7f6f1400 in initr_net at ../common/board_r.c:501
+	breakpoint already hit 1 time
+(gdb) 

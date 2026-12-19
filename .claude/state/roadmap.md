@@ -17,7 +17,7 @@ parts. Every section must serve that flow. Topics outside it wait in the backlog
 - **Lab:** S = sandbox, V = QEMU virt, 32-bit Arm (`qemu_arm`), O = QEMU orangepi-pc, H = real board
   (Orange Pi PC), - = reading only. The book is 32-bit Arm throughout (owner, 2026-12-13): both Arm
   targets and the real board use Armv7 cores. What changes on 64-bit Arm is one appendix page (A.5).
-- **Published:** the title page, the Preface, the Chapter 1 overview and 1.1-1.4 are on the site
+- **Published:** the title page, the Preface, the Chapter 1 overview and 1.1-1.6 are on the site
   (`published: true` for `intro`). Every other page is `draft: true` and shows only on the dev
   server. A section goes live (drop `draft: true`) when the owner approves it. Other chapters get
   `published: true` when their first section is approved.
@@ -32,9 +32,9 @@ parts. Every section must serve that flow. Topics outside it wait in the backlog
 | 1.3 | first-boot | First boot: reading the log and trying commands | V | B | done | done |
 | 1.4 | reading-the-source | Finding your way around the source | V | B | done | done |
 | 1.5 | debug-toolkit | Debug toolkit: GDB, QEMU and the debug UART | V | B | done | done |
-| 1.6 | exercises | Exercises | V | B | rewrite | rewrite |
+| 1.6 | exercises | Exercises | V O | B | done | done |
 
-1.1-1.5 are published. 1.6 is still `draft: true` in the older style (written for qemu_arm64) and is rewritten next. `rewrite` = the old page exists but must be redone.
+Chapter 1 is complete: 1.1-1.6 are published. `rewrite` = the old page exists but must be redone.
 The Armv7 primer moved to 3.2 (owner, 2026-12-16), right before 3.3 uses it: 1.5 explains `pc` and `lr` in a sentence where
 a crash report needs them, and stepping through start-up assembly moves to 3.3.
 

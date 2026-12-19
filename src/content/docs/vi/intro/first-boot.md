@@ -13,7 +13,7 @@ rồi dùng prompt để xem environment, các device và bộ nhớ. Bạn cầ
 
 ## Boot log
 
-Từ thư mục `u-boot/`, chạy `qemu_arm` như ở Mục 1.2 và bấm một phím trong lúc đếm ngược:
+Từ thư mục `u-boot/`, chạy `qemu_arm` và bấm một phím trong lúc đếm ngược:
 
 ```sh
 qemu-system-arm -machine virt -m 1G -nographic -bios build-qemu_arm/u-boot.bin
@@ -50,7 +50,7 @@ vì QEMU đã đặt sẵn một device tree ở đầu RAM và [code của
 board](uboot:board/emulation/qemu-arm/qemu-arm.c#L120-L153) chỉ cần đọc dung lượng RAM từ device
 tree này. Dung lượng là 1 GiB vì lệnh QEMU có `-m 1G`.
 
-Sau đó U-Boot tự copy mình lên gần đỉnh RAM, bước relocation ở Mục 1.1. Bước này không in gì, và
+Sau đó U-Boot tự copy mình lên gần đỉnh RAM, bước gọi là relocation. Bước này không in gì, và
 mọi dòng sau nó đều do bản copy trong RAM in ra. Mục 3.6 giải thích cách copy.
 
 `using memory ... for malloc()` cho biết vùng heap, phần bộ nhớ U-Boot cấp phát dần trong lúc chạy.
@@ -65,11 +65,11 @@ card mạng ở một uclass khác. `devicetree: board` nghĩa là device tree l
 nói về cả hai.
 
 `Flash: 64 MiB` là NOR flash, gồm hai bank 32 MiB. Bank 1 ở `0x00000000` chứa `u-boot.bin`, bank 2 ở
-`0x04000000` dành cho environment. Environment là tập biến lưu cấu hình của U-Boot mà bạn đã gặp ở
-Mục 1.1. Vài dòng tiếp theo trong log có nhắc tới các biến này, còn phần [Environment](#environment)
+`0x04000000` dành cho environment. Environment là tập biến lưu cấu hình của U-Boot.
+Vài dòng tiếp theo trong log có nhắc tới các biến này, còn phần [Environment](#environment)
 bên dưới chỉ cách đọc và sửa chúng ở prompt.
 
-Dòng `bad CRC` nói về environment, và Mục 1.2 đã giải thích vì sao CRC sai. Có một điểm khác với log
+Dòng `bad CRC` cho biết bank 2 chưa có environment nào được lưu, nên U-Boot dùng environment mặc định. Có một điểm khác với log
 ở Mục 1.2. Trên màn hình chỉ có câu cảnh báo, không có chữ `Loading Environment from Flash...` đứng
 trước. Lý do là U-Boot in chữ đó trước, đưa con trỏ về đầu dòng, rồi in câu cảnh báo đè lên. Khi lưu
 log ra file thì không có gì bị đè, nên file vẫn giữ cả hai.
@@ -257,7 +257,7 @@ Hit any key to stop autoboot: 5
 
 Lần này không còn cảnh báo, và đếm ngược bắt đầu từ 5. `reset` khởi động lại U-Boot nhưng QEMU vẫn
 chạy, nên flash vẫn giữ những gì `saveenv` đã ghi. Khi QEMU thoát, nội dung flash mất theo, và lần
-chạy sau lại báo `bad CRC`. Lý do là lệnh QEMU ở Mục 1.2 không gắn file nào cho flash bank 2 để lưu
+chạy sau lại báo `bad CRC`. Lý do là lệnh QEMU không gắn file nào cho flash bank 2 để lưu
 nội dung.
 
 ## Các device
@@ -315,16 +315,15 @@ Không có `usbkbd` và `vidconsole`, nên đầu vào, đầu ra và thông bá
 
 ## Bộ nhớ
 
-[Hình 1.3-4](#fig-map) cho thấy dải địa chỉ của máy `virt`, vẽ theo cùng kiểu với sơ đồ của Allwinner H3
-ở [Mục 1.1](/understanding-uboot/vi/intro/what-is-uboot/#fig-addrmap).
+[Hình 1.3-4](#fig-map) cho thấy dải địa chỉ của máy `virt`.
 
 <figure class="figure" id="fig-map" data-fig="map"><svg viewBox="0 0 770 476" role="img" aria-label="Dải địa chỉ của máy virt"><defs><marker id="ah-map" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="250" y="10" width="270" height="206" rx="4" class="memry"/><text x="260" y="28" class="ts">RAM, 1 GiB</text><rect x="262" y="32" width="246" height="26" rx="4" class="ub"/><text x="385" y="50" text-anchor="middle" class="ts">U-Boot (bản copy)</text><rect x="262" y="60" width="246" height="26" rx="4" class="ub"/><text x="385" y="78" text-anchor="middle" class="ts">heap</text><rect x="262" y="88" width="246" height="84" rx="4" class="mem"/><text x="385" y="135" text-anchor="middle" class="ts">RAM trống</text><rect x="262" y="176" width="246" height="30" rx="4" class="mem"/><text x="385" y="196" text-anchor="middle" class="ts">device tree của QEMU</text><text x="530" y="18" class="ts mono">0x7fffffff</text><text x="530" y="58" class="ts mono">0x7f6c6000</text><text x="530" y="86" class="ts mono">0x7e686000</text><text x="530" y="142" class="ts mono">0x42000000</text><text x="530" y="214" class="ts mono">0x40000000</text><path d="M262,138 L508,138" class="ln dash"/><text x="385" y="234" text-anchor="middle" class="ts">⋮</text><rect x="250" y="242" width="270" height="142" rx="4" class="ctrl"/><text x="260" y="260" class="ts">thanh ghi thiết bị</text><rect x="262" y="266" width="246" height="21" rx="4" class="mem"/><text x="385" y="281.5" text-anchor="middle" class="ts">PCIe</text><text x="530" y="287" class="ts mono">0x10000000</text><rect x="262" y="289" width="246" height="21" rx="4" class="mem"/><text x="385" y="304.5" text-anchor="middle" class="ts">virtio</text><text x="530" y="310" class="ts mono">0x0a000000</text><rect x="262" y="312" width="246" height="21" rx="4" class="mem"/><text x="385" y="327.5" text-anchor="middle" class="ts">fw-cfg</text><text x="530" y="333" class="ts mono">0x09020000</text><rect x="262" y="335" width="246" height="21" rx="4" class="mem"/><text x="385" y="350.5" text-anchor="middle" class="ts">RTC (pl031)</text><text x="530" y="356" class="ts mono">0x09010000</text><rect x="262" y="358" width="246" height="21" rx="4" class="mem"/><text x="385" y="373.5" text-anchor="middle" class="ts">UART (pl011)</text><text x="530" y="379" class="ts mono">0x09000000</text><text x="385" y="400" text-anchor="middle" class="ts">⋮</text><rect x="250" y="406" width="270" height="32" rx="4" class="memry"/><text x="385" y="427" text-anchor="middle" class="ts">flash bank 2: environment</text><text x="530" y="438" class="ts mono">0x04000000</text><rect x="250" y="440" width="270" height="32" rx="4" class="memry"/><text x="385" y="461" text-anchor="middle" class="ts">flash bank 1: u-boot.bin</text><text x="530" y="472" class="ts mono">0x00000000</text><text x="10" y="134" class="t mono">mw.l 0x42000000</text><text x="10" y="152" class="ts">giá trị được giữ</text><path d="M150,138 L260,138" class="ln" marker-end="url(#ah-map)"/><text x="10" y="452" class="t mono">mw.l 0</text><text x="10" y="470" class="ts">không đổi gì</text><path d="M80,456 L248,456" class="ln" marker-end="url(#ah-map)"/></svg><figcaption><span class="fig-num">Hình 1.3-4.</span> Dải địa chỉ của máy virt.</figcaption></figure>
 
 `md` (memory display) đọc bộ nhớ, còn `mw` (memory write) ghi bộ nhớ. Hậu tố sau dấu chấm chọn độ
 rộng mỗi lần đọc hoặc ghi: `.b` là byte, `.w` là 16 bit, `.l` là 32 bit.
 
-Thử với RAM trước. Lệnh `mw.l` dưới đây ghi số `0x12345678` vào địa chỉ `0x42000000`, giống lần ghi ở
-Hình 1.1-4 trong Mục 1.1. Sau đó đọc lại hai lần, lần đầu thành một số 32 bit, lần sau thành bốn
+Thử với RAM trước. Lệnh `mw.l` dưới đây ghi số `0x12345678` vào địa chỉ `0x42000000`.
+Sau đó đọc lại hai lần, lần đầu thành một số 32 bit, lần sau thành bốn
 byte:
 
 ```
@@ -387,8 +386,7 @@ theo.
 
 ## Trên board thật
 
-Orange Pi PC ở Mục 1.2 chạy cùng code U-Boot, chỉ khác cấu hình. Đây là log của nó ở mục đó, đã cắt
-bớt:
+Orange Pi PC chạy cùng code U-Boot, chỉ khác cấu hình. Đây là log của nó, đã cắt bớt:
 
 ```
 U-Boot SPL 2026.10 (Dec 13 2026 - 21:38:50 +0700)
@@ -422,8 +420,8 @@ Hit any key to stop autoboot: 0
 ```
 
 Phần lớn log này bạn đã đọc được. Banner, `DRAM:`, `Core:`, các dòng console, `Net:` và phần đếm
-ngược có cùng nghĩa như trên `qemu_arm`. Bốn dòng đầu do SPL in ra, như Mục 1.1 đã nói, và Mục 1.2
-đã giải thích những dòng chỉ xuất hiện vì QEMU thiếu một phần phần cứng của board. Còn lại vài dòng
+ngược có cùng nghĩa như trên `qemu_arm`. Bốn dòng đầu do SPL in ra. Có
+mấy dòng chỉ xuất hiện vì QEMU thiếu một phần phần cứng của board, và Mục 1.2 giải thích các dòng đó. Còn lại vài dòng
 mà `qemu_arm` không in:
 
 - Banner kết thúc bằng ` Allwinner Technology`, một đoạn chữ mà cấu hình của các board Allwinner
@@ -436,7 +434,7 @@ mà `qemu_arm` không in:
   U-Boot tìm thấy watchdog nhưng không khởi động nó, vì trên board Allwinner mặc định là không bật
   ([`Kconfig`](uboot:drivers/watchdog/Kconfig#L14-L18)).
 - `MMC:` liệt kê controller của thẻ SD, đặt tên theo địa chỉ thanh ghi của nó, kèm số thứ tự 0. Các
-  command như `mmc info` ở Mục 1.1 dùng số này.
+  command như `mmc info` dùng số này.
 - `Loading Environment from FAT...` cho biết environment nằm trong một file trên thẻ SD chứ không
   nằm trong flash, còn `starting USB...` là do biến `preboot`. File `.config` của board cho thấy cả
   hai:
