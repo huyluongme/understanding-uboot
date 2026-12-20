@@ -93,6 +93,7 @@ scripts/setup-uboot.sh     # clone/update ./u-boot from the official repo and ch
 npm run dev                # local preview: http://localhost:4321/understanding-uboot/
 npm run build              # must pass before any commit
 npm run check              # must report no errors before any commit
+npm run figures            # with the dev server up: text that does not fit in a figure (EN and VI)
 npm run book               # after a build: build-print/understanding-uboot-en.pdf (-- --lang vi)
 ```
 
@@ -231,7 +232,8 @@ figure; it does not repeat it.
   `src/styles/custom.css`, so they follow light/dark mode. The page holds a placeholder
   `<figure class="figure" data-fig="NAME"></figure>`; running the script fills it in on the EN
   and VI pages. Strings in the figure are translated in the script. Check every figure with a
-  headless Chrome screenshot at the content width before showing it to the owner.
+  headless Chrome screenshot at the content width before showing it to the owner, and run
+  `npm run figures`, which finds clipped and overlapping text in both languages.
 - **Figures are numbered** per section, "Figure 1.1-3" / "Hình 1.1-3" (on a chapter overview, which has
   no `post`, "Figure 1-1"). The script numbers them in page order and gives each one the id
   `fig-NAME`. In the text, introduce each figure with a sentence before it and refer to it as

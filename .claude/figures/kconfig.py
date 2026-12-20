@@ -59,7 +59,7 @@ T = {
                ("the C code", "which lines of a file are used"))),
         ifdef=("The same choice written in two ways, with the setting off",
                (("in the file",), ("what the", "compiler gets"), ("in u-boot.bin",)),
-               (("cut out before compiling", "compiled"), ("becomes 0", "compiled, the if (0) branch dropped")),
+               (("cut out before compiling", "compiled"), ("becomes 0", "if (0) branch dropped")),
                "only mem_test_quick()"),
         spl=("One .config, built in two passes", "one file: build-orangepi_pc/.config",
              (("settings of SPL", "the SPL pass", "uses these settings", "SPL", "reads the card, cannot write"),

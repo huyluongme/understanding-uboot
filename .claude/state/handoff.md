@@ -21,24 +21,27 @@ v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), V
 2. [B] 2.2 "Kbuild, its outputs and binman" (`/post 2.2`, labs V and O), EN and VI. 2.1 already explained
    `obj-$(CONFIG_...)`, `$(PHASE_)` and the two passes (SPL, U-Boot proper). The overviews of Chapters 3-10 are
    still stubs, each is written with the first section of its chapter.
-   [C] The `.figure .mono` font bug (see Decisions, 2026-12-20) needs the owner's go-ahead.
 3. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
    (needs `gcc-arm-linux-gnueabi` and `gcc-arm-none-eabi` installed to check in the lab).
 
 ## Waiting on the owner
 
-- Fix the monospace labels in all figures? It means looking at every figure of Chapter 1 again.
+- Nothing.
 
 
 ## Decisions
 
+- 2026-12-20: **Monospace labels in figures fixed** (owner's go-ahead). `.figure .mono` now uses
+  `--__sl-font-mono`, which `scripts/book.css` defines for the PDF too. `npm run figures`
+  (`scripts/check-figures.mjs`) measures the text of all figures, EN and VI. It found two labels that were cut off,
+  1.3 "printenv, setenv, $name" and 2.1 (EN) "if (0) branch dropped", both fixed.
 - 2026-12-20: **2.1 reworked with the owner, approved and published** (EN and VI): new "What Kconfig is", `depends on` /
   `select` / `imply` explained purpose first (the owner approved this way of explaining), `#ifdef` against
   `IS_ENABLED()` with a typo to try. It is now about 2,800 words (EN). 2.1.7 was rewritten twice: it now uses `MMC_WRITE` and three ideas only (two passes, two groups of lines, leave `SPL_` open). The owner
   decided not to split it. 1.4 and 1.6 link to it now.
 - 2026-12-20: **`menuconfig` shown as screens** (owner asked for screenshots and a short introduction, 2.1.1).
   `screen()` in `figlib.py` draws a `tmux capture-pane -e -p` file as an SVG figure, so it is numbered like
-  the others and prints well. Found on the way, not fixed: `.figure .mono` in custom.css uses
+  the others and prints well. Found on the way, fixed the same day: `.figure .mono` in custom.css uses
   `--sl-font-mono`, which Starlight does not define (it is `--__sl-font-mono`), so monospace labels in all
   figures show in the normal font. Fixing it makes labels wider, so every figure needs a new look.
 

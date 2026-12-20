@@ -16,7 +16,7 @@
 .figure .t { fill: var(--sl-color-white); font-size: 14px; }
 .figure .ts { fill: var(--sl-color-gray-3); font-size: 12px; }
 .figure .tb { fill: var(--sl-color-white); font-size: 14px; font-weight: 600; }
-.figure .mono { font-family: var(--sl-font-mono); }
+.figure .mono { font-family: var(--__sl-font-mono); }
 .figure .ln { stroke: var(--sl-color-gray-3); stroke-width: 1.5; fill: none; }
 .figure .dash { stroke-dasharray: 5 4; }
 .figure .arrowhead { fill: var(--sl-color-gray-3); }

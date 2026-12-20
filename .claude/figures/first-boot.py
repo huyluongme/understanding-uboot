@@ -154,7 +154,7 @@ def figures(L):
     f.hexagon(280, 113, 150, 50, 'mem', crc)
     f.arrow('M430,138 L518,138'); f.text(474, 131, yes, 'ts', 'middle')
     f.box(520, 100, 240, 76, 'ub', *ram)
-    f.text(700, 196, cmds, 'ts mono', 'middle')
+    f.text(668, 196, cmds, 'ts mono', 'middle')
     f.arrow('M355,113 L355,72'); f.text(363, 96, no, 'ts')
     f.box(275, 14, 160, 56, 'ub', *dflt)
     f.arrow('M435,42 L640,42 L640,98')

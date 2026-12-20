@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "check": "node scripts/check.mjs",
     "book": "node scripts/print-book.mjs",
+    "figures": "node scripts/check-figures.mjs",
     "astro": "astro"
   },
   "engines": {
