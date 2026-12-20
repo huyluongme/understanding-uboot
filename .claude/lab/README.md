@@ -186,3 +186,13 @@ Facts noted for later posts (verified in this run):
   - `exercises-arm-mw2.txt` `mw.l 0x7ffffff0 0x12345678 8` and `md.l` after the reset (four numbers
     written). `exercises-arm-mw-gdb.txt` the same in GDB: after setting pc/sp/lr, `info locals` in
     do_mem_mw() prints wrong values (registers not restored), so the page uses the report's registers.
+
+Section 2.1 (Kconfig), 2026-12-19, build directories removed afterwards:
+- `kconfig-mtest-default.txt`  qemu_arm with CMD_MEMTEST=y and the default range: bare `mtest` (Ctrl-C), then
+  `md.l` at 0, 0x3fff0 (both erased) and 0x40000 (untouched). Second part: one `mw.l 0 20` erases the same
+  256 KiB. `reset` boots again because QEMU reloads the -bios image.
+- `kconfig-mtest.txt`  the same with SYS_MEMTEST_START/END 0x41000000/0x42000000: 0 errors.
+- `menuconfig-main.ans`, `-search.ans`, `-memtest.ans`  screens of `menuconfig` on qemu_arm (tmux, 80x24, the last
+  one 80x26), `tmux capture-pane -e -p` with colours. Drawn by `screen()` in `.claude/figures/figlib.py`.
+  Leave `menuconfig` from its own menu (Esc twice, No) before closing tmux. After `tmux kill-session` alone,
+  `mconf` keeps running and takes a whole CPU core (2026-12-20). Check with `pgrep -a mconf`.

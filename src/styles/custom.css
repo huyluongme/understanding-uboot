@@ -26,6 +26,11 @@
 .figure .os { fill: var(--sl-color-green-low); stroke: var(--sl-color-green); }
 .figure .mem { fill: none; stroke: var(--sl-color-gray-4); }
 .figure .note { fill: none; stroke: var(--sl-color-gray-4); stroke-dasharray: 5 4; }
+/* Terminal screens: the text of a screenshot. Colours are set in the figure itself. */
+.figure .term { font-family: var(--__sl-font-mono); font-size: 15px; white-space: pre; }
+.figure .b { font-weight: 700; }
+/* Lines of source code inside a figure. */
+.figure .code { font-family: var(--__sl-font-mono); font-size: 12px; white-space: pre; fill: var(--sl-color-white); }
 /* Hides the lines behind a box that has no fill of its own. */
 .figure .cover { fill: var(--sl-color-bg); }
 /* Hardware block diagrams: the board, the SoC chip, memories, controllers, other parts. */

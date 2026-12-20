@@ -1,0 +1,653 @@
+md.l 0 4
+00000000: ea0000b8 e59ff014 e59ff014 e59ff014  ................
+=> mtest
+Testing 00000000 ... 00001000:
+Iteration:      1Pattern 00000000  Writing...            Reading...
+Mem error @ 0x00000000: found FFFFFFFF, expected 00000000
+
+Mem error @ 0x00000004: found FFFFFFFF, expected 00000001
+
+Mem error @ 0x00000008: found FFFFFFFF, expected 00000002
+
+Mem error @ 0x0000000C: found FFFFFFFF, expected 00000003
+
+Mem error @ 0x00000010: found FFFFFFFF, expected 00000004
+
+Mem error @ 0x00000014: found FFFFFFFF, expected 00000005
+
+Mem error @ 0x00000018: found FFFFFFFF, expected 00000006
+
+Mem error @ 0x0000001C: found FFFFFFFF, expected 00000007
+
+Mem error @ 0x00000020: found FFFFFFFF, expected 00000008
+
+Mem error @ 0x00000024: found FFFFFFFF, expected 00000009
+
+Mem error @ 0x00000028: found FFFFFFFF, expected 0000000A
+
+Mem error @ 0x0000002C: found FFFFFFFF, expected 0000000B
+
+Mem error @ 0x00000030: found FFFFFFFF, expected 0000000C
+
+Mem error @ 0x00000034: found FFFFFFFF, expected 0000000D
+
+Mem error @ 0x00000038: found FFFFFFFF, expected 0000000E
+
+Mem error @ 0x0000003C: found FFFFFFFF, expected 0000000F
+
+Mem error @ 0x00000040: found FFFFFFFF, expected 00000010
+
+Mem error @ 0x00000044: found FFFFFFFF, expected 00000011
+
+Mem error @ 0x00000048: found FFFFFFFF, expected 00000012
+
+Mem error @ 0x0000004C: found FFFFFFFF, expected 00000013
+
+Mem error @ 0x00000050: found FFFFFFFF, expected 00000014
+
+Mem error @ 0x00000054: found FFFFFFFF, expected 00000015
+
+Mem error @ 0x00000058: found FFFFFFFF, expected 00000016
+
+Mem error @ 0x0000005C: found FFFFFFFF, expected 00000017
+
+Mem error @ 0x00000060: found FFFFFFFF, expected 00000018
+
+Mem error @ 0x00000064: found FFFFFFFF, expected 00000019
+
+Mem error @ 0x00000068: found FFFFFFFF, expected 0000001A
+
+Mem error @ 0x0000006C: found FFFFFFFF, expected 0000001B
+
+Mem error @ 0x00000070: found FFFFFFFF, expected 0000001C
+
+Mem error @ 0x00000074: found FFFFFFFF, expected 0000001D
+
+Mem error @ 0x00000078: found FFFFFFFF, expected 0000001E
+
+Mem error @ 0x0000007C: found FFFFFFFF, expected 0000001F
+
+Mem error @ 0x00000080: found FFFFFFFF, expected 00000020
+
+Mem error @ 0x00000084: found FFFFFFFF, expected 00000021
+
+Mem error @ 0x00000088: found FFFFFFFF, expected 00000022
+
+Mem error @ 0x0000008C: found FFFFFFFF, expected 00000023
+
+Mem error @ 0x00000090: found FFFFFFFF, expected 00000024
+
+Mem error @ 0x00000094: found FFFFFFFF, expected 00000025
+
+Mem error @ 0x00000098: found FFFFFFFF, expected 00000026
+
+Mem error @ 0x0000009C: found FFFFFFFF, expected 00000027
+
+Mem error @ 0x000000A0: found FFFFFFFF, expected 00000028
+
+Mem error @ 0x000000A4: found FFFFFFFF, expected 00000029
+
+Mem error @ 0x000000A8: found FFFFFFFF, expected 0000002A
+
+Mem error @ 0x000000AC: found FFFFFFFF, expected 0000002B
+
+Mem error @ 0x000000B0: found FFFFFFFF, expected 0000002C
+
+Mem error @ 0x000000B4: found FFFFFFFF, expected 0000002D
+
+Mem error @ 0x000000B8: found FFFFFFFF, expected 0000002E
+
+Mem error @ 0x000000BC: found FFFFFFFF, expected 0000002F
+
+Mem error @ 0x000000C0: found FFFFFFFF, expected 00000030
+
+Mem error @ 0x000000C4: found FFFFFFFF, expected 00000031
+
+Mem error @ 0x000000C8: found FFFFFFFF, expected 00000032
+
+Mem error @ 0x000000CC: found FFFFFFFF, expected 00000033
+
+Mem error @ 0x000000D0: found FFFFFFFF, expected 00000034
+
+Mem error @ 0x000000D4: found FFFFFFFF, expected 00000035
+
+Mem error @ 0x000000D8: found FFFFFFFF, expected 00000036
+
+Mem error @ 0x000000DC: found FFFFFFFF, expected 00000037
+
+Mem error @ 0x000000E0: found FFFFFFFF, expected 00000038
+
+Mem error @ 0x000000E4: found FFFFFFFF, expected 00000039
+
+Mem error @ 0x000000E8: found FFFFFFFF, expected 0000003A
+
+Mem error @ 0x000000EC: found FFFFFFFF, expected 0000003B
+
+Mem error @ 0x000000F0: found FFFFFFFF, expected 0000003C
+
+Mem error @ 0x000000F4: found FFFFFFFF, expected 0000003D
+
+Mem error @ 0x000000F8: found FFFFFFFF, expected 0000003E
+
+Mem error @ 0x000000FC: found FFFFFFFF, expected 0000003F
+
+Mem error @ 0x00000100: found FFFFFFFF, expected 00000040
+
+Mem error @ 0x00000104: found FFFFFFFF, expected 00000041
+
+Mem error @ 0x00000108: found FFFFFFFF, expected 00000042
+
+Mem error @ 0x0000010C: found FFFFFFFF, expected 00000043
+
+Mem error @ 0x00000110: found FFFFFFFF, expected 00000044
+
+Mem error @ 0x00000114: found FFFFFFFF, expected 00000045
+
+Mem error @ 0x00000118: found FFFFFFFF, expected 00000046
+
+Mem error @ 0x0000011C: found FFFFFFFF, expected 00000047
+
+Mem error @ 0x00000120: found FFFFFFFF, expected 00000048
+
+Mem error @ 0x00000124: found FFFFFFFF, expected 00000049
+
+Mem error @ 0x00000128: found FFFFFFFF, expected 0000004A
+
+Mem error @ 0x0000012C: found FFFFFFFF, expected 0000004B
+
+Mem error @ 0x00000130: found FFFFFFFF, expected 0000004C
+
+Mem error @ 0x00000134: found FFFFFFFF, expected 0000004D
+
+Mem error @ 0x00000138: found FFFFFFFF, expected 0000004E
+
+Mem error @ 0x0000013C: found FFFFFFFF, expected 0000004F
+
+Mem error @ 0x00000140: found FFFFFFFF, expected 00000050
+
+Mem error @ 0x00000144: found FFFFFFFF, expected 00000051
+
+Mem error @ 0x00000148: found FFFFFFFF, expected 00000052
+
+Mem error @ 0x0000014C: found FFFFFFFF, expected 00000053
+
+Mem error @ 0x00000150: found FFFFFFFF, expected 00000054
+
+Mem error @ 0x00000154: found FFFFFFFF, expected 00000055
+
+Mem error @ 0x00000158: found FFFFFFFF, expected 00000056
+
+Mem error @ 0x0000015C: found FFFFFFFF, expected 00000057
+
+Mem error @ 0x00000160: found FFFFFFFF, expected 00000058
+
+Mem error @ 0x00000164: found FFFFFFFF, expected 00000059
+
+Mem error @ 0x00000168: found FFFFFFFF, expected 0000005A
+
+Mem error @ 0x0000016C: found FFFFFFFF, expected 0000005B
+
+Mem error @ 0x00000170: found FFFFFFFF, expected 0000005C
+
+Mem error @ 0x00000174: found FFFFFFFF, expected 0000005D
+
+Mem error @ 0x00000178: found FFFFFFFF, expected 0000005E
+
+Mem error @ 0x0000017C: found FFFFFFFF, expected 0000005F
+
+Mem error @ 0x00000180: found FFFFFFFF, expected 00000060
+
+Mem error @ 0x00000184: found FFFFFFFF, expected 00000061
+
+Mem error @ 0x00000188: found FFFFFFFF, expected 00000062
+
+Mem error @ 0x0000018C: found FFFFFFFF, expected 00000063
+
+Mem error @ 0x00000190: found FFFFFFFF, expected 00000064
+
+Mem error @ 0x00000194: found FFFFFFFF, expected 00000065
+
+Mem error @ 0x00000198: found FFFFFFFF, expected 00000066
+
+Mem error @ 0x0000019C: found FFFFFFFF, expected 00000067
+
+Mem error @ 0x000001A0: found FFFFFFFF, expected 00000068
+
+Mem error @ 0x000001A4: found FFFFFFFF, expected 00000069
+
+Mem error @ 0x000001A8: found FFFFFFFF, expected 0000006A
+
+Mem error @ 0x000001AC: found FFFFFFFF, expected 0000006B
+
+Mem error @ 0x000001B0: found FFFFFFFF, expected 0000006C
+
+Mem error @ 0x000001B4: found FFFFFFFF, expected 0000006D
+
+Mem error @ 0x000001B8: found FFFFFFFF, expected 0000006E
+
+Mem error @ 0x000001BC: found FFFFFFFF, expected 0000006F
+
+Mem error @ 0x000001C0: found FFFFFFFF, expected 00000070
+
+Mem error @ 0x000001C4: found FFFFFFFF, expected 00000071
+
+Mem error @ 0x000001C8: found FFFFFFFF, expected 00000072
+
+Mem error @ 0x000001CC: found FFFFFFFF, expected 00000073
+
+Mem error @ 0x000001D0: found FFFFFFFF, expected 00000074
+
+Mem error @ 0x000001D4: found FFFFFFFF, expected 00000075
+
+Mem error @ 0x000001D8: found FFFFFFFF, expected 00000076
+
+Mem error @ 0x000001DC: found FFFFFFFF, expected 00000077
+
+Mem error @ 0x000001E0: found FFFFFFFF, expected 00000078
+
+Mem error @ 0x000001E4: found FFFFFFFF, expected 00000079
+
+Mem error @ 0x000001E8: found FFFFFFFF, expected 0000007A
+
+Mem error @ 0x000001EC: found FFFFFFFF, expected 0000007B
+
+Mem error @ 0x000001F0: found FFFFFFFF, expected 0000007C
+
+Mem error @ 0x000001F4: found FFFFFFFF, expected 0000007D
+
+Mem error @ 0x000001F8: found FFFFFFFF, expected 0000007E
+
+Mem error @ 0x000001FC: found FFFFFFFF, expected 0000007F
+
+Mem error @ 0x00000200: found FFFFFFFF, expected 00000080
+
+Mem error @ 0x00000204: found FFFFFFFF, expected 00000081
+
+Mem error @ 0x00000208: found FFFFFFFF, expected 00000082
+
+Mem error @ 0x0000020C: found FFFFFFFF, expected 00000083
+
+Mem error @ 0x00000210: found FFFFFFFF, expected 00000084
+
+Mem error @ 0x00000214: found FFFFFFFF, expected 00000085
+
+Mem error @ 0x00000218: found FFFFFFFF, expected 00000086
+
+Mem error @ 0x0000021C: found FFFFFFFF, expected 00000087
+
+Mem error @ 0x00000220: found FFFFFFFF, expected 00000088
+
+Mem error @ 0x00000224: found FFFFFFFF, expected 00000089
+
+Mem error @ 0x00000228: found FFFFFFFF, expected 0000008A
+
+Mem error @ 0x0000022C: found FFFFFFFF, expected 0000008B
+
+Mem error @ 0x00000230: found FFFFFFFF, expected 0000008C
+
+Mem error @ 0x00000234: found FFFFFFFF, expected 0000008D
+
+Mem error @ 0x00000238: found FFFFFFFF, expected 0000008E
+
+Mem error @ 0x0000023C: found FFFFFFFF, expected 0000008F
+
+Mem error @ 0x00000240: found FFFFFFFF, expected 00000090
+
+Mem error @ 0x00000244: found FFFFFFFF, expected 00000091
+
+Mem error @ 0x00000248: found FFFFFFFF, expected 00000092
+
+Mem error @ 0x0000024C: found FFFFFFFF, expected 00000093
+
+Mem error @ 0x00000250: found FFFFFFFF, expected 00000094
+
+Mem error @ 0x00000254: found FFFFFFFF, expected 00000095
+
+Mem error @ 0x00000258: found FFFFFFFF, expected 00000096
+
+Mem error @ 0x0000025C: found FFFFFFFF, expected 00000097
+
+Mem error @ 0x00000260: found FFFFFFFF, expected 00000098
+
+Mem error @ 0x00000264: found FFFFFFFF, expected 00000099
+
+Mem error @ 0x00000268: found FFFFFFFF, expected 0000009A
+
+Mem error @ 0x0000026C: found FFFFFFFF, expected 0000009B
+
+Mem error @ 0x00000270: found FFFFFFFF, expected 0000009C
+
+Mem error @ 0x00000274: found FFFFFFFF, expected 0000009D
+
+Mem error @ 0x00000278: found FFFFFFFF, expected 0000009E
+
+Mem error @ 0x0000027C: found FFFFFFFF, expected 0000009F
+
+Mem error @ 0x00000280: found FFFFFFFF, expected 000000A0
+
+Mem error @ 0x00000284: found FFFFFFFF, expected 000000A1
+
+Mem error @ 0x00000288: found FFFFFFFF, expected 000000A2
+
+Mem error @ 0x0000028C: found FFFFFFFF, expected 000000A3
+
+Mem error @ 0x00000290: found FFFFFFFF, expected 000000A4
+
+Mem error @ 0x00000294: found FFFFFFFF, expected 000000A5
+
+Mem error @ 0x00000298: found FFFFFFFF, expected 000000A6
+
+Mem error @ 0x0000029C: found FFFFFFFF, expected 000000A7
+
+Mem error @ 0x000002A0: found FFFFFFFF, expected 000000A8
+
+Mem error @ 0x000002A4: found FFFFFFFF, expected 000000A9
+
+Mem error @ 0x000002A8: found FFFFFFFF, expected 000000AA
+
+Mem error @ 0x000002AC: found FFFFFFFF, expected 000000AB
+
+Mem error @ 0x000002B0: found FFFFFFFF, expected 000000AC
+
+Mem error @ 0x000002B4: found FFFFFFFF, expected 000000AD
+
+Mem error @ 0x000002B8: found FFFFFFFF, expected 000000AE
+
+Mem error @ 0x000002BC: found FFFFFFFF, expected 000000AF
+
+Mem error @ 0x000002C0: found FFFFFFFF, expected 000000B0
+
+Mem error @ 0x000002C4: found FFFFFFFF, expected 000000B1
+
+Mem error @ 0x000002C8: found FFFFFFFF, expected 000000B2
+
+Mem error @ 0x000002CC: found FFFFFFFF, expected 000000B3
+
+Mem error @ 0x000002D0: found FFFFFFFF, expected 000000B4
+
+Mem error @ 0x000002D4: found FFFFFFFF, expected 000000B5
+
+Mem error @ 0x000002D8: found FFFFFFFF, expected 000000B6
+
+Mem error @ 0x000002DC: found FFFFFFFF, expected 000000B7
+
+Mem error @ 0x000002E0: found FFFFFFFF, expected 000000B8
+
+Mem error @ 0x000002E4: found FFFFFFFF, expected 000000B9
+
+Mem error @ 0x000002E8: found FFFFFFFF, expected 000000BA
+
+Mem error @ 0x000002EC: found FFFFFFFF, expected 000000BB
+
+Mem error @ 0x000002F0: found FFFFFFFF, expected 000000BC
+
+Mem error @ 0x000002F4: found FFFFFFFF, expected 000000BD
+
+Mem error @ 0x000002F8: found FFFFFFFF, expected 000000BE
+
+Mem error @ 0x000002FC: found FFFFFFFF, expected 000000BF
+
+Mem error @ 0x00000300: found FFFFFFFF, expected 000000C0
+
+Mem error @ 0x00000304: found FFFFFFFF, expected 000000C1
+
+Mem error @ 0x00000308: found FFFFFFFF, expected 000000C2
+
+Mem error @ 0x0000030C: found FFFFFFFF, expected 000000C3
+
+Mem error @ 0x00000310: found FFFFFFFF, expected 000000C4
+
+Mem error @ 0x00000314: found FFFFFFFF, expected 000000C5
+
+Mem error @ 0x00000318: found FFFFFFFF, expected 000000C6
+
+Mem error @ 0x0000031C: found FFFFFFFF, expected 000000C7
+
+Mem error @ 0x00000320: found FFFFFFFF, expected 000000C8
+
+Mem error @ 0x00000324: found FFFFFFFF, expected 000000C9
+
+Mem error @ 0x00000328: found FFFFFFFF, expected 000000CA
+
+Mem error @ 0x0000032C: found FFFFFFFF, expected 000000CB
+
+Mem error @ 0x00000330: found FFFFFFFF, expected 000000CC
+
+Mem error @ 0x00000334: found FFFFFFFF, expected 000000CD
+
+Mem error @ 0x00000338: found FFFFFFFF, expected 000000CE
+
+Mem error @ 0x0000033C: found FFFFFFFF, expected 000000CF
+
+Mem error @ 0x00000340: found FFFFFFFF, expected 000000D0
+
+Mem error @ 0x00000344: found FFFFFFFF, expected 000000D1
+
+Mem error @ 0x00000348: found FFFFFFFF, expected 000000D2
+
+Mem error @ 0x0000034C: found FFFFFFFF, expected 000000D3
+
+Mem error @ 0x00000350: found FFFFFFFF, expected 000000D4
+
+Mem error @ 0x00000354: found FFFFFFFF, expected 000000D5
+
+Mem error @ 0x00000358: found FFFFFFFF, expected 000000D6
+
+Mem error @ 0x0000035C: found FFFFFFFF, expected 000000D7
+
+Mem error @ 0x00000360: found FFFFFFFF, expected 000000D8
+
+Mem error @ 0x00000364: found FFFFFFFF, expected 000000D9
+
+Mem error @ 0x00000368: found FFFFFFFF, expected 000000DA
+
+Mem error @ 0x0000036C: found FFFFFFFF, expected 000000DB
+
+Mem error @ 0x00000370: found FFFFFFFF, expected 000000DC
+
+Mem error @ 0x00000374: found FFFFFFFF, expected 000000DD
+
+Mem error @ 0x00000378: found FFFFFFFF, expected 000000DE
+
+Mem error @ 0x0000037C: found FFFFFFFF, expected 000000DF
+
+Mem error @ 0x00000380: found FFFFFFFF, expected 000000E0
+
+Mem error @ 0x00000384: found FFFFFFFF, expected 000000E1
+
+Mem error @ 0x00000388: found FFFFFFFF, expected 000000E2
+
+Mem error @ 0x0000038C: found FFFFFFFF, expected 000000E3
+
+Mem error @ 0x00000390: found FFFFFFFF, expected 000000E4
+
+Mem error @ 0x00000394: found FFFFFFFF, expected 000000E5
+
+Mem error @ 0x00000398: found FFFFFFFF, expected 000000E6
+
+Mem error @ 0x0000039C: found FFFFFFFF, expected 000000E7
+
+Mem error @ 0x000003A0: found FFFFFFFF, expected 000000E8
+
+Mem error @ 0x000003A4: found FFFFFFFF, expected 000000E9
+
+Mem error @ 0x000003A8: found FFFFFFFF, expected 000000EA
+
+Mem error @ 0x000003AC: found FFFFFFFF, expected 000000EB
+
+Mem error @ 0x000003B0: found FFFFFFFF, expected 000000EC
+
+Mem error @ 0x000003B4: found FFFFFFFF, expected 000000ED
+
+Mem error @ 0x000003B8: found FFFFFFFF, expected 000000EE
+
+Mem error @ 0x000003BC: found FFFFFFFF, expected 000000EF
+
+Mem error @ 0x000003C0: found FFFFFFFF, expected 000000F0
+
+Mem error @ 0x000003C4: found FFFFFFFF, expected 000000F1
+
+Mem error @ 0x000003C8: found FFFFFFFF, expected 000000F2
+
+Mem error @ 0x000003CC: found FFFFFFFF, expected 000000F3
+
+Mem error @ 0x000003D0: found FFFFFFFF, expected 000000F4
+
+Mem error @ 0x000003D4: found FFFFFFFF, expected 000000F5
+
+Mem error @ 0x000003D8: found FFFFFFFF, expected 000000F6
+
+Mem error @ 0x000003DC: found FFFFFFFF, expected 000000F7
+
+Mem error @ 0x000003E0: found FFFFFFFF, expected 000000F8
+
+Mem error @ 0x000003E4: found FFFFFFFF, expected 000000F9
+
+Mem error @ 0x000003E8: found FFFFFFFF, expected 000000FA
+
+Mem error @ 0x000003EC: found FFFFFFFF, expected 000000FB
+
+Mem error @ 0x000003F0: found FFFFFFFF, expected 000000FC
+
+Mem error @ 0x000003F4: found FFFFFFFF, expected 000000FD
+
+Mem error @ 0x000003F8: found FFFFFFFF, expected 000000FE
+
+Mem error @ 0x000003FC: found FFFFFFFF, expected 000000FF
+
+Mem error @ 0x00000400: found FFFFFFFF, expected 00000100
+
+Mem error @ 0x00000404: found FFFFFFFF, expected 00000101
+
+Mem error @ 0x00000408: found FFFFFFFF, expected 00000102
+
+Mem error @ 0x0000040C: found FFFFFFFF, expected 00000103
+
+Mem error @ 0x00000410: found FFFFFFFF, expected 00000104
+
+Mem error @ 0x00000414: found FFFFFFFF, expected 00000105
+
+Mem error @ 0x00000418: found FFFFFFFF, expected 00000106
+
+Mem error @ 0x0000041C: found FFFFFFFF, expected 00000107
+
+Mem error @ 0x00000420: found FFFFFFFF, expected 00000108
+
+Mem error @ 0x00000424: found FFFFFFFF, expected 00000109
+
+Mem error @ 0x00000428: found FFFFFFFF, expected 0000010A
+
+Mem error @ 0x0000042C: found FFFFFFFF, expected 0000010B
+
+Mem error @ 0x00000430: found FFFFFFFF, expected 0000010C
+
+Mem error @ 0x00000434: found FFFFFFFF, expected 0000010D
+
+Mem error @ 0x00000438: found FFFFFFFF, expected 0000010E
+
+Mem error @ 0x0000043C: found FFFFFFFF, expected 0000010F
+
+Mem error @ 0x00000440: found FFFFFFFF, expected 00000110
+
+Mem error @ 0x00000444: found FFFFFFFF, expected 00000111
+
+Mem error @ 0x00000448: found FFFFFFFF, expected 00000112
+
+Mem error @ 0x0000044C: found FFFFFFFF, expected 00000113
+
+Mem error @ 0x00000450: found FFFFFFFF, expected 00000114
+
+Mem error @ 0x00000454: found FFFFFFFF, expected 00000115
+
+Mem error @ 0x00000458: found FFFFFFFF, expected 00000116
+
+Mem error @ 0x0000045C: found FFFFFFFF, expected 00000117
+
+Mem error @ 0x00000460: found FFFFFFFF, expected 00000118
+
+Mem error @ 0x00000464: found FFFFFFFF, expected 00000119
+
+Mem error @ 0x00000468: found FFFFFFFF, expected 0000011A
+
+Mem error @ 0x0000046C: found FFFFFFFF, expected 0000011B
+
+Mem error @ 0x00000470: found FFFFFFFF, expected 0000011C
+
+Mem error @ 0x00000474: found FFFFFFFF, expected 0000011D
+
+Mem error @ 0x00000478: found FFFFFFFF, expected 0000011E
+
+Mem error @ 0x0000047C: found FFFFFFFF, expected 0000011F
+
+Mem error @ 0x00000480: found FFFFFFFF, expected 00000120
+
+Mem error @ 0x00000484: found FFFFFFFF, expected 00000121
+
+Mem error @ 0x00000488: found FFFFFFFF, expected 00000122
+
+Mem error @ 0x0000048C: found FFFFFFFF, expected 00000123
+
+Mem error @ 0x00000490: found FFFFFFFF, expected 00000124
+
+Mem error @ 0x00000494: found FFFFFFFF, expected 00000125
+
+Mem error @ 0x00000498: found FFFFFFFF, expected 00000126
+
+Mem error @ 0x0000049C: found FFFFFFFF, expected 00000127
+
+Mem error @ 0x000004A0: found FFFFFFFF, expected 00000128
+
+Mem error @ 0x000004A4: found FFFFFFFF, expected 00000129
+
+Mem error @ 0x000004A8: found FFFFFFFF, expected 0000012A
+
+Mem error @ 0x000004AC: found FFFFFFFF, expected 0000012B
+
+Mem error @ 0x000004B0: found FFFFFFFF, expected 0000012C
+
+Mem error @ 0x000004B4: found FFFFFFFF, expected 0000012D
+
+Mem error @ 0x000004B8: found FFFFFFFF, expected 0000012E
+
+Mem error @ 0x000004BC: found FFFFFFFF, expected 0000012F
+
+Mem error @ 0x000004C0: found FFFFFFFF, expected 00000130
+
+Mem error @ 0x000004C4: found FFFFFFFF, expected 00000131
+
+Mem error @ 0x000004C8: found FFFFFFFF, expected 00000132
+
+Mem error @ 0x000004CC: found FFFFFFFF, expected 00000133
+
+Mem error @ 0x000004D0: found FFFFFFFF, expected 00000134
+
+Mem error @ 0x000004D4: found FFFFFFFF, expected 00000135
+
+Mem error @ 0x000004D8: found FFFFFFFF, expected 00000136
+
+Mem error @ 0x000004DC: found FFFFFFFF, expected 00000137
+
+Mem error @ 0x000004E0: found FFFFFFFF, expected 00000138
+
+Mem error @ 0x000004E4: found FFFFFFFF, expected 00000139
+
+Mem error @ 0x000004E8: found FFFFFFFF, expected 0000013A
+
+Tested 0 iteration(s) with 0 errors.
+=> md.l 0 4
+00000000: ffffffff ffffffff ffffffff ffffffff  ................
+=> md.l 3fff0 4
+0003fff0: ffffffff ffffffff ffffffff ffffffff  ................
+=> md.l 40000 4
+00040000: e59c400c e1a01003 e0844e12 e1a0200d  .@.......N... ..
+=> 
+---- single write of 0x20
+mw.l 0 20
+=> mw.b 0 ff
+=> md.l 0 4
+00000000: ffffffff ffffffff ffffffff ffffffff  ................
+=> md.l 3fff0 4
+0003fff0: ffffffff ffffffff ffffffff ffffffff  ................
+=> md.l 40000 4
+00040000: e59c400c e1a01003 e0844e12 e1a0200d  .@.......N... ..
+=> 

@@ -1,0 +1,24 @@
+[1m[36m[44m .config - U-Boot 2026.10 Configuration
+ qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+  [37m[47mlqqqqqqqqqqqqqqqqqqqqq[34m U-Boot 2026.10 Configuration [37mqqqqqqqqqqqqqqqqqqqqqq[0m[30m[47mk[1m[36m[44m
+  [37m[47mx[0m[30m[47m  Arrow keys navigate the menu.  <Enter> selects submenus ---> (or empty x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m  submenus ----).  Highlighted letters are hotkeys.  Pressing <Y>        x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m  includes, <N> excludes, <M> modularizes features.  Press <Esc><Esc> to x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m  exit, <?> for Help, </> for Search.  Legend: [*] built-in  [ ]         x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq[1m[37mk[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    [1m[37m[44m    *** Compiler: arm-linux-gnueabihf-gcc (Ubuntu 15.2.0-16ubuntu[47mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    (0) [1m[34mS[0m[30m[47mize in bytes to pad device tree blob                        [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x        [1m[34mA[0m[30m[47mrchitecture select (ARM architecture)  --->                 [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x        [1m[34mS[0m[30m[47mkipping low level initialization functions  --->            [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x        [1m[34mA[0m[30m[47mRM architecture  --->                                       [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x        [1m[34mF[0m[30m[47munctionality shared between NXP SoCs  --->                  [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x        [1m[34mE[0m[30m[47mndianness selection (Little endian)  --->                   [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x        [1m[34mG[0m[30m[47meneral setup  --->                                          [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x        [1m[34mB[0m[30m[47moot options  --->                                           [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x        [1m[34mC[0m[30m[47monsole  --->                                                [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m m[1m[37mqqqq[32m.(+)[37mqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq[0m[30m[47mu[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m        [1m[37m[44m<[33mS[37melect>[0m[30m[47m    <[1m [0m[31m[47mE[1m[30mxit [0m[30m[47m>    <[1m [0m[31m[47mH[1m[30melp [0m[30m[47m>    <[1m [0m[31m[47mS[1m[30mave [0m[30m[47m>    <[1m [0m[31m[47mL[1m[30moad [0m[30m[47m>         x[1m[40m  [36m[44m
+  [37m[47mm[0m[30m[47mqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[1m[40m  [36m[44m
+    [30m[40m                                                                           [36m[44m
+

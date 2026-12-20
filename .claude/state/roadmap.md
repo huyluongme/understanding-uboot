@@ -9,7 +9,7 @@ parts. Every section must serve that flow. Topics outside it wait in the backlog
 
 - **Size:** 46 sections, ten chapter exercise pages and six appendix pages, about 350-400 pages
   in print. Aim for 1,500-2,000 words of prose per section, not counting code and figures. A
-  section that grows past that is split or cut.
+  section that grows past that is split or cut. 2.1 is about 2,800 and stays one section (owner, 2026-12-20).
 - **Status:** `todo` → `draft` → `review` → `done` (separately for EN and VI). `rewrite` = an old
   page exists but is redone in the current style.
 - **Tier:** model/effort the section needs, see "Model & effort policy" in CLAUDE.md
@@ -17,8 +17,8 @@ parts. Every section must serve that flow. Topics outside it wait in the backlog
 - **Lab:** S = sandbox, V = QEMU virt, 32-bit Arm (`qemu_arm`), O = QEMU orangepi-pc, H = real board
   (Orange Pi PC), - = reading only. The book is 32-bit Arm throughout (owner, 2026-12-13): both Arm
   targets and the real board use Armv7 cores. What changes on 64-bit Arm is one appendix page (A.5).
-- **Published:** the title page, the Contents page, the Preface, the Chapter 1 overview and 1.1-1.6 are on the site
-  (`published: true` for `intro`). Every other page is `draft: true` and shows only on the dev
+- **Published:** the title page, the Contents page, the Preface, the Chapter 1 overview, 1.1-1.6, the Chapter 2 overview
+  and 2.1 are on the site (`published: true` for `intro` and `build-system`). Every other page is `draft: true` and shows only on the dev
   server. A section goes live (drop `draft: true`) when the owner approves it. Other chapters get
   `published: true` in `src/chapters.mjs` when their first section is approved.
 - **File:** `src/content/docs/<chapter>/<slug>.md` (EN) and `src/content/docs/vi/<chapter>/<slug>.md` (VI)
@@ -42,7 +42,7 @@ a crash report needs them, and stepping through start-up assembly moves to 3.3.
 
 | ID | Slug | Title | Lab | Tier | EN | VI |
 |---|---|---|---|---|---|---|
-| 2.1 | kconfig | Kconfig, defconfig and CONFIG_IS_ENABLED() | S | B | todo | todo |
+| 2.1 | kconfig | Kconfig, defconfig and CONFIG_IS_ENABLED() | V O | B | done | done |
 | 2.2 | kbuild-outputs | Kbuild, its outputs and binman | V O | B | todo | todo |
 | 2.3 | linker-script | The linker script, sections and linker lists | V | A | todo | todo |
 | 2.4 | exercises | Exercises | S V | B | todo | todo |

@@ -273,7 +273,10 @@ meet something the handbook has not introduced yet.
 
 - English and Vietnamese pages share the same path; Starlight falls back to English when the
   Vietnamese page is missing.
-- Either language can be written first. Track EN and VI status separately in the roadmap.
+- **The owner reviews the Vietnamese page, always** (owner, 2026-12-19). Never hand over an English page
+  alone: write both languages in the same task, then point the owner to the `/vi/` page. Changes the
+  owner asks for go into both. Track EN and VI status separately in the roadmap.
+- A chapter's `index.md` is written together with the first section of that chapter, not left as a stub.
 - A translation keeps code, identifiers, commands, output and links unchanged, and follows
   `.claude/glossary.md` (most U-Boot terms stay in English in the Vietnamese text).
 - When the English page changes, the Vietnamese page must be updated too; `npm run check` flags

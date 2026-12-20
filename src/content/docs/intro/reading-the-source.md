@@ -88,7 +88,7 @@ The Orange Pi PC has no vendor, and `board/sunxi/` is not its own directory. `AR
 ([`mach-sunxi/Kconfig`](uboot:arch/arm/mach-sunxi/Kconfig#L887-L891)), so all 178 Allwinner
 defconfigs in the tree share `board/sunxi/`. What sets the Orange Pi PC apart from the other 177
 is its defconfig and its device tree. Many boards are ported like this: a defconfig, a device
-tree, and board code only for what those two cannot say. Section 2.1 explains Kconfig and
+tree, and board code only for what those two cannot say. [Section 2.1](/understanding-uboot/build-system/kconfig/) explains Kconfig and
 Section 9.1 what a board port is made of.
 
 `sun8i-h3-orangepi-pc.dts` is a copy of the device tree Linux uses for this board. Newer boards

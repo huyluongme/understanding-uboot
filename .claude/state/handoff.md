@@ -1,6 +1,6 @@
 # Handoff
 
-_Last updated: 2026-12-19 (book layout finished. Next is 2.1)_
+_Last updated: 2026-12-20 (2.1 and the Chapter 2 overview published, EN and VI. Next is 2.2)_
 
 **Numbering changed on 2026-12-10:** parts and posts now count from 1 (old Part 0 = Part 1, old
 post 0.1 = 1.1, old 2.6 = 3.6, …). The roadmap, all pages, CLAUDE.md and the commands use the new
@@ -9,8 +9,8 @@ numbers. Decision entries dated before 2026-12-10 below keep the old 0-based num
 ## Where we are
 
 *Understanding U-Boot* by Huy D. Luong is live at https://huyluongme.github.io/understanding-uboot/
-with the title page, the Contents page, the Preface, the Chapter 1 overview and
-1.1-1.6 (EN and VI). The ten-chapter plan is in the roadmap. Every other chapter is hidden. Lab (`u-boot/` at
+with the title page, the Contents page, the Preface, the Chapter 1 overview,
+1.1-1.6, the Chapter 2 overview and 2.1 (EN and VI). The ten-chapter plan is in the roadmap. Every other chapter is hidden. Lab (`u-boot/` at
 v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), Vale
 (`npm run check`) and the PDF prototype (`npm run book`) are set up.
 
@@ -18,16 +18,40 @@ v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), V
 
 1. The 2026-12-19 fixes (see Decisions) are live. If the owner reports anything else on the
    published pages, fix it before anything else.
-2. [B] Chapter 2, starting with 2.1 "Kconfig, defconfig and CONFIG_IS_ENABLED()" (sandbox lab).
+2. [B] 2.2 "Kbuild, its outputs and binman" (`/post 2.2`, labs V and O), EN and VI. 2.1 already explained
+   `obj-$(CONFIG_...)`, `$(PHASE_)` and the two passes (SPL, U-Boot proper). The overviews of Chapters 3-10 are
+   still stubs, each is written with the first section of its chapter.
+   [C] The `.figure .mono` font bug (see Decisions, 2026-12-20) needs the owner's go-ahead.
 3. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
    (needs `gcc-arm-linux-gnueabi` and `gcc-arm-none-eabi` installed to check in the lab).
 
 ## Waiting on the owner
 
-- Nothing.
+- Fix the monospace labels in all figures? It means looking at every figure of Chapter 1 again.
 
 
 ## Decisions
+
+- 2026-12-20: **2.1 reworked with the owner, approved and published** (EN and VI): new "What Kconfig is", `depends on` /
+  `select` / `imply` explained purpose first (the owner approved this way of explaining), `#ifdef` against
+  `IS_ENABLED()` with a typo to try. It is now about 2,800 words (EN). 2.1.7 was rewritten twice: it now uses `MMC_WRITE` and three ideas only (two passes, two groups of lines, leave `SPL_` open). The owner
+  decided not to split it. 1.4 and 1.6 link to it now.
+- 2026-12-20: **`menuconfig` shown as screens** (owner asked for screenshots and a short introduction, 2.1.1).
+  `screen()` in `figlib.py` draws a `tmux capture-pane -e -p` file as an SVG figure, so it is numbered like
+  the others and prints well. Found on the way, not fixed: `.figure .mono` in custom.css uses
+  `--sl-font-mono`, which Starlight does not define (it is `--__sl-font-mono`), so monospace labels in all
+  figures show in the normal font. Fixing it makes labels wider, so every figure needs a new look.
+
+- 2026-12-19: **The owner always reviews the Vietnamese page** (owner). Both languages are written in one
+  task (CLAUDE.md "Two languages", `/post`). A chapter's `index.md` is written with its first section.
+
+- 2026-12-19: **2.1 drafted** (EN, about 1,750 words, three figures, Vale clean). The lab is `qemu_arm` and the
+  Orange Pi PC, not sandbox, because sandbox already has nearly every command on. Story: turn `mtest` on
+  in `menuconfig` -> its default range 0x0-0x1000 erases the first 256 KiB of qemu_arm's flash (writing
+  0x20 is the erase command, checked with a single `mw.l 0 20`) -> set the range in RAM -> `depends on`,
+  `select`, `imply` on the Orange Pi PC -> `savedefconfig` -> `auto.conf`/`autoconf.h`, `#ifdef` vs
+  `IS_ENABLED()` -> `sunxi_gpio.c` compiled twice for `CONFIG_IS_ENABLED()` -> `CFG_`. Not tested: the
+  failed `select` warning, only read in `scripts/kconfig/symbol.c`.
 
 - 2026-12-19: **Book layout finished.** Contents page (`contents.mdx`, EN and VI) before the Preface in the
   sidebar, with a second link on the title page. `src/components/BookContents.astro` builds it from the

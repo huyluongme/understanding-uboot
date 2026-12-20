@@ -1,0 +1,26 @@
+[1m[36m[44m .config - U-Boot 2026.10 Configuration
+ + Search (memtest) + Memory commands qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+  [37m[47mlqqqqqqqqqqqqqqqqqqqqqqqqqqqq[34m Memory commands [37mqqqqqqqqqqqqqqqqqqqqqqqqqqqq[0m[30m[47mk[1m[36m[44m
+  [37m[47mx[0m[30m[47m  Arrow keys navigate the menu.  <Enter> selects submenus ---> (or empty x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m  submenus ----).  Highlighted letters are hotkeys.  Pressing <Y>        x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m  includes, <N> excludes, <M> modularizes features.  Press <Esc><Esc> to x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m  exit, <?> for Help, </> for Search.  Legend: [*] built-in  [ ]         x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m lqqqq[1m[32m-(-)[0m[30m[47mqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq[1m[37mk[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    [ ] [1m[34ml[0m[30m[47moopw                                                        [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    [ ] m[1m[34md[0m[30m[47m5sum                                                       [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    [ ] m[1m[34me[0m[30m[47mminfo                                                      [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    [*] m[1m[34md[0m[30m[47m, mm, nm, mw, cp, cmp, base, loop                          [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    [ ] m[1m[34ms[0m[30m[47m - Memory search                                           [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    [ ] [1m[34mE[0m[30m[47mnable cyclic md/mw commands                                 [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    [*] [1m[34mr[0m[30m[47mandom                                                       [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    [1m[37m[44m[*] m[33me[37mmtest[0m[30m[47m                                                      [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    [ ]   [1m[34mA[0m[30m[47mlternative test (NEW)                                     [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    (0x0) [1m[34md[0m[30m[47mefault start address for mtest (NEW)                      [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    (0x1000) [1m[34md[0m[30m[47mefault end address for mtest (NEW)                     [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m x    [ ] [1m[34ms[0m[30m[47mha1sum                                                      [1m[37mx[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m m[1m[37mqqqq[32m.(+)[37mqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0m[30m[47m x[1m[40m  [36m[44m
+  [37m[47mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq[0m[30m[47mu[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m        [1m[37m[44m<[33mS[37melect>[0m[30m[47m    <[1m [0m[31m[47mE[1m[30mxit [0m[30m[47m>    <[1m [0m[31m[47mH[1m[30melp [0m[30m[47m>    <[1m [0m[31m[47mS[1m[30mave [0m[30m[47m>    <[1m [0m[31m[47mL[1m[30moad [0m[30m[47m>         x[1m[40m  [36m[44m
+  [37m[47mm[0m[30m[47mqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[1m[40m  [36m[44m
+    [30m[40m                                                                           [36m[44m
+

@@ -1,0 +1,60 @@
+
+
+U-Boot 2026.10 (Dec 19 2026 - 22:15:41 +0700)
+
+DRAM:  1 GiB
+using memory 0x7e685000-0x7f6c5000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+*** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+
+Hit any key to stop autoboot: 0
+=> mtest
+Testing 41000000 ... 42000000:
+Pattern 00000000  Writing...  Reading...Iteration:      3
+Tested 3 iteration(s) with 0 errors.
+=>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

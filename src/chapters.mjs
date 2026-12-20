@@ -7,7 +7,7 @@
 // page show them only on the dev server.
 const list = [
 	{ dir: 'intro', en: 'Getting started', vi: 'Nhập môn', published: true },
-	{ dir: 'build-system', en: 'Build system', vi: 'Hệ thống build' },
+	{ dir: 'build-system', en: 'Build system', vi: 'Hệ thống build', published: true },
 	{ dir: 'boot-flow', en: 'Boot flow', vi: 'Quy trình boot' },
 	{ dir: 'driver-model', en: 'Device tree & Driver Model', vi: 'Device tree và Driver Model' },
 	{ dir: 'code', en: 'How the code is organised', vi: 'Code được tổ chức thế nào' },

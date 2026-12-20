@@ -134,6 +134,97 @@ class Fig:
                 f'{marker}{"".join(self.o)}</svg><figcaption>{cap}</figcaption></figure>')
 
 
+# Colours of a terminal, for screens(): the usual 16, with the bold ones brightened only where they
+# sit on a dark background.
+TERM = {0: '#2e3436', 1: '#cc0000', 2: '#4e9a06', 3: '#c4a000', 4: '#2f5597', 5: '#75507b',
+        6: '#06989a', 7: '#d9dad6'}
+BRIGHT = {1: '#ef2929', 3: '#fce94f', 6: '#7fe0e0', 7: '#ffffff'}
+BOX = {'q': 'lr', 'x': 'ud', 'l': 'rd', 'k': 'ld', 'm': 'ru', 'j': 'lu', 't': 'udr', 'u': 'udl',
+       'v': 'lru', 'w': 'lrd', 'n': 'lrud'}
+
+
+def screen(name, ans_path, label, cols=80, cw=9, ch=18):
+    """A terminal screen as a figure, from `tmux capture-pane -e -p`. Every run of text is fitted to
+    its cells and the box lines are drawn, so it looks the same whatever the font. The colours are
+    the program's own and do not follow the light/dark theme, like a screenshot."""
+    cells = []
+    fg, bg, bold, acs = 7, 0, False, False
+    for line in open(ans_path, encoding='utf-8').read().split('\n'):
+        row = []
+        i = 0
+        while i < len(line):
+            m = re.match(r'\x1b\[([0-9;]*)m', line[i:])
+            if m:
+                for c in (int(x or 0) for x in m.group(1).split(';')):
+                    if c == 0:
+                        fg, bg, bold = 7, 0, False
+                    elif c == 1:
+                        bold = True
+                    elif 30 <= c <= 37:
+                        fg = c - 30
+                    elif 40 <= c <= 47:
+                        bg = c - 40
+                    elif c == 39:
+                        fg = 7
+                    elif c == 49:
+                        bg = 0
+                    else:
+                        raise SystemExit(f'{ans_path}: SGR {c} not handled')
+                i += m.end()
+                continue
+            c = line[i]
+            i += 1
+            if c in '\x0e\x0f':
+                acs = c == '\x0e'
+                continue
+            if acs and c not in BOX:          # arrows of the same line-drawing set
+                row.append(({'+': '→', '-': '↑', '.': '↓'}.get(c, c), fg, bg, bold, False))
+            else:
+                row.append((c, fg, bg, bold, acs))
+        # tmux leaves out the blank cells at the end of a line: they keep the last colour
+        row += [(' ', fg, bg, bold, False)] * (cols - len(row))
+        cells.append(row[:cols])
+    while cells and all(c[0] == ' ' for c in cells[-1]):
+        cells.pop()
+    f = Fig(name, cols * cw, len(cells) * ch, label)
+    for y, row in enumerate(cells):
+        x = 0
+        while x < cols:                       # backgrounds
+            n = x
+            while n < cols and row[n][2] == row[x][2]:
+                n += 1
+            f.o.append(f'<rect x="{x * cw}" y="{y * ch}" width="{(n - x) * cw}" height="{ch + (y < len(cells) - 1)}" '
+                       f'fill="{TERM[row[x][2]]}"/>')
+            x = n
+    for y, row in enumerate(cells):
+        def colour(c):
+            return BRIGHT.get(c[1], TERM[c[1]]) if c[3] else TERM[c[1]]
+        lines = {}
+        for x, c in enumerate(row):           # box lines
+            if c[4] and c[0] in BOX:
+                cx, cy = x * cw + cw / 2, y * ch + ch / 2
+                ends = {'l': (x * cw, cy), 'r': ((x + 1) * cw, cy), 'u': (cx, y * ch), 'd': (cx, (y + 1) * ch)}
+                lines.setdefault(colour(c), []).extend(
+                    f'M{cx:g},{cy:g} L{ends[e][0]:g},{ends[e][1]:g}' for e in BOX[c[0]])
+        for col, d in lines.items():
+            f.o.append(f'<path d="{" ".join(d)}" stroke="{col}" stroke-width="1.2" fill="none"/>')
+        x = 0
+        while x < cols:                       # text, one element per run of the same style
+            c = row[x]
+            if c[0] == ' ' or c[4]:
+                x += 1
+                continue
+            n = x
+            while n < cols and not row[n][4] and row[n][1] == c[1] and row[n][3] == c[3] \
+                    and not (row[n][0] == ' ' and (n + 1 >= cols or row[n + 1][0] == ' ')):
+                n += 1
+            s = ''.join(r[0] for r in row[x:n])
+            f.o.append(f'<text x="{x * cw}" y="{y * ch + 13}" textLength="{len(s) * cw}" lengthAdjust="spacingAndGlyphs" '
+                       f'class="term{" b" if c[3] else ""}" fill="{colour(c)}">{esc(s)}</text>')
+            x = n
+    return f.html()
+
+
 FIG_LINE = re.compile(r'^<figure class="figure"[^>]*\bdata-fig="([\w-]+)"[^>]*>.*$', re.M)
 
 

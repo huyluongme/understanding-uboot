@@ -87,7 +87,7 @@ Orange Pi PC không có vendor, và `board/sunxi/` không phải thư mục riê
 ([`mach-sunxi/Kconfig`](uboot:arch/arm/mach-sunxi/Kconfig#L887-L891)), nên cả 178 defconfig
 Allwinner trong cây mã nguồn dùng chung `board/sunxi/`. Thứ phân biệt Orange Pi PC với 177 board
 kia là defconfig và device tree của nó. Nhiều board được port theo cách này: một defconfig, một
-device tree, và board code chỉ cho những gì hai thứ kia không mô tả được. Mục 2.1 giải thích
+device tree, và board code chỉ cho những gì hai thứ kia không mô tả được. [Mục 2.1](/understanding-uboot/vi/build-system/kconfig/) giải thích
 Kconfig, còn Mục 9.1 nói một bản port board gồm những gì.
 
 `sun8i-h3-orangepi-pc.dts` là bản copy device tree mà Linux dùng cho board này. Các board mới hơn

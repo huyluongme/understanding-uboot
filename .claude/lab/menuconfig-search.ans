@@ -1,0 +1,24 @@
+[1m[36m[44m .config - U-Boot 2026.10 Configuration
+ + Search (memtest) qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+  [37m[47mlqqqqqqqqqqqqqqqqqqqqqqqqqqqq[34m Search Results [37mqqqqqqqqqqqqqqqqqqqqqqqqqqqqq[0m[30m[47mk[1m[36m[44m
+  [37m[47mx[0m[30m[47m Symbol: CMD_MEMTEST [=n]                                                x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m Type  : bool                                                            x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m Prompt: memtest                                                         x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m   Location:                                                             x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m     -> Command line interface (CMDLINE [=y])                            x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m (1)   -> Memory commands                                                x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m   Defined at cmd/Kconfig:1014                                           x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m   Depends on: CMDLINE [=y]                                              x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m                                                                         x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m                                                                         x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m Symbol: SYS_ALT_MEMTEST [=n]                                            x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m Type  : bool                                                            x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m Prompt: Alternative test                                                x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m   Location:                                                             x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m     -> Command line interface (CMDLINE [=y])                            x[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m       -> Memory commands                                                x[1m[40m  [36m[44m
+  [37m[47mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq[34m( 25%)[37mqq[0m[30m[47mu[1m[40m  [36m[44m
+  [37m[47mx[0m[30m[47m                                [1m[37m[44m< [33mE[37mxit >[0m[30m[47m                                 x[1m[40m  [36m[44m
+  [37m[47mm[0m[30m[47mqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[1m[40m  [36m[44m
+    [30m[40m                                                                           [36m[44m
+

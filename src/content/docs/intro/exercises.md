@@ -197,7 +197,7 @@ $ grep CONFIG_CMD_POWEROFF build-orangepi_pc/.config
 
 `CONFIG_CMD_FLASH` depends on a NOR flash driver ([`cmd/Kconfig`](uboot:cmd/Kconfig#L1218-L1221)).
 `qemu_arm` runs from NOR flash and keeps its environment there, so its build has such a driver. The Orange
-Pi PC boots from an SD card, and its build has none. Chapter 2 explains how settings depend on each other.
+Pi PC boots from an SD card, and its build has none. [Section 2.1](/understanding-uboot/build-system/kconfig/#settings-that-need-each-other) explains how settings depend on each other.
 
 When a board does not know a command you read about, check the same three things: the file, its `.o` and
 the setting.
