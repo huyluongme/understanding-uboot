@@ -269,8 +269,9 @@ $ grep -A1 '\.text\.dram_init$' build-orangepi_pc/u-boot.map
 
 Một tên, hai board, hai file. Số đầu là địa chỉ của hàm trong image lúc link, số sau là kích thước
 tính bằng byte. Địa chỉ của Orange Pi PC bắt đầu từ `0x4a000000` trong DRAM, nơi SPL nạp U-Boot,
-còn địa chỉ của `qemu_arm` bắt đầu từ 0, trong flash. Mục 2.2 giải thích file map, còn Mục 5.1 giải
-thích vì sao code khởi động dùng chung lại gọi được `dram_init()` của board bạn.
+còn địa chỉ của `qemu_arm` bắt đầu từ 0, trong flash.
+[Mục 2.2](/understanding-uboot/vi/build-system/kbuild-outputs/#link-ra-u-boot) giải thích file map, còn
+Mục 5.1 giải thích vì sao code khởi động dùng chung lại gọi được `dram_init()` của board bạn.
 
 ## Đọc code trong editor
 

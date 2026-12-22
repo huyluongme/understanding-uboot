@@ -1,0 +1,29 @@
+# 64 KiB array in cmd/version.c, qemu_arm
+## bss
+15a16,17
+> static char scratch[64 * 1024];
+> 
+21a24
+> 	printf("scratch at %p\n", scratch);
+u-boot.bin 1303480 (before: 1303432)
+ .bss.scratch   0x0011b324    0x10000 cmd/version.o
+ .bss.test_device_path
+.data                26076   1119640
+.bss                126124   1159776
+scratch at 7f7d1324
+relocaddr   = 0x7f6b6000
+reloc off   = 0x7f6b6000
+## data
+15a16,17
+> static char scratch[64 * 1024] = { 1 };
+> 
+21a24
+> 	printf("scratch at %p\n", scratch);
+u-boot.bin 1369016 (before: 1303432)
+ .data.scratch  0x001117d8    0x10000 cmd/version.o
+ .data.bootdev_subcmds
+.data                91612   1119640
+.bss                 60588   1225312
+scratch at 7f7c77d8
+relocaddr   = 0x7f6b6000
+reloc off   = 0x7f6b6000

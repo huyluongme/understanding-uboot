@@ -17,8 +17,8 @@ parts. Every section must serve that flow. Topics outside it wait in the backlog
 - **Lab:** S = sandbox, V = QEMU virt, 32-bit Arm (`qemu_arm`), O = QEMU orangepi-pc, H = real board
   (Orange Pi PC), - = reading only. The book is 32-bit Arm throughout (owner, 2026-12-13): both Arm
   targets and the real board use Armv7 cores. What changes on 64-bit Arm is one appendix page (A.5).
-- **Published:** the title page, the Contents page, the Preface, the Chapter 1 overview, 1.1-1.6, the Chapter 2 overview
-  and 2.1 are on the site (`published: true` for `intro` and `build-system`). Every other page is `draft: true` and shows only on the dev
+- **Published:** the title page, the Contents page, the Preface, the Chapter 1 overview, 1.1-1.6, the Chapter 2 overview,
+  2.1 and 2.2 are on the site (`published: true` for `intro` and `build-system`). Every other page is `draft: true` and shows only on the dev
   server. A section goes live (drop `draft: true`) when the owner approves it. Other chapters get
   `published: true` in `src/chapters.mjs` when their first section is approved.
 - **File:** `src/content/docs/<chapter>/<slug>.md` (EN) and `src/content/docs/vi/<chapter>/<slug>.md` (VI)
@@ -43,9 +43,9 @@ a crash report needs them, and stepping through start-up assembly moves to 3.3.
 | ID | Slug | Title | Lab | Tier | EN | VI |
 |---|---|---|---|---|---|---|
 | 2.1 | kconfig | Kconfig, defconfig and CONFIG_IS_ENABLED() | V O | B | done | done |
-| 2.2 | kbuild-outputs | Kbuild, its outputs and binman | V O | B | todo | todo |
-| 2.3 | linker-script | The linker script, sections and linker lists | V | A | todo | todo |
-| 2.4 | exercises | Exercises | S V | B | todo | todo |
+| 2.2 | kbuild-outputs | Kbuild, its outputs and binman | V O | B | done | done |
+| 2.3 | linker-script | The linker script, sections and linker lists | V O | A | draft | draft |
+| 2.4 | exercises | Exercises | V O | B | draft | draft |
 
 ## Chapter 3: Boot flow (`boot-flow/`)
 

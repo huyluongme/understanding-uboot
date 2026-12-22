@@ -1,0 +1,22 @@
+# u-boot-sunxi-with-spl.bin by hand
+  24576 spl/sunxi-spl.bin
+ 539728 u-boot.img
+ 572496 u-boot-sunxi-with-spl.bin
+1136800 total
+$ xxd around the end of SPL and the start of u-boot.img
+00005ff0: 0000 0000 0000 0000 0000 0000 0000 0000  ................
+00006000: ffff ffff ffff ffff ffff ffff ffff ffff  ................
+00006010: ffff ffff ffff ffff ffff ffff ffff ffff  ................
+00008000: 2705 1956 6662 6768 6b1e ae0b 0008 3c10  '..Vfbghk.....<.
+00008010: 4a00 0000 4a00 0000 9b35 1417 1102 0500  J...J....5......
+00008020: 552d 426f 6f74 2032 3032 362e 3130 2066  U-Boot 2026.10 f
+00008030: 6f72 2073 756e 7869 2062 6f61 7264 0000  or sunxi board..
+cmp my.bin u-boot-sunxi-with-spl.bin: no output, identical
+
+## without the padding: SPL stops after 'Trying to boot from MMC1'
+U-Boot SPL 2026.10 (Dec 13 2026 - 21:38:50 +0700)
+DRAM: 1024 MiB
+Failed to set core voltage! Can't set CPU frequency
+Trying to boot from MMC1
+[no countdown within 8 s]
+QEMU: Terminated

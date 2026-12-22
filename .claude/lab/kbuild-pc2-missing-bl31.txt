@@ -1,0 +1,25 @@
+  DTC     arch/arm/dts/sun50i-h5-orangepi-zero-plus2.dtb
+  COPY    dts/dt.dtb
+  CAT     u-boot-dtb.bin
+  MKIMAGE u-boot.img
+  COPY    u-boot.dtb
+  MKIMAGE u-boot-dtb.img
+  COPY    u-boot.bin
+  BINMAN  .binman_stamp
+Image 'u-boot-sunxi-with-spl' is missing external blobs and is non-functional: atf-bl31
+
+/binman/u-boot-sunxi-with-spl/fit/images/atf/atf-bl31 (bl31.bin):
+   Please read the section on ARM Trusted Firmware (ATF) in
+   board/sunxi/README.sunxi64
+
+Image 'u-boot-sunxi-with-spl' has faked external blobs and is non-functional: bl31.bin
+
+Image 'u-boot-sunxi-with-spl' is missing optional external blobs but is still functional: scp
+
+/binman/u-boot-sunxi-with-spl/fit/images/scp/scp (scp.bin):
+   SCP firmware is required for system suspend, but is otherwise optional.
+   Please read the section on SCP firmware in board/sunxi/README.sunxi64
+
+Some images are invalid
+make[1]: *** [.../u-boot/Makefile:1410: .binman_stamp] Error 103
+make: *** [Makefile:189: __sub-make] Error 2

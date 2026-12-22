@@ -1,0 +1,82 @@
+# static int calls in dram_init()
+## qemu_arm
+121a122,126
+> 	static int calls;
+> 
+> 	calls++;
+> 	printf("dram_init: call %d\n", calls);
+> 
+0011b270 ? __bss_start
+0011b270 ? calls.0
+U-Boot 2026.10 (Dec 22 2026 - 21:58:00 +0700)
+DRAM:  dram_init: call 33
+1 GiB
+using memory 0x7e686000-0x7f6c6000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...*** Warning - bad CRC, using default environment
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+ .bss.calls.0   0x0011b270        0x4 board/emulation/qemu-arm/qemu-arm.o
+ .bss.images    0x0011b274       0xc4 boot/bootm.o
+$ xxd -s 0x11b270 -l 8 -e u-boot.bin
+0011b270: 00000020 00000017                     .......
+=> md.l 0x11b270 2
+0011b270: 00000020 00000017                     .......
+=> QEMU: Terminated
+## Orange Pi PC
+274a275,278
+> 	static int calls;
+> 
+> 	calls++;
+> 	printf("dram_init: call %d\n", calls);
+ .bss.calls.1   0x4a06defc        0x4 board/sunxi/board.o
+$ xxd -s 0x6defc -l 4 -e u-boot.bin
+0006defc: 00000017                             ....
+U-Boot SPL 2026.10 (Dec 22 2026 - 21:57:10 +0700)
+DRAM: 1024 MiB
+Failed to set core voltage! Can't set CPU frequency
+Trying to boot from MMC1
+U-Boot 2026.10 (Dec 22 2026 - 21:57:10 +0700) Allwinner Technology
+CPU:   Allwinner H3 (SUN8I 0000)
+Model: Xunlong Orange Pi PC
+DRAM:  dram_init: call 24
+1 GiB
+Core:  72 devices, 21 uclasses, devicetree: separate
+WDT:   Not starting watchdog@1c20ca0
+MMC:   mmc@1c0f000: 0
+Loading Environment from FAT...Unable to use mmc 0:0...
+Warning: HDMI PHY init timeout!
+## the copy in RAM: good build, then this one
+=> md.l 0x7df88000 10
+7df88000: ea0000b8 e59ff014 e59ff014 e59ff014  ................
+7df88010: e59ff014 e59ff014 e59ff014 e59ff014  ................
+7df88020: 7df88060 7df880c0 7df88120 7df88180  `..}...} ..}...}
+7df88030: 7df881e0 7df88240 7df882a0 deadbeef  ...}@..}...}....
+=> QEMU: Terminated
+=> md.l 0x7df88000 10
+7df88000: ea0000b8 e59ff014 e59ff014 e59ff014  ................
+7df88010: e59ff014 e59ff014 e59ff014 e59ff014  ................
+7df88020: 4a000060 7df880c0 7df88120 7df88180  `..J...} ..}...}
+7df88030: 7df881e0 7df88240 7df882a0 deadbeef  ...}@..}...}....
+=> QEMU: Terminated
+relocaddr   = 0x7df88000
+reloc off   = 0x33f88000
+
+## Orange Pi PC, static int calls __section(".data")
+275:	static int calls __section(".data");
+rc=0
+4a068258 d calls.1
+DRAM:  dram_init: call 1
+=> md.l 0x7df88020 4
+7df88020: 7df88060 7df880c0 7df88120 7df88180  `..}...} ..}...}
+
+## qemu_arm, static int calls = 0
+122:	static int calls = 0;
+rc=0
+ .bss.calls.0   0x0011b270        0x4 board/emulation/qemu-arm/qemu-arm.o
+ .bss.images    0x0011b274       0xc4 boot/bootm.o
+DRAM:  dram_init: call 33

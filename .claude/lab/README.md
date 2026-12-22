@@ -196,3 +196,45 @@ Section 2.1 (Kconfig), 2026-12-19, build directories removed afterwards:
   one 80x26), `tmux capture-pane -e -p` with colours. Drawn by `screen()` in `.claude/figures/figlib.py`.
   Leave `menuconfig` from its own menu (Esc twice, No) before closing tmux. After `tmux kill-session` alone,
   `mconf` keeps running and takes a whole CPU core (2026-12-20). Check with `pgrep -a mconf`.
+
+Section 2.2 (Kbuild, outputs, binman), 2026-12-21. Fresh builds in `u-boot/build-kb-qemu`, `build-kb-opi`
+(same `.config` as `build-qemu_arm` / `build-orangepi_pc`, checked with diff) and `build-kb-pc2`:
+- `kbuild-qemu-build.txt`, `kbuild-opi-build.txt`  full logs of `make -j` after the defconfig.
+- `kbuild-qemu-touch.txt`  rebuild after `touch drivers/serial/serial_pl01x.c`. `common/version.o` and the
+  `lib/efi_selftest` apps are rebuilt on every `make`, so `u-boot` is always linked again.
+- `kbuild-v1-one-file.txt`  `make V=1 drivers/serial/serial_pl01x.o`. The gcc line is 1,555 characters.
+- `kbuild-outputs.txt`  `ar t` of cmd/built-in.a (61 objects, thin archive of 9,668 bytes), sizes of all
+  outputs, `cmp u-boot.bin u-boot-nodtb.bin` (qemu_arm, identical: OF_OMIT_DTB=y, Makefile L1509-L1522), the two map lookups
+  (do_bdinfo kept at 0x4a009be8, bdinfo_print_size discarded, only arch/microblaze calls it), `xxd` of the
+  eGON header (checksum at 0xc, length 0x6000 at 0x10), `mkimage -l u-boot.img`, binman's map and command.
+- `kbuild-link-parts.txt`  (2026-12-22) qemu_arm: the six functions of bdinfo.o, the two headings of u-boot.map with the
+  lines of do_bdinfo and bdinfo_print_size, the link without `--whole-archive` (13 of 115 commands left, 12 of 99 on
+  the Orange Pi PC, done with `--start-group` in `build-kb-*`), the parts of the ELF file, and `-bios u-boot` (silent).
+- `kbuild-pc2-missing-bl31.txt`  orangepi_pc2 (H5, aarch64-linux-gnu-) without BL31: binman warns, make exits
+  with Error 103, but u-boot-sunxi-with-spl.bin (884,245 bytes) is written with fake bl31.bin/scp.bin
+  (0-byte files in binman-fake/).
+- Facts from the source: SPL finds u-boot.img at SYS_MMCSD_RAW_MODE_U_BOOT_SECTOR (0x40) +
+  ..._DATA_PART_OFFSET (0x10) = sector 0x50 = 40 KiB (common/spl/spl_mmc.c L424-L429,
+  board_spl_mmc_get_uboot_raw_sector() in arch/arm/mach-sunxi/board.c takes the max with the eGON length).
+  mkimage pads sunxi-spl.bin to 8 KiB (PAD_SIZE in tools/sunxi_egon.c). `_start` is in arch/arm/lib/vectors.S
+  (.vectors, first in u-boot.lds), start.o comes right after it.
+
+Section 2.3 (linker script), 2026-12-21, on `build-qemu_arm` and `build-orangepi_pc`:
+- `ldscript-sections.txt`  `size -A` of mem.o, serial_pl01x.o and u-boot, the three map lookups (do_mem_md 0x1bffc,
+  dp_last_length 0x111b6c, dp_last_addr 0x11b78c), `-Ttext` of every build, md's entry from `make cmd/mem.i`, `nm` of
+  the list `cmd` (115 entries of 28 bytes between 0x117bc0 and 0x118854). `.rel.dyn` is 0x23148 bytes = 17,961 entries.
+- `ldscript-md-vars.txt`  qemu_arm, `-m 1G`, relocaddr 0x7f6c6000: `md` reads its own variables and its own list
+  entry, in flash and in RAM. `.bss` and `.rel.dyn` both start at 0x11b240 (OVERLAY).
+- `ldscript-wrong-text-base.txt`  qemu_arm with CONFIG_TEXT_BASE=0x10000 prints nothing at all.
+- `ldscript-spl-overflow.txt`  orangepi_pc, SPL_FS_FAT=y and CC_OPTIMIZE_FOR_SPEED=y: `.sram` overflows by 2,552
+  bytes. The limit is 0x5fa0 = 24,480 bytes. One of the two alone still fits (22,832 and 22,376 bytes).
+
+Section 2.4 (exercises), 2026-12-21, each change tried in a scratch copy of the pinned tree, `u-boot/` stayed clean:
+- `ex2-own-setting.txt`  BOARD_HELLO: the question `make` asks, the files compiled with the setting off and on, the boot
+  log, the link error without `IS_ENABLED()`. With no input (a script), `make` waits at the question.
+- `ex2-image-by-hand.txt`  `cp`/`tr`/`cat` give the same file as binman (`cmp`), and the boot without the padding.
+- `ex2-64k.txt`  a 64 KiB array in `.bss` (+48 bytes) and in `.data` (+65,584), relocaddr 0x7f6b6000 in both.
+- `ex2-early-static.txt`  `static int calls` in dram_init(): 33 on qemu_arm (0x20, first word of `.rel.dyn`), 24 on the
+  Orange Pi PC (type 0x17 + 1, so relocate.S skips the entry and 0x7df88020 keeps 0x4a000060), `= 0` changes
+  nothing, `__section(".data")` gives 1.
+- `ex2-no-keep.txt`  u-boot.lds without KEEP: 317,616 bytes, no command left, stops at initf_dm().

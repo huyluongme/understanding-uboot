@@ -1,0 +1,62 @@
+# What the linker takes and throws out, and what is in the ELF file (qemu_arm)
+$ arm-linux-gnueabihf-nm build-qemu_arm/cmd/bdinfo.o | grep " T "
+00000000 T bdinfo_print_mhz
+00000000 T bdinfo_print_num_l
+00000000 T bdinfo_print_num_ll
+00000000 T bdinfo_print_size
+00000000 T bdinfo_print_str
+00000000 T do_bdinfo
+
+$ grep -A1 -nE (headings and two functions) build-qemu_arm/u-boot.map
+573:Discarded input sections
+574-
+--
+1160: .text.bdinfo_print_size
+1161-                0x00000000       0x34 cmd/bdinfo.o
+--
+3956:Linker script and memory map
+3957-
+--
+5435: .text.do_bdinfo
+5436-                0x00014c38      0x390 cmd/bdinfo.o
+
+## the saved ld command run again, --whole-archive replaced by --start-group/--end-group
+## (an archive member is taken only if it is needed; without the group the link fails, the archives need each other)
+qemu  with    1303432 bytes, 115 commands, 52 drivers, do_bdinfo 1
+qemu  group    442368 bytes,  13 commands, 13 drivers, do_bdinfo 0
+opi   with     509360 bytes,  99 commands, 46 drivers, do_bdinfo 1
+opi   group    297064 bytes,  12 commands, 12 drivers, do_bdinfo 0
+
+$ xxd -l 16 build-qemu_arm/u-boot; xxd -l 16 build-qemu_arm/u-boot-nodtb.bin
+00000000: 7f45 4c46 0101 0100 0000 0000 0000 0000  .ELF............
+00000000: b800 00ea 14f0 9fe5 14f0 9fe5 14f0 9fe5  ................
+
+$ arm-linux-gnueabihf-readelf -S -W build-qemu_arm/u-boot
+Section Headers:
+  [Nr] Name              Type            Addr     Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        00000000 010000 00043c 00  AX  0   0 32
+  [ 2] .efi_runtime      PROGBITS        00000440 010440 001324 00 WAX  0   0  8
+  [ 3] .text_rest        PROGBITS        00001780 011780 0cc2ac 00  AX  0   0 32
+  [ 4] .rodata           PROGBITS        000cda30 0dda30 043b43 00   A  0   0 16
+  [ 5] .data             PROGBITS        00111578 121578 0065dc 00  WA  0   0  8
+  [ 6] .got.plt          PROGBITS        00117b54 127b54 00000c 04  WA  0   0  4
+  [ 7] __u_boot_list     PROGBITS        00117b60 127b60 0035c8 00  WA  0   0  4
+  [ 8] .efi_runtime_rel  REL             0011b128 12b128 000118 08   A  0   0  4
+  [ 9] .rel.dyn          REL             0011b240 12b240 023148 08   A  0   0  4
+  [10] .bss              PROGBITS        0011b240 14e3c0 00eccc 00   W  0   0 64
+  [11] .ARM.attributes   ARM_ATTRIBUTES  00000000 15d08c 000029 00      0   0  1
+  [12] .comment          PROGBITS        00000000 15d0b5 000026 01  MS  0   0  1
+  [13] .debug_line       PROGBITS        00000000 15d0db 0ed5da 00      0   0  1
+  [14] .debug_info       PROGBITS        00000000 24a6b5 357998 00      0   0  1
+  [15] .debug_abbrev     PROGBITS        00000000 5a204d 069942 00      0   0  1
+  [16] .debug_aranges    PROGBITS        00000000 60b990 00af48 00      0   0  8
+  [17] .debug_str        PROGBITS        00000000 6168d8 038c4d 01  MS  0   0  1
+  [18] .debug_loc        PROGBITS        00000000 64f525 14f863 00      0   0  1
+  [19] .debug_ranges     PROGBITS        00000000 79ed88 022f48 00      0   0  8
+  [20] .debug_frame      PROGBITS        00000000 7c1cd0 021650 00      0   0  4
+  [21] .symtab           SYMTAB          00000000 7e3320 035010 10     22 10929  4
+  [22] .strtab           STRTAB          00000000 818330 016e04 00      0   0  1
+  [23] .shstrtab         STRTAB          00000000 82f134 0000fc 00      0   0  1
+
+## qemu-system-arm -bios build-qemu_arm/u-boot (the ELF file): no output from U-Boot in 6 seconds

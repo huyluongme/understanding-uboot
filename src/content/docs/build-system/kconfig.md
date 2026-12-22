@@ -343,7 +343,8 @@ obj-$(CONFIG_CMD_FLASH) += flash.o
 ```
 
 With `CONFIG_CMD_FLASH=y` it adds `flash.o` to the list `obj-y`, the files to build. Without it, the list is
-`obj-`, which nothing uses. Section 2.2 shows how `make` goes through these lists.
+`obj-`, which nothing uses. [Section 2.2](/understanding-uboot/build-system/kbuild-outputs/#kbuild-and-the-obj-y-lists)
+shows how `make` goes through these lists.
 
 `autoconf.h` has the same settings as C macros:
 

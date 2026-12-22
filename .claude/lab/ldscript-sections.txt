@@ -1,0 +1,336 @@
+$ arm-linux-gnueabihf-size -A build-qemu_arm/cmd/mem.o
+build-qemu_arm/cmd/mem.o  :
+section                          size   addr
+.text                               0      0
+.data                               0      0
+.bss                                0      0
+.text.do_mem_md                   220      0
+.rodata.do_mem_base.str1.1         23      0
+.text.do_mem_base                  60      0
+.rodata.do_mem_crc.str1.1           6      0
+.text.do_mem_crc                   68      0
+.rodata.do_random.str1.1           76      0
+.text.do_random                   236      0
+.text.do_mem_mw                   176      0
+.text.do_mem_loop                 224      0
+.rodata.mod_mem.part.0.str1.1      29      0
+.text.mod_mem.part.0              340      0
+.text.do_mem_mm                    28      0
+.text.do_mem_nm                    28      0
+.rodata.do_mem_cp.str1.1           41      0
+.text.do_mem_cp                   244      0
+.rodata.do_mem_cmp.str1.1          89      0
+.text.do_mem_cmp                  332      0
+.rodata.str1.1                    773      0
+.rodata.CSWTCH.59                  28      0
+__u_boot_list_2_cmd_2_random       28      0
+__u_boot_list_2_cmd_2_loop         28      0
+__u_boot_list_2_cmd_2_base         28      0
+__u_boot_list_2_cmd_2_crc32        28      0
+__u_boot_list_2_cmd_2_cmp          28      0
+__u_boot_list_2_cmd_2_cp           28      0
+__u_boot_list_2_cmd_2_mw           28      0
+__u_boot_list_2_cmd_2_nm           28      0
+__u_boot_list_2_cmd_2_mm           28      0
+__u_boot_list_2_cmd_2_md           28      0
+.bss.base_address                   4      0
+.bss.mm_last_size                   4      0
+.bss.mm_last_addr                   4      0
+.data.dp_last_length                4      0
+.bss.dp_last_size                   4      0
+.bss.dp_last_addr                   4      0
+.debug_info                      8504      0
+.debug_abbrev                    1192      0
+.debug_loc                       7119      0
+.debug_aranges                    112      0
+.debug_ranges                     240      0
+.debug_line                      2667      0
+.debug_str                       4316      0
+.comment                           39      0
+.note.GNU-stack                     0      0
+.debug_frame                      420      0
+.ARM.attributes                    45      0
+Total                           27979
+
+
+$ arm-linux-gnueabihf-size -A build-qemu_arm/drivers/serial/serial_pl01x.o
+build-qemu_arm/drivers/serial/serial_pl01x.o  :
+section                                   size   addr
+.text                                        0      0
+.data                                        0      0
+.bss                                         0      0
+.text.pl01x_putc                            44      0
+.text.pl01x_serial_getinfo                  76      0
+.text.pl01x_serial_getc                     76      0
+.text.pl01x_serial_putc                     28      0
+.text.pl01x_serial_pending                  84      0
+.rodata.pl01x_serial_of_to_plat.str1.1      16      0
+.text.pl01x_serial_of_to_plat              108      0
+.text.pl01x_serial_setbrg                  312      0
+.text.pl01x_serial_probe                   128      0
+.text.printch                               60      0
+.text.printascii                            72      0
+.text.printhex2                             80      0
+.text.printhex4                             68      0
+.text.printhex8                             68      0
+.text.printdec                             108      0
+.text.debug_uart_init                       56      0
+.rodata.str1.1                              33      0
+__u_boot_list_2_driver_2_serial_pl01x       68      0
+.rodata.pl01x_serial_id                     24      0
+.rodata.pl01x_serial_ops                    36      0
+.debug_info                              10589      0
+.debug_abbrev                             1420      0
+.debug_loc                                3643      0
+.debug_aranges                             144      0
+.debug_ranges                              336      0
+.debug_line                               2471      0
+.debug_str                                6293      0
+.comment                                    39      0
+.note.GNU-stack                              0      0
+.debug_frame                               392      0
+.ARM.attributes                             45      0
+Total                                    26917
+
+
+$ arm-linux-gnueabihf-size -A build-qemu_arm/u-boot | (sections of the image)
+build-qemu_arm/u-boot  :
+section               size      addr
+.text                 1084         0
+.efi_runtime          4900      1088
+.text_rest          836268      6016
+.rodata             277315    842288
+.data                26076   1119608
+.got.plt                12   1145684
+__u_boot_list        13768   1145696
+.efi_runtime_rel       280   1159464
+.rel.dyn            143688   1159744
+.bss                 60620   1159744
+.ARM.attributes         41         0
+.comment                38         0
+.debug_line         972250         0
+.debug_info        3504536         0
+.debug_abbrev       432450         0
+.debug_aranges       44872         0
+.debug_str          232525         0
+.debug_loc         1374307         0
+.debug_ranges       143176         0
+.debug_frame        136784         0
+Total              8204990
+
+
+$ grep -A1 -E "^ \.(text\.do_mem_md|data\.dp_last_length|bss\.dp_last_addr)$" build-qemu_arm/u-boot.map
+ .text.do_mem_md
+                0x0001bffc       0xdc cmd/mem.o
+--
+ .data.dp_last_length
+                0x00111b6c        0x4 cmd/mem.o
+--
+ .bss.dp_last_addr
+                0x0011b78c        0x4 cmd/mem.o
+$ grep -o -e "-Ttext [^ ]*" build-*/.u-boot.cmd
+build-qemu_arm/.u-boot.cmd:-Ttext 0x00000000
+build-orangepi_pc/.u-boot.cmd:-Ttext 0x4a000000
+$ make cmd/mem.i, the entry of md
+3840:struct cmd_tbl _u_boot_list_2_cmd_2_md __attribute__((__aligned__(4))) __attribute__((__section__("__u_boot_list_2_""cmd""_2_""md"))) = { "md", 3, 1 ? cmd_always_repeatable : cmd_never_repeatable, do_mem_md, "memory display", "[.b, .w, .l" "" "] address [# of objects]", 
+struct cmd_tbl _u_boot_list_2_cmd_2_md __attribute__((__aligned__(4))) __attribute__((__section__("__u_boot_list_2_""cmd""_2_""md"))) = { "md", 3, 1 ? cmd_always_repeatable : cmd_never_repeatable, do_mem_md, "memory display", "[.b, .w, .l" "" "] address [# of objects]", 
+# 1315 "../cmd/mem.c" 3 4
+((void *)0)
+# 1315 "../cmd/mem.c"
+$ nm: the entries of the list cmd
+00117bc0 D _u_boot_list_2_cmd_2_base
+00117bdc D _u_boot_list_2_cmd_2_bdinfo
+00117bf8 D _u_boot_list_2_cmd_2_blkcache
+00117c14 D _u_boot_list_2_cmd_2_bloblist
+00117c30 D _u_boot_list_2_cmd_2_boot
+00117c4c D _u_boot_list_2_cmd_2_bootd
+00117c68 D _u_boot_list_2_cmd_2_bootdev
+00117c84 D _u_boot_list_2_cmd_2_bootefi
+00117ca0 D _u_boot_list_2_cmd_2_bootelf
+00117cbc D _u_boot_list_2_cmd_2_bootflow
+00117cd8 D _u_boot_list_2_cmd_2_bootm
+00117cf4 D _u_boot_list_2_cmd_2_bootmeth
+00117d10 D _u_boot_list_2_cmd_2_bootp
+00117d2c D _u_boot_list_2_cmd_2_bootstd
+00117d48 D _u_boot_list_2_cmd_2_bootvx
+00117d64 D _u_boot_list_2_cmd_2_bootz
+00117d80 D _u_boot_list_2_cmd_2_chpart
+00117d9c D _u_boot_list_2_cmd_2_cls
+00117db8 D _u_boot_list_2_cmd_2_cmp
+00117dd4 D _u_boot_list_2_cmd_2_coninfo
+00117df0 D _u_boot_list_2_cmd_2_cp
+00117e0c D _u_boot_list_2_cmd_2_crc32
+00117e28 D _u_boot_list_2_cmd_2_cyclic
+00117e44 D _u_boot_list_2_cmd_2_date
+00117e60 D _u_boot_list_2_cmd_2_dfu
+00117e7c D _u_boot_list_2_cmd_2_dhcp
+00117e98 D _u_boot_list_2_cmd_2_dm
+00117eb4 D _u_boot_list_2_cmd_2_echo
+00117ed0 D _u_boot_list_2_cmd_2_editenv
+00117eec D _u_boot_list_2_cmd_2_eficonfig
+00117f08 D _u_boot_list_2_cmd_2_env
+00117f24 D _u_boot_list_2_cmd_2_erase
+00117f40 D _u_boot_list_2_cmd_2_exit
+00117f5c D _u_boot_list_2_cmd_2_ext2load
+00117f78 D _u_boot_list_2_cmd_2_ext2ls
+00117f94 D _u_boot_list_2_cmd_2_ext4load
+00117fb0 D _u_boot_list_2_cmd_2_ext4ls
+00117fcc D _u_boot_list_2_cmd_2_ext4size
+00117fe8 D _u_boot_list_2_cmd_2_false
+00118004 D _u_boot_list_2_cmd_2_fatinfo
+00118020 D _u_boot_list_2_cmd_2_fatload
+0011803c D _u_boot_list_2_cmd_2_fatls
+00118058 D _u_boot_list_2_cmd_2_fatmkdir
+00118074 D _u_boot_list_2_cmd_2_fatrm
+00118090 D _u_boot_list_2_cmd_2_fatsize
+001180ac D _u_boot_list_2_cmd_2_fatwrite
+001180c8 D _u_boot_list_2_cmd_2_fdt
+001180e4 D _u_boot_list_2_cmd_2_flinfo
+00118100 D _u_boot_list_2_cmd_2_fstype
+0011811c D _u_boot_list_2_cmd_2_fstypes
+00118138 D _u_boot_list_2_cmd_2_go
+00118154 D _u_boot_list_2_cmd_2_help
+00118170 D _u_boot_list_2_cmd_2_iminfo
+0011818c D _u_boot_list_2_cmd_2_imxtract
+001181a8 D _u_boot_list_2_cmd_2_itest
+001181c4 D _u_boot_list_2_cmd_2_lbracket
+001181e0 D _u_boot_list_2_cmd_2_lcdputs
+001181fc D _u_boot_list_2_cmd_2_ln
+00118218 D _u_boot_list_2_cmd_2_load
+00118234 D _u_boot_list_2_cmd_2_loadb
+00118250 D _u_boot_list_2_cmd_2_loads
+0011826c D _u_boot_list_2_cmd_2_loadx
+00118288 D _u_boot_list_2_cmd_2_loady
+001182a4 D _u_boot_list_2_cmd_2_loop
+001182c0 D _u_boot_list_2_cmd_2_ls
+001182dc D _u_boot_list_2_cmd_2_md
+001182f8 D _u_boot_list_2_cmd_2_mii
+00118314 D _u_boot_list_2_cmd_2_mkdir
+00118330 D _u_boot_list_2_cmd_2_mm
+0011834c D _u_boot_list_2_cmd_2_mtd
+00118368 D _u_boot_list_2_cmd_2_mtdparts
+00118384 D _u_boot_list_2_cmd_2_mv
+001183a0 D _u_boot_list_2_cmd_2_mw
+001183bc D _u_boot_list_2_cmd_2_net
+001183d8 D _u_boot_list_2_cmd_2_nm
+001183f4 D _u_boot_list_2_cmd_2_nvme
+00118410 D _u_boot_list_2_cmd_2_panic
+0011842c D _u_boot_list_2_cmd_2_part
+00118448 D _u_boot_list_2_cmd_2_pci
+00118464 D _u_boot_list_2_cmd_2_ping
+00118480 D _u_boot_list_2_cmd_2_poweroff
+0011849c D _u_boot_list_2_cmd_2_printenv
+001184b8 D _u_boot_list_2_cmd_2_protect
+001184d4 D _u_boot_list_2_cmd_2_pxe
+001184f0 D _u_boot_list_2_cmd_2_qfw
+0011850c D _u_boot_list_2_cmd_2_question_mark
+00118528 D _u_boot_list_2_cmd_2_random
+00118544 D _u_boot_list_2_cmd_2_reset
+00118560 D _u_boot_list_2_cmd_2_rm
+0011857c D _u_boot_list_2_cmd_2_run
+00118598 D _u_boot_list_2_cmd_2_save
+001185b4 D _u_boot_list_2_cmd_2_saveenv
+001185d0 D _u_boot_list_2_cmd_2_scsi
+001185ec D _u_boot_list_2_cmd_2_scsiboot
+00118608 D _u_boot_list_2_cmd_2_setcurs
+00118624 D _u_boot_list_2_cmd_2_setenv
+00118640 D _u_boot_list_2_cmd_2_setexpr
+0011865c D _u_boot_list_2_cmd_2_showvar
+00118678 D _u_boot_list_2_cmd_2_size
+00118694 D _u_boot_list_2_cmd_2_sleep
+001186b0 D _u_boot_list_2_cmd_2_source
+001186cc D _u_boot_list_2_cmd_2_spawn
+001186e8 D _u_boot_list_2_cmd_2_test
+00118704 D _u_boot_list_2_cmd_2_tftpboot
+00118720 D _u_boot_list_2_cmd_2_tpm
+0011873c D _u_boot_list_2_cmd_2_tpm2
+00118758 D _u_boot_list_2_cmd_2_true
+00118774 D _u_boot_list_2_cmd_2_usb
+00118790 D _u_boot_list_2_cmd_2_usbboot
+001187ac D _u_boot_list_2_cmd_2_ut
+001187c8 D _u_boot_list_2_cmd_2_vbe
+001187e4 D _u_boot_list_2_cmd_2_version
+00118800 D _u_boot_list_2_cmd_2_virtio
+0011881c D _u_boot_list_2_cmd_2_wait
+00118838 D _u_boot_list_2_cmd_2_wget
+markers: __u_boot_list_2_cmd_1 / _3 in the map
+ __u_boot_list_2_cmd_1
+                0x00117bc0        0x0 cmd/help.o
+ __u_boot_list_2_cmd_1
+                0x00117bc0        0x0 common/command.o
+--
+ __u_boot_list_2_cmd_3
+                0x00118854        0x0 cmd/help.o
+ __u_boot_list_2_cmd_3
+                0x00118854        0x0 common/command.o
+
+OUTPUT_FORMAT("elf32-littlearm", "elf32-littlearm", "elf32-littlearm")
+OUTPUT_ARCH(arm)
+ENTRY(_start)
+SECTIONS
+{
+ . = 0x00000000;
+ . = ALIGN(4);
+ __image_copy_start = ADDR(.text);
+ .text :
+ {
+  *(.vectors)
+  arch/arm/cpu/armv7/start.o (.text*)
+ }
+ .efi_runtime : {
+  __efi_runtime_start = .;
+  *(.text.efi_runtime*)
+  *(.rodata.efi_runtime*)
+  *(.data.efi_runtime*)
+  __efi_runtime_stop = .;
+ }
+ .text_rest :
+ {
+  *(.text*)
+ }
+ . = ALIGN(4);
+ .rodata : { *(SORT_BY_ALIGNMENT(SORT_BY_NAME(.rodata*))) }
+ . = ALIGN(4);
+ .data : {
+  *(.data*)
+ }
+ . = ALIGN(4);
+ . = .;
+ . = ALIGN(4);
+ __u_boot_list : {
+  KEEP(*(SORT(__u_boot_list*)));
+ }
+ .efi_runtime_rel : {
+  __efi_runtime_rel_start = .;
+  *(.rel*.efi_runtime)
+  *(.rel*.efi_runtime.*)
+  __efi_runtime_rel_stop = .;
+ }
+ . = ALIGN(8);
+ __image_copy_end = .;
+ .rel.dyn ALIGN(8) : {
+  __rel_dyn_start = .;
+  *(.rel*)
+  __rel_dyn_end = .;
+  . = ALIGN(8);
+ }
+ _end = .;
+ _image_binary_end = .;
+ .bss ADDR(.rel.dyn) (OVERLAY): {
+  __bss_start = .;
+  *(.bss*)
+  . = ALIGN(4);
+  __bss_end = .;
+ }
+ /DISCARD/ : { *(.dynsym) }
+ /DISCARD/ : { *(.dynbss) }
+ /DISCARD/ : { *(.dynstr*) }
+ /DISCARD/ : { *(.dynamic*) }
+ /DISCARD/ : { *(.plt*) }
+ /DISCARD/ : { *(.interp*) }
+ /DISCARD/ : { *(.gnu.hash) }
+ /DISCARD/ : { *(.gnu*) }
+ /DISCARD/ : { *(.ARM.exidx*) }
+ /DISCARD/ : { *(.gnu.linkonce.armexidx.*) }
+}
+ASSERT(_image_binary_end % 8 == 0, "_image_binary_end must be 8-byte aligned for device tree");

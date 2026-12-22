@@ -1,6 +1,6 @@
 # Handoff
 
-_Last updated: 2026-12-20 (2.1 and the Chapter 2 overview published, EN and VI. Next is 2.2)_
+_Last updated: 2026-12-23 (2.2 approved and published, 2.3 and 2.4 are drafts waiting for the owner's review)_
 
 **Numbering changed on 2026-12-10:** parts and posts now count from 1 (old Part 0 = Part 1, old
 post 0.1 = 1.1, old 2.6 = 3.6, …). The roadmap, all pages, CLAUDE.md and the commands use the new
@@ -10,26 +10,71 @@ numbers. Decision entries dated before 2026-12-10 below keep the old 0-based num
 
 *Understanding U-Boot* by Huy D. Luong is live at https://huyluongme.github.io/understanding-uboot/
 with the title page, the Contents page, the Preface, the Chapter 1 overview,
-1.1-1.6, the Chapter 2 overview and 2.1 (EN and VI). The ten-chapter plan is in the roadmap. Every other chapter is hidden. Lab (`u-boot/` at
+1.1-1.6, the Chapter 2 overview, 2.1 and 2.2 (EN and VI). The ten-chapter plan is in the roadmap. Every other chapter is hidden. Lab (`u-boot/` at
 v2026.10, sandbox, qemu_arm, orangepi_pc on QEMU, captures in `.claude/lab/`), Vale
 (`npm run check`) and the PDF prototype (`npm run book`) are set up.
 
 ## Next
 
-1. The 2026-12-19 fixes (see Decisions) are live. If the owner reports anything else on the
-   published pages, fix it before anything else.
-2. [B] 2.2 "Kbuild, its outputs and binman" (`/post 2.2`, labs V and O), EN and VI. 2.1 already explained
-   `obj-$(CONFIG_...)`, `$(PHASE_)` and the two passes (SPL, U-Boot proper). The overviews of Chapters 3-10 are
-   still stubs, each is written with the first section of its chapter.
+1. The owner reviews 2.3 and 2.4 when they have time: `/vi/build-system/linker-script/` and
+   `/vi/build-system/exercises/`, both `draft: true`. Apply the changes to EN and VI. When 2.3 is approved: drop
+   `draft: true`, set it to done in the roadmap, and turn the two plain "Section 2.3" / "Mục 2.3" in 2.2
+   (`kbuild-outputs.md`) into links, the second one to `#linker-lists` / `#linker-list`. A published page must not link to
+   a draft: the link is dead on the live site and `npm run check` does not notice it. Same for 2.4.
+2. [B] 3.1 "The big picture: board_init_f, relocation and board_init_r" (rewrite of the old draft, with the Chapter 3
+   overview). 2.3 already explains why the addresses in the copy have to be corrected (`.rel.dyn`), that `.bss` lies on
+   top of `.rel.dyn` and is cleared before `board_init_r()`, and the rule for code before relocation. It leaves `gd` to
+   3.4 and `relocate_code()` to 3.6.
 3. Optional (owner): say in 1.2 why `gnueabihf` and that other Arm toolchains build U-Boot too
    (needs `gcc-arm-linux-gnueabi` and `gcc-arm-none-eabi` installed to check in the lab).
+4. Optional, small: 15 code boxes on the published pages 1.2-1.5 (EN) are wider than the page and get a scroll bar
+   (1.2: 7, 1.3: 4, 1.4: 2, 1.5: 2). A box holds 77 characters, 74 inside an answer. 2.2-2.4 were checked and fit.
 
 ## Waiting on the owner
 
-- Nothing.
-
+- Review of 2.3 and 2.4, Vietnamese pages first.
+- The model table in CLAUDE.md and the tier line in the roadmap name Opus 5.5. The owner switched to Opus 5.6 on
+  2026-12-21 and asked to go on, so say whether both should name Opus 5.6.
 
 ## Decisions
+
+- 2026-12-23: **2.2 approved and published** (owner). 1.4 and 2.1 link to it now. `u-boot/build-kb-*` deleted. 2.3 and 2.4
+  stay drafts until the owner has read them.
+
+- 2026-12-22: **2.2, first remarks of the owner** applied, EN and VI. Three passages were hard to follow: `--whole-archive`
+  (said what the flag does, not why), the map file (named `Discarded input sections` without showing it) and `OBJCOPY`
+  (only numbers). Now `cmd/bdinfo.o` on qemu_arm runs through the first two (Figure "gc", one `grep` that shows both
+  headings of the map with line numbers), and the ELF file is opened up (`xxd` of the header, Figure "elf"). Without
+  `--whole-archive` qemu_arm keeps 13 of 115 commands (tried, `kbuild-link-parts.txt`). `do_bdinfo()` is called by name
+  in `boot/image-board.c`, but only in a debug build of that file, so the text says "in the qemu_arm build".
+  Same fault fixed in 2.3: the `.bss` part of `u-boot.lds` is now shown where the text talks about it.
+
+- 2026-12-22: **2.3 and 2.4 drafted** (EN and VI, Vale clean, figures checked), captures and numbers in
+  `.claude/lab/README.md`. 2.3 (about 2,000 words, figures `layout`, `run`, `list`) follows one question: `md` remembers where
+  it stopped, so where is its variable when the image is in flash? Sections of mem.o -> `u-boot.lds` and the map ->
+  `CONFIG_TEXT_BASE` and `.rel.dyn` -> `md` reads its own variables in flash and in RAM -> `__bss_end` as an array -> the
+  list `cmd` with `KEEP`/`SORT`. Note box: SPL that no longer fits its `.sram`. No assembly is shown (3.2).
+  2.4 has five exercises, all on qemu_arm and the Orange Pi PC (no sandbox, so the lab column changed from S V to V O):
+  a setting of your own, the SD card image by hand, 64 KiB of zeros, a counter that starts at 33, U-Boot
+  without `KEEP`. The reader builds in `build-ex` and undoes each change with `git checkout`.
+- 2026-12-22: **2.2 corrected before the review**: Kbuild came to U-Boot in 2013 and Kconfig in 2014 (git log), so they were
+  not taken over together. `mkimage` runs three times in the Orange Pi PC's build, not twice. `BINMAN` is not the last
+  line, `OFCHK` is. The plain copy to `u-boot.bin` on qemu_arm comes from `OF_OMIT_DTB`, not from `OF_BOARD` directly.
+  The `lib/efi_selftest` programs are rebuilt on every `make`, and the text says so now.
+
+- 2026-12-21: **2.2 drafted** (EN about 1,800 words, VI, three figures in `.claude/figures/kbuild-outputs.py`, Vale
+  clean, `npm run figures` clean). Story: `touch` one driver and read the build lines (tags table, `V=1`) ->
+  Kbuild's `libs-y`/`obj-y` descent and `built-in.a` (Figure "descend", PL011 driver) -> the link command,
+  `--whole-archive` + `--gc-sections`, `u-boot.map` with `do_bdinfo` kept and `bdinfo_print_size` discarded
+  (this answers 1.4's "Section 2.2 explains the map file") -> the files in the build directory (Figure
+  "outputs": plain copy on qemu_arm, CAT of u-boot.dtb on the Orange Pi PC, table of the side files) -> the
+  SPL pass (`Makefile.xpl`, `PHASE_ := SPL_`) -> the two `mkimage` headers (eGON for the BootROM, the 64-byte
+  legacy header for SPL) -> binman (Figure "pipeline", binman's map, the sector 0x40 + 0x10 that fixes
+  `0x8000`, why binman exists). Note box: orangepi_pc2 without `BL31` fails with Error 103 but still writes
+  a fake image (tried). Device tree syntax is not shown (binman node described in words, Chapter 4 not yet
+  read). Captures `.claude/lab/kbuild-*.txt`.
+  `npm run check` still warns that `vi/build-system/kconfig.md` is older than EN: the last commit changed
+  only an EN figure label, so it is a false alarm. Touching the VI file in the next commit clears it.
 
 - 2026-12-20: **Monospace labels in figures fixed** (owner's go-ahead). `.figure .mono` now uses
   `--__sl-font-mono`, which `scripts/book.css` defines for the PDF too. `npm run figures`

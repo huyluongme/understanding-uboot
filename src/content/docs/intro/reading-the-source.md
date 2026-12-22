@@ -272,9 +272,9 @@ $ grep -A1 '\.text\.dram_init$' build-orangepi_pc/u-boot.map
 
 One name, two boards, two files. The first number is the function's address in the image as it
 was linked and the second its size in bytes. The Orange Pi PC's addresses start at `0x4a000000`
-in DRAM, where SPL loads U-Boot, and `qemu_arm`'s start at 0, in flash. Section 2.2 explains the
-map file, and Section 5.1 how the shared start-up code ends up calling your board's
-`dram_init()`.
+in DRAM, where SPL loads U-Boot, and `qemu_arm`'s start at 0, in flash.
+[Section 2.2](/understanding-uboot/build-system/kbuild-outputs/#linking-u-boot) explains the
+map file, and Section 5.1 how the shared start-up code ends up calling your board's `dram_init()`.
 
 ## Reading the code in an editor
 

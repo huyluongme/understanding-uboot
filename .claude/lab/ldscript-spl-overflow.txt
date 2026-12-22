@@ -1,0 +1,6 @@
+# SPL of the Orange Pi PC, CONFIG_SPL_FS_FAT=y and CONFIG_CC_OPTIMIZE_FOR_SPEED=y (sizes of spl/u-boot-spl.bin: as is 18,920; +FAT 22,832; speed 22,376; +FAT+ext4 22,904; limit 24,480)
+/usr/bin/arm-linux-gnueabihf-ld.bfd: u-boot-spl section `.rodata' will not fit in region `.sram'
+/usr/bin/arm-linux-gnueabihf-ld.bfd: region `.sram' overflowed by 2552 bytes
+make[2]: *** [../scripts/Makefile.xpl:546: spl/u-boot-spl] Error 1
+make[1]: *** [.../Makefile:2448: spl/u-boot-spl] Error 2
+make: *** [Makefile:189: __sub-make] Error 2

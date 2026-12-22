@@ -344,8 +344,9 @@ obj-$(CONFIG_CMD_FLASH) += flash.o
 ```
 
 Nếu có `CONFIG_CMD_FLASH=y`, dòng này thêm `flash.o` vào `obj-y`, danh sách các file cần build. Nếu không,
-`flash.o` rơi vào danh sách tên là `obj-`, và không ai dùng danh sách đó. Mục 2.2 cho thấy `make` đi qua các danh
-sách này ra sao.
+`flash.o` rơi vào danh sách tên là `obj-`, và không ai dùng danh sách đó.
+[Mục 2.2](/understanding-uboot/vi/build-system/kbuild-outputs/#kbuild-và-các-danh-sách-obj-y) cho thấy `make` đi qua các
+danh sách này ra sao.
 
 `autoconf.h` chứa cùng những setting đó dưới dạng macro C:
 

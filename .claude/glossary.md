@@ -22,7 +22,8 @@ secure monitor, secure / non-secure, load, store, revision,
 synchronous exception, data abort, exception class, translation fault, permission fault,
 alignment fault, external abort, frame record, unwind (thông tin unwind), entry (vector table),
 pre-console buffer, init call, attach (GDB), trace, guest, monitor (QEMU), device memory, imply (Kconfig),
-JTAG probe, symbol (GDB), prefetch abort, debugger, setting (Kconfig), entry (Kconfig), menu, macro,
+JTAG probe, symbol (GDB), prefetch abort, debugger, setting (Kconfig), entry (Kconfig, linker list), menu, macro,
+object file, archive, linker, linker list, image, header, checksum, flag, undefined instruction,
 controller (DRAM controller, MMC controller; "bộ điều khiển" only to explain it once)
 
 ## Translated
@@ -94,3 +95,11 @@ controller (DRAM controller, MMC controller; "bộ điều khiển" only to expl
 | (to) hang | bị treo |
 | placeholder value | giá trị tạm |
 | debug message | thông báo debug |
+| map file (`u-boot.map`) | file map |
+| compiler | trình biên dịch |
+| start-up code | code khởi động |
+| copy (of U-Boot in RAM) | bản chép |
+| padding | phần đệm |
+| array | mảng |
+| counter | bộ đếm |
+| initial value | giá trị ban đầu |

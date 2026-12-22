@@ -1,0 +1,62 @@
+$ ar t build-qemu_arm/cmd/built-in.a | head -5
+build-qemu_arm/cmd/boot.o
+build-qemu_arm/cmd/bootm.o
+build-qemu_arm/cmd/help.o
+build-qemu_arm/cmd/panic.o
+build-qemu_arm/cmd/version.o
+$ ar t build-qemu_arm/cmd/built-in.a | wc -l
+61
+$ ls -l build-qemu_arm/cmd/built-in.a
+-rw-rw-r-- 1 9668 Dec 21 20:33 build-kb-qemu/cmd/built-in.a
+$ ls -l build-qemu_arm (outputs)
+-rw-rw-r-- 1  164559 Dec 21 20:33 System.map
+-rwxrwxr-x 1 8582640 Dec 21 20:33 u-boot
+-rw-rw-r-- 1 1303432 Dec 21 20:33 u-boot-nodtb.bin
+-rw-rw-r-- 1 1303432 Dec 21 20:33 u-boot.bin
+-rw-rw-r-- 1   16769 Dec 21 20:31 u-boot.cfg
+-rw-rw-r-- 1    1441 Dec 21 20:33 u-boot.lds
+-rw-rw-r-- 1 1663048 Dec 21 20:33 u-boot.map
+-rw-rw-r-- 1 3747354 Dec 21 20:33 u-boot.srec
+-rw-rw-r-- 1  329205 Dec 21 20:33 u-boot.sym
+$ file u-boot
+build-kb-qemu/u-boot: ELF 32-bit LSB pie executable, ARM, EABI5 version 1 (SYSV), statically linked, with debug_info, not stripped
+$ cmp u-boot.bin u-boot-nodtb.bin
+identical
+$ ls -l build-orangepi_pc (outputs)
+-rw-rw-r-- 1   24576 Dec 21 20:32 spl/sunxi-spl.bin
+-rwxrwxr-x 1  550688 Dec 21 20:32 spl/u-boot-spl
+-rwxrwxr-x 1   18920 Dec 21 20:32 spl/u-boot-spl.bin
+-rwxrwxr-x 1 5701948 Dec 21 20:32 u-boot
+-rw-rw-r-- 1  539664 Dec 21 20:32 u-boot-dtb.bin
+-rwxrwxr-x 1  509360 Dec 21 20:32 u-boot-nodtb.bin
+-rw-rw-r-- 1  572496 Dec 21 20:32 u-boot-sunxi-with-spl.bin
+-rw-rw-r-- 1     165 Dec 21 20:32 u-boot-sunxi-with-spl.map
+-rw-rw-r-- 1  539664 Dec 21 20:32 u-boot.bin
+-rw-rw-r-- 1   30304 Dec 21 20:32 u-boot.dtb
+-rw-rw-r-- 1  539728 Dec 21 20:32 u-boot.img
+$ map lookups (orangepi_pc)
+5096: .text.do_bdinfo
+5097-                0x4a009be8      0x274 cmd/bdinfo.o
+1359: .text.bdinfo_print_size
+1360-                0x00000000       0x24 cmd/bdinfo.o
+421:Discarded input sections
+3955:Memory Configuration
+3960:Linker script and memory map
+$ xxd -l 48 spl/sunxi-spl.bin
+00000000: 1600 00ea 6547 4f4e 2e42 5430 441c f503  ....eGON.BT0D...
+00000010: 0060 0000 5350 4c02 0000 0000 0000 0000  .`..SPL.........
+00000020: 2c00 0000 0000 0000 0000 0000 7375 6e38  ,...........sun8
+$ tools/mkimage -l u-boot.img
+Image Name:   U-Boot 2026.10 for sunxi board
+Created:      Mon Dec 21 20:32:04 2026
+Image Type:   ARM U-Boot Firmware (uncompressed)
+Data Size:    539664 Bytes = 527.02 KiB = 0.51 MiB
+Load Address: 4a000000
+Entry Point:  4a000000
+$ cat u-boot-sunxi-with-spl.map
+ImagePos    Offset      Size  Name
+00000000  00000000  0008bc50  u-boot-sunxi-with-spl
+00000000   00000000  00008000  blob
+00008000   00008000  00083c50  u-boot-img
+$ cat ..binman_stamp.cmd
+cmd_.binman_stamp := ../tools/binman/binman   --toolpath ./tools  build -u -d ./u-boot.dtb -O . -m --allow-missing --fake-ext-blobs  -I . -I ../board/sunxi -I .. -I arch/arm/dts -a of-list="sun8i-h3-orangepi-pc"   -a atf-bl1-path= -a atf-bl31-path= -a tee-os-path= -a ti-dm-path= -a opensbi-path= -a default-dt="sun8i-h3-orangepi-pc" -a scp-path= -a rockchip-tpl-path= -a spl-bss-pad= -a tpl-bss-pad=1 -a vpl-bss-pad=1 -a spl-dtb= -a tpl-dtb= -a vpl-dtb= -a pre-load-key-path= -a of-spl-remove-props= 

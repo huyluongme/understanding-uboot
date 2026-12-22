@@ -1,0 +1,143 @@
+# CONFIG_BOARD_HELLO on qemu_arm: Kconfig entry, Makefile line, hello.c, call in board_late_init()
+diff -ruN src/board/emulation/qemu-arm/hello.c v-hello/board/emulation/qemu-arm/hello.c
+--- src/board/emulation/qemu-arm/hello.c
++++ v-hello/board/emulation/qemu-arm/hello.c
+@@ -0,0 +1,6 @@
++#include <stdio.h>
++
++void board_hello(void)
++{
++	printf("Hello from hello.c\n");
++}
+diff -ruN src/board/emulation/qemu-arm/Kconfig v-hello/board/emulation/qemu-arm/Kconfig
+--- src/board/emulation/qemu-arm/Kconfig
++++ v-hello/board/emulation/qemu-arm/Kconfig
+@@ -14,6 +14,9 @@
+ 	imply VIRTIO_NET
+ 	imply VIRTIO_BLK
+ 
++config BOARD_HELLO
++	bool "Print a greeting at start-up"
++
+ config PRE_CON_BUF_ADDR
+ 	hex
+ 	default 0x40100000
+diff -ruN src/board/emulation/qemu-arm/Makefile v-hello/board/emulation/qemu-arm/Makefile
+--- src/board/emulation/qemu-arm/Makefile
++++ v-hello/board/emulation/qemu-arm/Makefile
+@@ -1,3 +1,4 @@
+ # SPDX-License-Identifier: GPL-2.0+
+ 
+ obj-y	+= qemu-arm.o
++obj-$(CONFIG_BOARD_HELLO) += hello.o
+diff -ruN src/board/emulation/qemu-arm/qemu-arm.c v-hello/board/emulation/qemu-arm/qemu-arm.c
+--- src/board/emulation/qemu-arm/qemu-arm.c
++++ v-hello/board/emulation/qemu-arm/qemu-arm.c
+@@ -102,8 +102,13 @@
+ struct mm_region *mem_map = qemu_arm64_mem_map;
+ #endif
+ 
++void board_hello(void);
++
+ int board_late_init(void)
+ {
++	if (IS_ENABLED(CONFIG_BOARD_HELLO))
++		board_hello();
++
+ 	/*
+ 	 * Make sure virtio bus is enumerated so that peripherals
+ 	 * on the virtio bus can be discovered by their drivers
+
+## make asks about the new setting
+Print a greeting at start-up (BOARD_HELLO) [N/y/?] (NEW) 
+## off: files compiled
+  CC      board/emulation/qemu-arm/qemu-arm.o
+  CC      common/version.o
+  CC      env/common.o
+  CC      lib/efi_selftest/efi_selftest_miniapp_exception.o
+  CC      lib/efi_selftest/efi_selftest_miniapp_exit.o
+  CC      lib/efi_selftest/efi_selftest_miniapp_return.o
+  CC      lib/efi_selftest/efi_selftest_exception.o
+  CC      lib/efi_selftest/efi_selftest_startimage_return.o
+  CC      lib/efi_selftest/efi_selftest_load_file.o
+  CC      lib/efi_selftest/efi_selftest_loadimage.o
+  CC      lib/efi_selftest/efi_selftest_startimage_exit.o
+size 1303432
+## on: files compiled
+  CC      board/emulation/qemu-arm/qemu-arm.o
+  CC      board/emulation/qemu-arm/hello.o
+  CC      common/version.o
+  CC      env/common.o
+  CC      lib/efi_selftest/efi_selftest_miniapp_exception.o
+  CC      lib/efi_selftest/efi_selftest_miniapp_exit.o
+  CC      lib/efi_selftest/efi_selftest_miniapp_return.o
+  CC      lib/efi_selftest/efi_selftest_exception.o
+  CC      lib/efi_selftest/efi_selftest_startimage_return.o
+  CC      lib/efi_selftest/efi_selftest_load_file.o
+  CC      lib/efi_selftest/efi_selftest_loadimage.o
+  CC      lib/efi_selftest/efi_selftest_startimage_exit.o
+size 1303472
+## on: boot
+U-Boot 2026.10 (Dec 22 2026 - 21:50:39 +0700)
+DRAM:  1 GiB
+using memory 0x7e686000-0x7f6c6000 for malloc()
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash...*** Warning - bad CRC, using default environment
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+Hello from hello.c
+No USB controllers found
+Net:   eth0: virtio-net#32
+Hit any key to stop autoboot: 2Hit any key to stop autoboot: 0
+=> version
+U-Boot 2026.10 (Dec 22 2026 - 21:50:39 +0700)
+arm-linux-gnueabihf-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+## call without IS_ENABLED, off
+void board_hello(void);
+
+int board_late_init(void)
+{
+	board_hello();
+
+	/*
+	 * Make sure virtio bus is enumerated so that peripherals
+	 * on the virtio bus can be discovered by their drivers
+	 */
+	virtio_init();
+
+	/* start usb so that usb keyboard can be used as input device */
+	if (CONFIG_IS_ENABLED(USB_KEYBOARD))
+rc=2
+/usr/bin/arm-linux-gnueabihf-ld.bfd: board/emulation/qemu-arm/qemu-arm.o: in function `board_late_init':
+.../build-x/../board/emulation/qemu-arm/qemu-arm.c:109:(.text.board_late_init+0x4): undefined reference to `board_hello'
+make[1]: *** [.../Makefile:2117: u-boot] Error 1
+make: *** [Makefile:189: __sub-make] Error 2
+## obj-y += hello.o, setting off
+# SPDX-License-Identifier: GPL-2.0+
+
+obj-y	+= qemu-arm.o
+obj-y	+= hello.o
+rc=0 1303432
+  CC      board/emulation/qemu-arm/hello.o
+ .text.board_hello
+                0x00000000        0xc board/emulation/qemu-arm/hello.o
+575:Discarded input sections
+761: .text.board_hello
+3973:Memory Configuration
+
+## off build first, then scripts/config -e BOARD_HELLO: files compiled
+rc=0
+  CC      board/emulation/qemu-arm/qemu-arm.o
+  CC      board/emulation/qemu-arm/hello.o
+  CC      common/version.o
+  CC      env/common.o
+  CC      lib/efi_selftest/efi_selftest_miniapp_exception.o
+  CC      lib/efi_selftest/efi_selftest_miniapp_exit.o
+  CC      lib/efi_selftest/efi_selftest_miniapp_return.o
+  CC      lib/efi_selftest/efi_selftest_exception.o
+  CC      lib/efi_selftest/efi_selftest_load_file.o
+  CC      lib/efi_selftest/efi_selftest_loadimage.o
+  CC      lib/efi_selftest/efi_selftest_startimage_exit.o
+  CC      lib/efi_selftest/efi_selftest_startimage_return.o

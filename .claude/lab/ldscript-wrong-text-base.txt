@@ -1,0 +1,4 @@
+
+[no countdown within 15 s]
+QEMU: Terminated
+CONFIG_TEXT_BASE=0x10000 on qemu_arm: _start 0x00010000, no output at all

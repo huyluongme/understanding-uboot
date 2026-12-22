@@ -1,0 +1,37 @@
+# no KEEP around the linker lists (arch/arm/cpu/u-boot.lds), qemu_arm
+146c146
+< 		KEEP(*(SORT(__u_boot_list*)));
+---
+> 		*(SORT(__u_boot_list*));
+u-boot.bin 317616 (with KEEP: 1303432)
+entries left: 0
+command entries under Discarded input sections: 115
+v-nokeep/build-x/u-boot  :
+section               size     addr
+.text                 1084        0
+.efi_runtime          4700     1088
+.text_rest          257376     5792
+.rodata              25372   263168
+.data                 6512   288544
+.got.plt                12   295056
+.efi_runtime_rel       272   295068
+.rel.dyn             22272   295344
+.bss                 39604   295344
+.ARM.attributes         41        0
+.comment                38        0
+.debug_line         457445        0
+.debug_info        1372660        0
+.debug_abbrev       180352        0
+.debug_aranges       24200        0
+.debug_str          136661        0
+.debug_loc          705040        0
+.debug_ranges        66776        0
+.debug_frame         75760        0
+Total              3376177
+
+
+initcall_run_f(): initcall initf_dm() failed
+### ERROR ### Please RESET the board ###
+[no countdown within 15 s]
+QEMU: Terminated
+## help on the normal build: 115 lines
